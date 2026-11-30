@@ -13,16 +13,14 @@ export function ProductCard({ product }: ProductCardProps) {
   return (
     <article className="product-card">
       <div className="product-card__visual">
-        {product.oldPrice && product.oldPrice > product.price ? (
-          <span className="product-card__badge">
-            −{Math.round((1 - product.price / product.oldPrice) * 100)}%
-          </span>
+        {product.availability === "out-of-stock" ? (
+          <span className="product-card__badge">Hết hàng</span>
         ) : null}
         <ProductPreviewButton
           product={product}
           className="product-card__image-link"
         >
-          <ProductIllustration art={product.art} />
+          <ProductIllustration art={product.art} image={product.image} />
         </ProductPreviewButton>
       </div>
       <div className="product-card__body">
@@ -47,16 +45,16 @@ export function ProductCard({ product }: ProductCardProps) {
           <strong className="product-card__price">
             {currency.format(product.price)}
           </strong>
-          {product.oldPrice ? (
-            <del>{currency.format(product.oldPrice)}</del>
-          ) : null}
         </div>
-        {product.stock !== undefined ? (
+        {product.availability ? (
           <p
-            className={`product-card__stock${product.stock === 0 ? " is-empty" : ""}`}
+            className={`product-card__stock${product.availability === "out-of-stock" ? " is-empty" : ""}`}
           >
-            <Icon name={product.stock > 0 ? "check" : "minus"} size={14} />
-            {product.stock > 0 ? "Còn hàng" : "Hết hàng"}
+            <Icon
+              name={product.availability === "in-stock" ? "check" : "minus"}
+              size={14}
+            />
+            {product.availability === "in-stock" ? "Còn hàng" : "Hết hàng"}
           </p>
         ) : null}
         <ProductCardControls product={product} />

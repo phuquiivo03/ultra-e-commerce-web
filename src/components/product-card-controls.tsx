@@ -32,7 +32,7 @@ export function ProductCardControls({ product }: ProductCardControlsProps) {
       <button
         aria-live="polite"
         aria-pressed={isAdded}
-        disabled={product.stock === 0}
+        disabled={product.availability === "out-of-stock"}
         className={`button button--small product-card__add${isAdded ? " is-added" : ""}`}
         onClick={() => toggleCart(product)}
         type="button"
@@ -43,7 +43,7 @@ export function ProductCardControls({ product }: ProductCardControlsProps) {
           <Icon name="plus" size={16} />
         )}
         <span>
-          {product.stock === 0
+          {product.availability === "out-of-stock"
             ? "Hết hàng"
             : isAdded
               ? "Đã thêm"

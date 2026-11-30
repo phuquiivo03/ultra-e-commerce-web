@@ -10,6 +10,7 @@
     "Arrow navigation, Home/End, Enter, ArrowRight/Left and Escape work; Escape restores parent focus; Tab can leave desktop navigation.",
     "Child links use existing category+query routes and return the correct product; parent Enter opens its complete collection; transitions cancel pending menu work.",
     "Escape cancels pending hover activation and closes hover-only panels without stealing focus from the search input.",
+    "Leaving a panel containing keyboard focus closes it after the delay and safely restores focus to its parent.",
     "On an existing non-home layout (404), navbar is collapsed by default; overlay and flyout reuse the same components without moving content; Escape and outside click dismiss it.",
     "Required 1920/1440/1280/1024/768/390/360px layouts have no page overflow; desktop panels stay inside viewport; tablets use drawers.",
     "Touch drawer drills three levels, supports back and parent collection links, resets after route transitions, unlocks body scroll and restores focus on Escape.",

@@ -8,7 +8,7 @@ const featuredProduct = products[0];
 
 export function HeroSection() {
   return (
-    <section aria-label="Khám phá Mạch Mở" className="hero-layout container">
+    <section aria-label="Khám phá Mạch Ultra" className="hero-layout container">
       <CategoryNavigation categories={getCategoryTree()} variant="sidebar" />
 
       <div className="hero-panel">
@@ -20,7 +20,7 @@ export function HeroSection() {
             thì bơi vào <em>đây.</em>
           </h1>
           <p className="hero-panel__description">
-            Linh kiện điện tử, thiết bị và công cụ Super Vip Pro Max, Ultra,
+            Linh kiện điện tử, thiết bị và công cụ Super Vip Pro F**king Max, Ultra,
             Exclusive, Premium SSS Limited Edition cho mọi dự án sáng tạo của bro.
           </p>
           <div className="hero-panel__actions">
@@ -32,10 +32,14 @@ export function HeroSection() {
 
         <div className="hero-visual" aria-hidden="true">
           <div className="hero-visual__board">
-            <ProductIllustration art={featuredProduct.art} compact />
+            <ProductIllustration
+              art={featuredProduct.art}
+              image={featuredProduct.image}
+              compact
+            />
           </div>
           <div className="hero-visual__caption">
-            <strong>ESP32-S3</strong>
+            <strong>{featuredProduct.specifications?.[0]}</strong>
             <span>{featuredProduct.specifications?.slice(1).join(" · ")}</span>
           </div>
         </div>

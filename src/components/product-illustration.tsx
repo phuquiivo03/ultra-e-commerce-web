@@ -1,4 +1,5 @@
 import type { ProductArt } from "@/data/storefront";
+import Image from "next/image";
 
 const labels: Record<ProductArt, string> = {
   controller: "Mạch điều khiển vi xử lý",
@@ -24,11 +25,13 @@ const chipLabels: Record<ProductArt, string> = {
 
 type ProductIllustrationProps = {
   art: ProductArt;
+  image?: string;
   compact?: boolean;
 };
 
 export function ProductIllustration({
   art,
+  image,
   compact = false,
 }: ProductIllustrationProps) {
   return (
@@ -37,18 +40,30 @@ export function ProductIllustration({
       className={`product-art product-art--${art}${compact ? " product-art--compact" : ""}`}
       role="img"
     >
-      <div className="art-orbit art-orbit--one" />
-      <div className="art-orbit art-orbit--two" />
-      <div className="art-device">
-        <span className="art-device__edge" />
-        <span className="art-device__chip">{chipLabels[art]}</span>
-        <span className="art-device__detail art-device__detail--one" />
-        <span className="art-device__detail art-device__detail--two" />
-        <span className="art-device__detail art-device__detail--three" />
-        <span className="art-device__port" />
-        <span className="art-device__port art-device__port--two" />
-      </div>
-      <span className="art-label">{art.toUpperCase()} / 01</span>
+      {image ? (
+        <Image
+          alt=""
+          className="product-art__image"
+          fill
+          sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"
+          src={image}
+        />
+      ) : (
+        <>
+          <div className="art-orbit art-orbit--one" />
+          <div className="art-orbit art-orbit--two" />
+          <div className="art-device">
+            <span className="art-device__edge" />
+            <span className="art-device__chip">{chipLabels[art]}</span>
+            <span className="art-device__detail art-device__detail--one" />
+            <span className="art-device__detail art-device__detail--two" />
+            <span className="art-device__detail art-device__detail--three" />
+            <span className="art-device__port" />
+            <span className="art-device__port art-device__port--two" />
+          </div>
+          <span className="art-label">{art.toUpperCase()} / 01</span>
+        </>
+      )}
     </div>
   );
 }

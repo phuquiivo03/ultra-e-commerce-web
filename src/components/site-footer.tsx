@@ -22,7 +22,7 @@ const footerGroups = [
     ],
   },
   {
-    title: "Về Mạch Mở",
+    title: "Về Mạch Ultra",
     links: [
       "Câu chuyện của chúng tôi",
       "Góc Maker",
@@ -86,7 +86,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="container site-footer__bottom">
-        <p>© 2026 Mạch Mở. Dành cho những ý tưởng chưa đứng yên.</p>
+        <p>© 2026 Mạch Ultra. Dành cho những f**king shit ideas.</p>
         <div>
           <a href="#footer">Chính sách bảo mật</a>
           <a href="#footer">Điều khoản sử dụng</a>

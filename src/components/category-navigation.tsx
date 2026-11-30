@@ -111,11 +111,7 @@ function CategoryNavigationContent({
       >
         <Icon name="menu" size={18} />
         <span>Danh mục sản phẩm</span>
-        <Icon
-          className="all-categories__chevron"
-          name="chevron-down"
-          size={15}
-        />
+       
       </button>
       {desktop ? (
         expanded && !homepageSidebar ? (

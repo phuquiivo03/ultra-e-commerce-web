@@ -1,0 +1,25 @@
+{
+  "lint": "PASS: npm run lint",
+  "typecheck": "PASS: npm run typecheck",
+  "build": "PASS: npm run build (Next.js 16.4.6)",
+  "browserValidation": "PASS: optimized production build, Chrome headless",
+  "viewportWidths": [
+    1920,
+    1440,
+    1280,
+    1024,
+    768,
+    390,
+    360
+  ],
+  "generatedChildRoutes": 20,
+  "hoverDataRequests": 0,
+  "runtimeErrors": 0,
+  "accessibility": "No violations in automated WCAG A/AA rules scanned with desktop flyout and touch drawer open.",
+  "palette": "Original tokens unchanged; no new hex values.",
+  "dependencies": "No project dependencies added.",
+  "limitations": [
+    "Static category tree generated at user request; no database/category API in this repository.",
+    "Non-home navbar behavior tested on the existing 404 layout; no other storefront routes exist yet."
+  ]
+}

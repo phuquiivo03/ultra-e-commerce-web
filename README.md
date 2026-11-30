@@ -38,7 +38,7 @@ Thứ tự mới: thông báo → header/tìm kiếm → điều hướng → si
 
 - Thanh thông báo 30px, header desktop 80px, navigation 46–48px, sidebar 250px với hàng 40px; hero desktop khoảng 343px. Container tối đa 1440px, section cách nhau 32–40px.
 - Dùng tiêu đề “Sản phẩm nổi bật” vì dữ liệu không có xếp hạng bán chạy hay ngày nhập hàng. Bỏ số lượng linh kiện, số năm kinh nghiệm, thống kê đánh giá và nhận xét demo khỏi homepage. Thay các cam kết giao hàng/bảo hành chưa có chính sách xác thực bằng tiện ích tìm kiếm, tư vấn và hướng dẫn có thể truy cập.
-- Product card dùng hình minh họa sẵn có, tên/model, thông số rút gọn từ tên sản phẩm, giá và hành động rõ ràng. Mức giảm tính từ hai giá có sẵn. SKU và tồn kho là trường tùy chọn và không xuất hiện khi dữ liệu chưa cung cấp. Không tạo SKU, số tồn kho hoặc thông số mới.
+- Product card dùng ảnh sản phẩm local được snapshot từ các trang sản phẩm công khai của Hshop.vn, cùng tên/model, giá, SKU, trạng thái tồn kho và thông số đã có trên nguồn. Dữ liệu giữ `sourceUrl` để truy xuất lại trang gốc; giá và tình trạng cần được làm mới trước khi dùng production.
 - Giữ nguyên cả 7 token màu trong `:root`, logo và Be Vietnam Pro. Không thêm giá trị hex; màu chính dành cho thao tác, nền trung tính và border tạo phân cấp. Chữ tối trên nền primary đáp ứng tương phản tốt hơn chữ trắng ở kích thước nhỏ. Không dùng shadow, blur hoặc thư viện animation.
 - Điều hướng danh mục truy cập được bằng Enter/Tab/Escape; mobile giữ các liên kết điều hướng chính và quyền truy cập tài khoản. Flyout và drawer nhiều cấp được mô tả chi tiết ở phần cuối. Dialog native cung cấp focus containment và đóng bằng Escape. Có skip link, focus outline và reduced-motion.
 - Trang chủ, product card, các bộ sưu tập và bộ lọc là Server Components. Client Components chỉ phụ trách menu và tương tác demo. Client provider nhận nội dung server qua `children`, không biến toàn bộ homepage thành client component.
@@ -71,8 +71,8 @@ Lượt kiểm tra cuối chạy trên bản production với Chrome headless; k
 
 ### Dữ liệu còn thiếu
 
-- Chưa có ảnh sản phẩm thật hoặc logo thương hiệu gốc: giữ minh họa CSS và wordmark hiện có, không tải ảnh ngoài. Khi có ảnh, tích hợp `next/image` với kích thước ổn định và ưu tiên ảnh LCP.
-- Chưa có SKU/MPN, số tồn kho, biến thể, giá theo số lượng, datasheet, ngày nhập hàng hoặc dữ liệu bán chạy: chỉ hiển thị khi được cung cấp từ nguồn đáng tin cậy.
+- Ảnh sản phẩm hiện là bản local lấy từ Hshop.vn để tránh phụ thuộc hotlink; cần xác nhận quyền sử dụng và cơ chế đồng bộ trước khi đưa vào vận hành. `next/image` giữ kích thước ổn định cho lưới sản phẩm.
+- Chưa có số lượng tồn kho, biến thể, giá theo số lượng, datasheet, ngày nhập hàng hoặc dữ liệu bán chạy: chỉ hiển thị khi được cung cấp từ nguồn đáng tin cậy.
 - Chưa có API autocomplete/search backend. Không dựng autocomplete giả; tìm kiếm hiện hoạt động trên catalogue tĩnh và đã chuẩn bị trường SKU tùy chọn. Loading/error cho autocomplete cần triển khai cùng API thực; dữ liệu hiện tại không gọi mạng để lấy sản phẩm.
 - Chưa có chính sách dịch vụ xác thực, auth, checkout, lưu giỏ hoặc trang chi tiết sản phẩm/danh mục/thương hiệu. Account/support hiện dẫn tới thông tin liên hệ như bản gốc; các liên kết footer chính sách vẫn là placeholder. Cây danh mục con đã được bổ sung theo yêu cầu tiếp theo; xem phần Category flyout bên dưới.
 - Các hướng dẫn kỹ thuật ngắn nằm trực tiếp trong homepage; chưa có CMS/bài viết riêng. Newsletter và nhận xét demo không hiển thị do chưa có dịch vụ đăng ký hoặc dữ liệu đánh giá xác thực; component gốc vẫn được giữ trong repo.
@@ -94,3 +94,8 @@ Cây danh mục ba cấp được tạo theo yêu cầu của chủ cửa hàng,
 - CSS chỉ dùng token và palette hiện có. Animation fade/translate 140ms tôn trọng reduced-motion. `src/components/home/hero-section.tsx` và `src/components/site-header.tsx` dùng chung component với dữ liệu được truyền từ server. Không đổi database, RLS hoặc logic đơn hàng.
 
 Kiểm tra, số đo và ảnh minh họa lưu tại `artifacts/category-menu/`. Repo chỉ có route homepage và trang 404; hành vi navbar ngoài homepage được kiểm tra trên layout 404, cùng component sẽ áp dụng cho các route mới dùng root layout này. Khi kết nối backend, thay nguồn trong `getCategoryTree()` bằng query cây danh mục nhẹ và chính sách cache/revalidation của nguồn đó; hiện chưa có cơ chế database để tái sử dụng.
+
+
+Kết quả cuối cho category menu: `npm run lint`, `npm run typecheck`, `npm run build` đều PASS. Kiểm tra Chrome trên bản production đạt ở 1920, 1440, 1280, 1024, 768, 390 và 360px, không tràn ngang hoặc đổi kích thước hero khi mở flyout. Các kiểm tra chuyển nhanh, đi chéo qua hai danh mục, rời/quay lại panel, timer mở bị hủy bởi Escape, focus nằm ngoài menu, Tab thoát desktop, route cha/con và drawer cảm ứng ba cấp đều đạt. Cả 20 liên kết nhóm/con khớp sản phẩm đang có. Không có request API/RSC do hover và không có lỗi runtime. Axe không phát hiện lỗi trong các quy tắc WCAG A/AA được quét khi flyout desktop và drawer mobile đang mở; đây không phải chứng nhận WCAG đầy đủ.
+
+Ảnh: `artifacts/category-menu/desktop-1440.png`, `navbar-overlay-1440.png`, `mobile-third-level-390.png` và `responsive-{width}.png`. Kết quả chi tiết: `validation.json`, `build-results.json`, `source-check.json` trong cùng thư mục. Dependencies và toàn bộ token màu giữ nguyên.

@@ -104,8 +104,10 @@ export function StorefrontInteractions({ children }: { children: ReactNode }) {
             <strong className="product-card__price">
               {currency.format(product.price)}
             </strong>
-            {product.stock !== undefined ? (
-              <p>{product.stock > 0 ? "Còn hàng" : "Hết hàng"}</p>
+            {product.availability ? (
+              <p>
+                {product.availability === "in-stock" ? "Còn hàng" : "Hết hàng"}
+              </p>
             ) : null}
             <p>
               Liên hệ hỗ trợ kỹ thuật để xác nhận phiên bản và tình trạng hàng.
@@ -113,6 +115,14 @@ export function StorefrontInteractions({ children }: { children: ReactNode }) {
             <a className="text-link" href="tel:02866704455">
               <Icon name="headphones" size={18} />
               028 6670 4455
+            </a>
+            <a
+              className="text-link"
+              href={product.sourceUrl}
+              rel="noreferrer"
+              target="_blank"
+            >
+              Xem nguồn trên Hshop.vn <Icon name="arrow-up-right" size={16} />
             </a>
           </div>
         ) : items.length ? (
