@@ -1,0 +1,13 @@
+{
+  "paletteTokensUnchanged": {
+    "--background": "#ffffff",
+    "--foreground": "#111827",
+    "--primary": "#3b82f6",
+    "--secondary": "#10b981",
+    "--accent": "#f59e0b",
+    "--muted": "#f3f4f6",
+    "--border": "#e5e7eb"
+  },
+  "newHexColors": [],
+  "noProjectDependenciesAdded": true
+}

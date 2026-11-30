@@ -1,0 +1,44 @@
+[
+  {
+    "width": 1920,
+    "overflow": false,
+    "heroHeight": 478,
+    "productTop": 1399.5625
+  },
+  {
+    "width": 1440,
+    "overflow": false,
+    "heroHeight": 478,
+    "productTop": 1399.5625
+  },
+  {
+    "width": 1280,
+    "overflow": false,
+    "heroHeight": 465.71875,
+    "productTop": 1387.28125
+  },
+  {
+    "width": 1024,
+    "overflow": false,
+    "heroHeight": 444,
+    "productTop": 1350.875
+  },
+  {
+    "width": 768,
+    "overflow": false,
+    "heroHeight": 465.5,
+    "productTop": 1595.3125
+  },
+  {
+    "width": 390,
+    "overflow": false,
+    "heroHeight": 575,
+    "productTop": 1614.515625
+  },
+  {
+    "width": 360,
+    "overflow": false,
+    "heroHeight": 575,
+    "productTop": 1646.09375
+  }
+]

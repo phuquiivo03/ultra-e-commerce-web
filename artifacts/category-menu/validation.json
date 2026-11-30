@@ -1,0 +1,77 @@
+{
+  "base": "http://localhost:3100",
+  "checks": [
+    "Menu-aim geometry accepts diagonal travel into the panel; rejects vertical, leftward, outside-triangle and stale pointer samples.",
+    "All 20 generated child/group routes use supported filters, match existing products, and carry only lightweight category fields.",
+    "Homepage sidebar remains visible without duplicate heading; only the 4 populated parents have chevrons; 180ms hover activation overlays hero without geometry changes.",
+    "300ms close delay is cancelled on panel re-entry; leaving the combined navigation closes it.",
+    "Rapid parent switching activates only the final row; a leaf closes the old panel and never renders an empty one.",
+    "Real diagonal mouse paths across two sibling rows retain the first panel; deliberate sibling movement switches normally; hover produces zero API/RSC requests.",
+    "Arrow navigation, Home/End, Enter, ArrowRight/Left and Escape work; Escape restores parent focus; Tab can leave desktop navigation.",
+    "Child links use existing category+query routes and return the correct product; parent Enter opens its complete collection; transitions cancel pending menu work.",
+    "Escape cancels pending hover activation and closes hover-only panels without stealing focus from the search input.",
+    "On an existing non-home layout (404), navbar is collapsed by default; overlay and flyout reuse the same components without moving content; Escape and outside click dismiss it.",
+    "Required 1920/1440/1280/1024/768/390/360px layouts have no page overflow; desktop panels stay inside viewport; tablets use drawers.",
+    "Touch drawer drills three levels, supports back and parent collection links, resets after route transitions, unlocks body scroll and restores focus on Escape.",
+    "Large touch/coarse-pointer screens also use the drawer and never depend on hover.",
+    "Reduced-motion preference suppresses flyout animation."
+  ],
+  "metrics": [
+    {
+      "width": 1920,
+      "overflow": false,
+      "flyoutWidth": 760,
+      "drawerOpen": false
+    },
+    {
+      "width": 1440,
+      "overflow": false,
+      "flyoutWidth": 760,
+      "drawerOpen": false
+    },
+    {
+      "width": 1280,
+      "overflow": false,
+      "flyoutWidth": 760,
+      "drawerOpen": false
+    },
+    {
+      "width": 1024,
+      "overflow": false,
+      "flyoutWidth": 726,
+      "drawerOpen": false
+    },
+    {
+      "width": 768,
+      "overflow": false,
+      "flyoutWidth": null,
+      "drawerOpen": true
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "flyoutWidth": null,
+      "drawerOpen": true
+    },
+    {
+      "width": 360,
+      "overflow": false,
+      "flyoutWidth": null,
+      "drawerOpen": true
+    }
+  ],
+  "accessibility": [
+    {
+      "view": "desktop-flyout",
+      "violations": [],
+      "passes": 29
+    },
+    {
+      "view": "touch-third-level",
+      "violations": [],
+      "passes": 16
+    }
+  ],
+  "hoverRequests": [],
+  "runtimeErrors": []
+}

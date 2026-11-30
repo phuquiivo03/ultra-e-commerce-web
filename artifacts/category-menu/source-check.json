@@ -1,0 +1,43 @@
+{
+  "newHexColors": [],
+  "rootTokensUnchanged": true,
+  "files": [
+    {
+      "path": "src/app/globals.css",
+      "change": "modified"
+    },
+    {
+      "path": "src/components/category-desktop-menu.tsx",
+      "change": "added"
+    },
+    {
+      "path": "src/components/category-drawer.tsx",
+      "change": "added"
+    },
+    {
+      "path": "src/components/category-menu-aim.ts",
+      "change": "added"
+    },
+    {
+      "path": "src/components/category-navigation.tsx",
+      "change": "modified"
+    },
+    {
+      "path": "src/components/home/hero-section.tsx",
+      "change": "modified"
+    },
+    {
+      "path": "src/components/site-header.tsx",
+      "change": "modified"
+    },
+    {
+      "path": "src/data/category-tree.ts",
+      "change": "added"
+    },
+    {
+      "path": "README.md",
+      "change": "modified"
+    }
+  ],
+  "note": "Only files changed for category navigation are listed; concurrent user edits were preserved."
+}

@@ -1,0 +1,79 @@
+[
+  {
+    "width": 1920,
+    "overflow": false,
+    "heroHeight": 343,
+    "productTop": 671,
+    "columns": 6,
+    "mainHeaderHeight": 80,
+    "announcementHeight": 30,
+    "sidebarWidth": 250,
+    "horizontalClipping": []
+  },
+  {
+    "width": 1440,
+    "overflow": false,
+    "heroHeight": 343,
+    "productTop": 671,
+    "columns": 6,
+    "mainHeaderHeight": 80,
+    "announcementHeight": 30,
+    "sidebarWidth": 250,
+    "horizontalClipping": []
+  },
+  {
+    "width": 1280,
+    "overflow": false,
+    "heroHeight": 343,
+    "productTop": 671,
+    "columns": 4,
+    "mainHeaderHeight": 80,
+    "announcementHeight": 30,
+    "sidebarWidth": 250,
+    "horizontalClipping": []
+  },
+  {
+    "width": 1024,
+    "overflow": false,
+    "heroHeight": 343,
+    "productTop": 725,
+    "columns": 4,
+    "mainHeaderHeight": 80,
+    "announcementHeight": 30,
+    "sidebarWidth": 250,
+    "horizontalClipping": []
+  },
+  {
+    "width": 768,
+    "overflow": false,
+    "heroHeight": 345,
+    "productTop": 727,
+    "columns": 3,
+    "mainHeaderHeight": 80,
+    "announcementHeight": 30,
+    "sidebarWidth": null,
+    "horizontalClipping": []
+  },
+  {
+    "width": 390,
+    "overflow": false,
+    "heroHeight": 307,
+    "productTop": 829,
+    "columns": 2,
+    "mainHeaderHeight": 126,
+    "announcementHeight": 30,
+    "sidebarWidth": null,
+    "horizontalClipping": []
+  },
+  {
+    "width": 360,
+    "overflow": false,
+    "heroHeight": 300,
+    "productTop": 822,
+    "columns": 2,
+    "mainHeaderHeight": 126,
+    "announcementHeight": 30,
+    "sidebarWidth": null,
+    "horizontalClipping": []
+  }
+]

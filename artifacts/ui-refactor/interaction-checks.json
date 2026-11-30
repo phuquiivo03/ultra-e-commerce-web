@@ -1,0 +1,14 @@
+{
+  "base": "http://localhost:3100",
+  "checks": [
+    "No overflow or clipped controls at all 7 required widths; automated WCAG AA scans pass at desktop and mobile.",
+    "Favorite and cart dialogs show selected products and correct totals; close button and Escape dismiss them.",
+    "Product previews show the correct part and pass automated accessibility checks with the dialog open.",
+    "Server category filtering returns correct products and preserves shared selection state across Next.js navigation.",
+    "Search form submits through Next.js, returns matching part names, and preserves selected products.",
+    "Accent-insensitive keyword and technical-spec searches, brand filtering, and empty categories return accurate results and empty states.",
+    "Mobile category drawer supports Enter, Tab, Escape, focus restoration, and touch selection.",
+    "Inline technical guides open by keyboard; reduced-motion mode disables smooth scrolling."
+  ],
+  "pageErrors": []
+}

@@ -1,0 +1,19 @@
+{
+  "lint": "passed: npm run lint",
+  "typecheck": "passed: npm run typecheck",
+  "productionBuild": "passed: npm run build (Next.js 16.4.6)",
+  "browserTarget": "optimized production build served on localhost:3100",
+  "responsiveWidths": [
+    1920,
+    1440,
+    1280,
+    1024,
+    768,
+    390,
+    360
+  ],
+  "browserRuntimeErrors": [],
+  "automatedAccessibility": "No violations in scanned WCAG 2/2.1/2.2 A/AA rules at 1440px and 390px; product preview dialog also passed.",
+  "existingTestSuite": "none configured",
+  "projectDependenciesAdded": false
+}
