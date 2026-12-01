@@ -1,0 +1,11 @@
+{
+  "configuredAt": "2026-12-01T14:11:38.250Z",
+  "targetProjectRef": "sumcrmxjwtsukqdsiaoy",
+  "backend": "Supabase Cloud staging",
+  "siteOrigin": "http://localhost:3000",
+  "localDevelopmentOptIn": true,
+  "localGuestSigningKeySeparateFromHosted": true,
+  "backupPath": "supabase/.temp/local-staging/2026-12-01T14-11-37-950Z/env.local.before",
+  "supabaseDataChanged": false,
+  "previousWorkspaceDevServerStopped": true
+}

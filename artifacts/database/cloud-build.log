@@ -1,0 +1,55 @@
+
+> mach-mo-ecommerce@0.1.0 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+- Environments: .env.local, .env
+✓ Running next.config.ts took 207ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 5.7s
+  Running TypeScript ...
+
+  We detected TypeScript in your project and reconfigured your tsconfig.json file for you.
+  The following suggested values were added to your tsconfig.json. These values can be changed to fit your project's needs:
+
+  	- include was updated to add '.next-machmo-v2-cloud-build/types/**/*.ts'
+  	- include was updated to add '.next-machmo-v2-cloud-build/dev/types/**/*.ts'
+
+  Finished TypeScript in 8.1s ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/15) ...
+  Generating static pages using 7 workers (3/15) 
+  Generating static pages using 7 workers (7/15) 
+  Generating static pages using 7 workers (11/15) 
+✓ Generating static pages using 7 workers (15/15) in 2.9s
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /api/admin/products/publish
+├ ƒ /api/cart/resolve
+├ ƒ /api/checkout
+├ ƒ /api/checkout/context
+├ ƒ /api/favorites
+├ ƒ /api/orders/cancel
+├ ƒ /api/orders/lookup
+├ ƒ /api/reviews
+├ ○ /cart
+├ ○ /checkout
+├ ƒ /checkout/payment/[orderId]
+├ ƒ /checkout/success/[orderId]
+├ ƒ /orders/[orderId]
+├ ƒ /products
+├ ƒ /products/[category]
+├ ƒ /products/[category]/[slug]
+└ ○ /track-order
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+

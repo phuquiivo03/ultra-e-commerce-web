@@ -21,6 +21,9 @@ export type PurchaseRules = {
 };
 
 export type Product = PurchaseRules & {
+  databaseId?: string;
+  variantId?: string;
+  dataVerified?: boolean;
   id: string;
   name: string;
   brand: string;

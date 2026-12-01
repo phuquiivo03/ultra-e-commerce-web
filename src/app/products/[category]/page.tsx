@@ -1,26 +1,19 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { CatalogPage } from "@/components/catalog/catalog-page";
-import {
-  catalogCategories,
-  getCatalogCategory,
-} from "@/data/catalog/mock-categories";
-
-type Props = { params: Promise<{ category: string }> };
-export function generateStaticParams() {
-  return catalogCategories
-    .filter((category) => category.slug)
-    .map((category) => ({ category: category.slug }));
-}
+import { storefrontCategories, searchParams } from "@/lib/catalog/source";
+import type { Metadata } from "next";
+type Props = {
+  params: Promise<{ category: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const category = getCatalogCategory((await params).category);
-  return {
-    title: `${category?.name ?? "Danh mục"} | Mạch Mở`,
-    description: category?.description,
-  };
+  const { category } = await params;
+  const c = (await storefrontCategories()).find((c) => c.slug === category);
+  return { title: c?.name ?? "Danh mục" };
 }
-export default async function CategoryPage({ params }: Props) {
-  const category = getCatalogCategory((await params).category);
-  if (!category) notFound();
-  return <CatalogPage category={category} />;
+export default async function CategoryPage({
+  params,
+  searchParams: query,
+}: Props) {
+  const { category } = await params;
+  return <CatalogPage slug={category} params={searchParams(await query)} />;
 }

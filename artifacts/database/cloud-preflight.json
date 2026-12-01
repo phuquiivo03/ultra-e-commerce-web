@@ -1,0 +1,180 @@
+{
+  "createdAt": "2026-12-01T12:44:13.214Z",
+  "source": "machmo-v2-local",
+  "targetProjectRef": "sumcrmxjwtsukqdsiaoy",
+  "environment": "staging",
+  "backup": {
+    "path": "supabase/.temp/cloud-migration/2026-12-01T12-44-12-209Z/local-before-cloud.dump",
+    "bytes": 517970,
+    "sha256": "6d5e5454a3f102f749d1c7ea488747753597a8b35d051f5246ee71d0d9f97d5e",
+    "archiveReadable": true,
+    "restoreRehearsed": true,
+    "restoreChecks": [
+      {
+        "table": "private.seed_records",
+        "count": 243,
+        "match": true
+      },
+      {
+        "table": "public.articles",
+        "count": 0,
+        "match": true
+      },
+      {
+        "table": "public.brands",
+        "count": 13,
+        "match": true
+      },
+      {
+        "table": "public.categories",
+        "count": 12,
+        "match": true
+      },
+      {
+        "table": "public.coupons",
+        "count": 0,
+        "match": true
+      },
+      {
+        "table": "public.favorites",
+        "count": 0,
+        "match": true
+      },
+      {
+        "table": "public.order_items",
+        "count": 0,
+        "match": true
+      },
+      {
+        "table": "public.orders",
+        "count": 0,
+        "match": true
+      },
+      {
+        "table": "public.price_tiers",
+        "count": 11,
+        "match": true
+      },
+      {
+        "table": "public.product_documents",
+        "count": 0,
+        "match": true
+      },
+      {
+        "table": "public.product_images",
+        "count": 46,
+        "match": true
+      },
+      {
+        "table": "public.product_relationships",
+        "count": 14,
+        "match": true
+      },
+      {
+        "table": "public.product_variants",
+        "count": 63,
+        "match": true
+      },
+      {
+        "table": "public.products",
+        "count": 57,
+        "match": true
+      },
+      {
+        "table": "public.profiles",
+        "count": 0,
+        "match": true
+      },
+      {
+        "table": "public.reviews",
+        "count": 0,
+        "match": true
+      },
+      {
+        "table": "public.shipping_methods",
+        "count": 2,
+        "match": true
+      },
+      {
+        "table": "public.spec_definitions",
+        "count": 25,
+        "match": true
+      }
+    ],
+    "temporaryRestoreDatabaseRemoved": true,
+    "restoreProcedure": "Use local Supabase superuser on a fresh default database, preserve bootstrap public schema, pg_restore --no-owner --no-acl --exit-on-error. Application data/seed registry verified; original ACL restoration not tested."
+  },
+  "migrationFiles": [
+    {
+      "name": "20261201073407_baseline.sql",
+      "sha256": "15733f192635b239211938d79b82ad0d28bc505385ddd363343a6e6f7a759e9f"
+    },
+    {
+      "name": "20261201073408_catalog_v2.sql",
+      "sha256": "aff61578f81048cf05bffb09db4d01663ddccf18aba9234d6f90125a3dc31ab2"
+    },
+    {
+      "name": "20261201073410_secure_checkout.sql",
+      "sha256": "cee231de966189e98ed1f8cb4feab496bf25f51ca0d221e6993465538876f095"
+    },
+    {
+      "name": "20261201074811_catalog_api.sql",
+      "sha256": "82b80467569a32587f3332194031955f81877e1fb7f5de723ec1f2fd9dd705cc"
+    },
+    {
+      "name": "20261201102828_publishing_hardening.sql",
+      "sha256": "a44edaf7bb9bdd3542ca6c70c07afe418548f438929a79dce242a5c601d35704"
+    },
+    {
+      "name": "20261201103433_advisor_and_catalog_guards.sql",
+      "sha256": "0858be8fb4dcbe99b486dc855449568547f1ef8dc44c018282edb4e06d8b23ed"
+    },
+    {
+      "name": "20261201104943_checkout_payload_validation.sql",
+      "sha256": "02770a7b2d6c693e4abd358958a750dd0efb7211a0ac34e5f88fde4c27980e63"
+    },
+    {
+      "name": "20261201105430_visible_catalog_validation.sql",
+      "sha256": "80a7e58f9cd87a6f788bbeb906496f2750eefcbeb6e765251353676b13e2e322"
+    },
+    {
+      "name": "20261201111738_catalog_price_facets.sql",
+      "sha256": "8e4beb857679cf06cbac5f7e15e269f8bb6129242b50336a282926f8ca051474"
+    },
+    {
+      "name": "20261201113735_spec_array_matching.sql",
+      "sha256": "11886221b61b3bdd8fc5c69fddb4d3c744f3a7737ace163eed93aba387be51f4"
+    }
+  ],
+  "credentials": {
+    "apiKeysConfigured": true,
+    "legacyServerKey": {
+      "role": "service_role",
+      "projectMatches": true,
+      "expired": false
+    },
+    "guestSigningKeyValid": true,
+    "expectedProjectRefConfigured": true,
+    "sqlConnectionConfigured": false,
+    "cliAuthenticated": false
+  },
+  "sourceInventory": {
+    "products": 57,
+    "variants": 63,
+    "authUsers": 0,
+    "orders": 0,
+    "storageObjects": 0
+  },
+  "remoteObservation": {
+    "apiReachable": true,
+    "exposedTables": [],
+    "exposedRpcs": [
+      "rls_auto_enable"
+    ],
+    "storageBuckets": [],
+    "sqlSchemaAudited": false
+  },
+  "status": "awaiting_database_connection",
+  "remoteWritesPerformed": false,
+  "applicationSwitched": false
+}

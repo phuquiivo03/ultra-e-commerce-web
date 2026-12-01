@@ -7,8 +7,14 @@ import { ProductShelf } from "@/components/home/product-shelf";
 import { ServiceStrip } from "@/components/home/service-strip";
 import { ProductCard } from "@/components/product-card";
 import { Icon } from "@/components/ui/icon";
-import { categoryHref, products } from "@/data/storefront";
+import { categoryHref } from "@/data/storefront";
 import Link from "next/link";
+import {
+  storefrontCatalog,
+  storefrontCategories,
+  searchParams as queryParams,
+} from "@/lib/catalog/source";
+import { categoryTree } from "@/lib/catalog/queries";
 
 type SearchParams = {
   q?: string | string[];
@@ -24,19 +30,36 @@ export default async function HomePage({
   const params = await searchParams;
   const single = (value: string | string[] | undefined) =>
     typeof value === "string" ? value : "";
-  const sensorProducts = products.filter(
-    (product) => product.category === "Cảm biến",
-  );
+  const [catalog, sensors, categories] = await Promise.all([
+    storefrontCatalog("", queryParams({ q: params.q, brand: params.brand })),
+    storefrontCatalog("sensors", new URLSearchParams()),
+    storefrontCategories(),
+  ]);
+  const products = catalog?.products ?? [];
+  const sensorProducts = sensors?.products ?? [];
   return (
     <main id="main-content">
-      <HeroSection />
+      <HeroSection
+        featuredProduct={products[0]}
+        categories={categoryTree(categories)}
+      />
       <ServiceStrip />
       <ProductShelf
+        products={products}
         query={single(params.q)}
         category={single(params.category) || "Tất cả"}
         brand={single(params.brand)}
       />
-      <CategoryGrid />
+      <CategoryGrid
+        collections={categories
+          .filter((c) => c.parentId === "all")
+          .map((c) => ({
+            name: c.name,
+            detail: c.description,
+            icon: c.icon,
+            href: `/products/${c.slug}`,
+          }))}
+      />
       <section aria-labelledby="sensors-title" className="section container">
         <div className="section-heading">
           <div>

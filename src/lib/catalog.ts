@@ -41,7 +41,7 @@ function specificationValues(value: SpecificationValue | undefined): string[] {
   return value === undefined
     ? []
     : Array.isArray(value)
-      ? value
+      ? value.map(String)
       : [String(value)];
 }
 
@@ -111,6 +111,7 @@ export function parseCatalogSearch(
   params: URLSearchParams,
   category: CatalogCategory,
   definitions: FilterDefinition[],
+  categories?: CatalogCategory[],
 ): CatalogState {
   const selected: Record<string, string[]> = {};
   for (const definition of definitions) {
@@ -139,7 +140,7 @@ export function parseCatalogSearch(
       minPrice,
       maxPrice,
     },
-    subcategory: getCategoryChildren(category.id).some(
+    subcategory: (categories ? categories.filter(c=>c.parentId===category.id) : getCategoryChildren(category.id)).some(
       (child) => child.id === subcategory,
     )
       ? subcategory

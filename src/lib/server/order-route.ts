@@ -1,0 +1,51 @@
+import "server-only";
+import { NextResponse } from "next/server";
+import {
+  orderAccess,
+  readJson,
+  digest,
+  privateHeaders,
+  publicError,
+  rpcError,
+  RequestError,
+} from "./security";
+export async function orderRoute(request: Request, cancel = false) {
+  try {
+    const { user, guest, client } = await orderAccess(
+      request,
+      cancel ? "order-cancel" : "order-lookup",
+    );
+    const body = await readJson(request, 2048);
+    if (typeof body.code !== "string" || !/^MM-[A-F0-9]{32}$/.test(body.code))
+      throw new RequestError(
+        "Không tìm thấy đơn hàng hoặc bạn không có quyền truy cập.",
+        404,
+      );
+    const proof =
+      typeof body.proof === "string" && /^[A-Za-z0-9_-]{43}$/.test(body.proof)
+        ? digest(body.proof)
+        : null;
+    const { data, error } = await client.rpc(
+      cancel ? "cancel_order" : "get_order",
+      {
+        p_code: body.code,
+        p_actor_user: (user?.id ?? null) as unknown as string,
+        p_session_hash: (guest?.hash ?? null) as unknown as string,
+        p_proof_hash: proof as unknown as string,
+      },
+    );
+    if (error) throw rpcError(error.message);
+    if (!data)
+      throw new RequestError(
+        "Không tìm thấy đơn hàng hoặc bạn không có quyền truy cập.",
+        404,
+      );
+    return NextResponse.json({ order: data }, { headers: privateHeaders });
+  } catch (error) {
+    const e = publicError(error);
+    return NextResponse.json(
+      { error: e.message },
+      { status: e.status, headers: privateHeaders },
+    );
+  }
+}

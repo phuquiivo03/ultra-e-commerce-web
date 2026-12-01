@@ -1,0 +1,30 @@
+{
+  "verifiedAt": "2026-12-01T14:20:02.359Z",
+  "localUrl": "http://localhost:3000",
+  "listeningOnLoopback": true,
+  "backend": "Supabase Cloud staging",
+  "targetProjectRef": "sumcrmxjwtsukqdsiaoy",
+  "localProfileBackedUpAt": "supabase/.temp/local-staging/2026-12-01T14-11-37-950Z/env.local.before",
+  "hostedProfilePreserved": true,
+  "unitTestsPassed": 36,
+  "lintPassed": true,
+  "typecheckPassed": true,
+  "browserApiChecksPassed": 11,
+  "productionBuildPassed": true,
+  "productionDevelopmentFlagIgnored": true,
+  "productionGuardChecks": {
+    "localOriginRejected": true,
+    "missingTrustedProxyHeaderRejected": true,
+    "hostedOriginAccepted": true,
+    "hostCookieSecureHttpOnly": true,
+    "developmentFlagIgnoredInProduction": true
+  },
+  "productionChunksScanned": 27,
+  "developmentChunksScanned": 209,
+  "privateValuesFound": false,
+  "verificationCreatedOrders": false,
+  "verificationChangedStock": false,
+  "stagingSchemaUnchanged": true,
+  "localSupabaseRequired": false,
+  "vercelDeploymentPerformed": false
+}

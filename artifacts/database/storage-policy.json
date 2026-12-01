@@ -1,0 +1,10 @@
+{
+  "checks": [
+    "authenticated storage INSERT grant exists; RLS is the boundary",
+    "catalog object INSERT denied despite permissive policy",
+    "catalog object UPDATE fenced",
+    "native Storage direct-delete guard rejects SQL deletion"
+  ],
+  "passed": 4,
+  "httpUploadsTested": false
+}

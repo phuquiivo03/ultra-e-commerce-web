@@ -24,9 +24,12 @@ import {
   type CheckoutSession,
   type MockOrder,
 } from "@/lib/shopping";
-import { persistMockOrders, readMockOrders } from "@/lib/mock-shopping-service";
+
 import { ShoppingPanel } from "@/components/shopping/shopping-panel";
-import { resolveShoppingProduct } from "@/lib/shopping-catalog";
+import {
+  registerShoppingProducts,
+  resolveShoppingProduct,
+} from "@/lib/shopping-catalog";
 
 export type ShoppingPanelState =
   | "cart"
@@ -34,6 +37,13 @@ export type ShoppingPanelState =
   | { type: "preview" | "add-to-cart"; product: Product }
   | null;
 type StorefrontState = {
+  fixture: boolean;
+  orderProofs: Record<string, string>;
+  saveAccessProof: (code: string, proof: string) => void;
+  completeOrder: (
+    session: CheckoutSession,
+    accepted: { variantId: string; quantity: number }[],
+  ) => void;
   cart: CartItem[];
   ready: boolean;
   checkoutSelection: CartItem[];
@@ -60,7 +70,14 @@ export function useStorefront() {
     throw new Error("Storefront controls require StorefrontInteractions");
   return value;
 }
-export function StorefrontInteractions({ children }: { children: ReactNode }) {
+export function StorefrontInteractions({
+  children,
+  fixture = false,
+}: {
+  children: ReactNode;
+  fixture?: boolean;
+}) {
+  const [orderProofs, setOrderProofs] = useState<Record<string, string>>({});
   const [cart, setCart] = useState<CartItem[]>([]);
   const cartRef = useRef<CartItem[]>([]);
   const [ready, setReady] = useState(false);
@@ -76,36 +93,122 @@ export function StorefrontInteractions({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    // Identical empty server/client render; restore only after hydration.
-    queueMicrotask(() => {
-      if (!active) return;
+    async function restore() {
       try {
+        if (fixture) {
+          const { productDetailFixtures } =
+            await import("@/data/product-detail/fixtures");
+          const { purchaseProduct } = await import("@/lib/product-detail");
+          registerShoppingProducts(
+            productDetailFixtures.flatMap((p) =>
+              p.variants?.length
+                ? p.variants.map((v) => purchaseProduct(p, v))
+                : [purchaseProduct(p)],
+            ),
+          );
+        } else {
+          // Persistence contains variant references and quantities only. Refresh every reference from RLS data.
+          const cartRaw = localStorage.getItem(CART_KEY);
+          const checkoutRaw = sessionStorage.getItem(CHECKOUT_KEY);
+          const refs: string[] = [];
+          let checkoutCart: string | null = null;
+          try {
+            checkoutCart = checkoutRaw ? JSON.parse(checkoutRaw)?.cart : null;
+          } catch {}
+          for (const raw of [cartRaw, checkoutCart]) {
+            try {
+              for (const line of JSON.parse(raw ?? "null")?.lines ?? [])
+                if (typeof line?.id === "string") refs.push(line.id);
+            } catch {}
+          }
+          if (refs.length) {
+            const response = await fetch("/api/cart/resolve", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                ids: [...new Set(refs)]
+                  .filter((id) => /^[-a-f0-9]{36}$/i.test(id))
+                  .slice(0, 100),
+              }),
+              cache: "no-store",
+            });
+            if (!response.ok)
+              throw new Error(
+                "Không thể tải giỏ hàng từ cơ sở dữ liệu. Lựa chọn đã lưu vẫn được giữ; hãy tải lại trang.",
+              );
+            const data = await response.json();
+            registerShoppingProducts(data.products);
+            const loaded = new Set<string>(
+              data.products.map((p: Product) => p.id),
+            );
+            registerShoppingProducts(
+              [...new Set(refs)]
+                .filter((id) => !loaded.has(id))
+                .map((id) => ({
+                  id,
+                  variantId: /^[-a-f0-9]{36}$/i.test(id) ? id : undefined,
+                  name: "Sản phẩm không còn khả dụng",
+                  brand: "",
+                  sku: id,
+                  category: "Mạch & Module",
+                  price: 0,
+                  image: "",
+                  sourceUrl: "",
+                  stock: 0,
+                  availability: "out-of-stock",
+                  art: "controller",
+                })),
+            );
+          }
+        }
+        if (!active) return;
         const restored = restoreCart(localStorage.getItem(CART_KEY));
         cartRef.current = restored;
         setCart(restored);
         setCheckoutSession(
           restoreCheckout(sessionStorage.getItem(CHECKOUT_KEY)),
         );
-        const savedOrders = readMockOrders();
-        ordersRef.current = savedOrders;
-        setOrders(savedOrders);
-      } catch {
-        setToast(
-          "Bộ nhớ trình duyệt không khả dụng. Giỏ hàng chỉ được giữ trong phiên này.",
-        );
+        if (fixture) {
+          const { readMockOrders } =
+            await import("@/lib/mock-shopping-service");
+          const saved = readMockOrders();
+          ordersRef.current = saved;
+          setOrders(saved);
+        }
+        setReady(true);
+        if (!fixture)
+          void fetch("/api/favorites", { cache: "no-store" })
+            .then(async (response) => {
+              if (response.status === 401) return;
+              const data = await response.json();
+              if (!response.ok) throw new Error(data.error);
+              if (active) setFavorites(data.products);
+            })
+            .catch((error) => {
+              if (active) setToast(error.message);
+            });
+      } catch (error) {
+        if (active)
+          setToast(
+            error instanceof Error
+              ? error.message
+              : "Không thể khôi phục giỏ hàng. Hãy tải lại trang.",
+          );
       }
-      setReady(true);
-    });
+    }
+    void restore();
     const onStorage = (event: StorageEvent) => {
       if (event.key === CART_KEY || event.key === null) {
-        const restored = restoreCart(event.newValue);
-        cartRef.current = restored;
-        setCart(restored);
+        void restore();
       }
-      if (event.key === "machmo.orders.v1") {
-        const restored = readMockOrders();
-        ordersRef.current = restored;
-        setOrders(restored);
+      if (fixture && event.key === "machmo.orders.v1") {
+        void import("@/lib/mock-shopping-service").then(
+          ({ readMockOrders }) => {
+            const restored = readMockOrders();
+            ordersRef.current = restored;
+            setOrders(restored);
+          },
+        );
       }
     };
     window.addEventListener("storage", onStorage);
@@ -113,7 +216,7 @@ export function StorefrontInteractions({ children }: { children: ReactNode }) {
       active = false;
       window.removeEventListener("storage", onStorage);
     };
-  }, []);
+  }, [fixture]);
   useEffect(() => {
     if (!toast) return;
     const timer = window.setTimeout(() => {
@@ -147,9 +250,12 @@ export function StorefrontInteractions({ children }: { children: ReactNode }) {
   };
   const addItems = (items: CartItem[]) => {
     if (!ready) return false;
+    registerShoppingProducts(items.map((i) => i.product));
     const canonical = items.map((item) => ({
       ...item,
-      product: resolveShoppingProduct(item.product.id) ?? item.product,
+      product:
+        resolveShoppingProduct(item.product.variantId ?? item.product.id) ??
+        item.product,
     }));
     const result = addCartItems(cartRef.current, canonical);
     if (!result.ok) {
@@ -186,9 +292,11 @@ export function StorefrontInteractions({ children }: { children: ReactNode }) {
       setToast(error);
       return false;
     }
+    const reference = { ...product, id: product.variantId ?? product.id };
+    registerShoppingProducts([reference]);
     saveSession({
       source: "buy_now",
-      items: [{ product, quantity }],
+      items: [{ product: reference, quantity }],
       id: crypto.randomUUID(),
     });
     router.push("/checkout");
@@ -211,14 +319,34 @@ export function StorefrontInteractions({ children }: { children: ReactNode }) {
     ];
     ordersRef.current = next;
     setOrders(next);
-    if (!persistMockOrders(next))
-      setToast(
-        "Đơn mô phỏng chỉ được giữ trong phiên này vì trình duyệt không cho phép lưu.",
+    if (fixture)
+      void import("@/lib/mock-shopping-service").then(
+        ({ persistMockOrders }) => {
+          if (!persistMockOrders(next))
+            setToast("Đơn mẫu chỉ được giữ trong phiên này.");
+        },
       );
   };
   return (
     <StorefrontContext
       value={{
+        fixture,
+        orderProofs,
+        saveAccessProof: (code, proof) =>
+          setOrderProofs((current) => ({ ...current, [code]: proof })),
+        completeOrder: (session, accepted) => {
+          const confirmed = {
+            ...session,
+            items: accepted.flatMap((line) => {
+              const original = session.items.find(
+                (i) => (i.product.variantId ?? i.product.id) === line.variantId,
+              );
+              return original ? [{ ...original, quantity: line.quantity }] : [];
+            }),
+          };
+          commitCart(completeCart(cartRef.current, confirmed));
+          saveSession(null);
+        },
         cart,
         ready,
         checkoutSession,
@@ -263,12 +391,43 @@ export function StorefrontInteractions({ children }: { children: ReactNode }) {
           }
           addItems([{ product, quantity: product.minimumQuantity ?? 1 }]);
         },
-        toggleFavorite: (product) =>
+        toggleFavorite: (product) => {
+          if (!fixture) {
+            const removing = favorites.some(
+              (p) => p.databaseId === product.databaseId,
+            );
+            void fetch("/api/favorites", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                productId: product.databaseId ?? product.id,
+                remove: removing,
+              }),
+            })
+              .then(async (response) => {
+                const body = await response.json();
+                if (!response.ok) throw new Error(body.error);
+                setFavorites((current) =>
+                  removing
+                    ? current.filter((p) => p.databaseId !== product.databaseId)
+                    : [...current, product],
+                );
+              })
+              .catch((error) =>
+                setToast(
+                  error instanceof Error
+                    ? error.message
+                    : "Không thể lưu yêu thích.",
+                ),
+              );
+            return;
+          }
           setFavorites((current) =>
             current.some((item) => item.id === product.id)
               ? current.filter((item) => item.id !== product.id)
               : [...current, product],
-          ),
+          );
+        },
         openPanel: setPanel,
       }}
     >

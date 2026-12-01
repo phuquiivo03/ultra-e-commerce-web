@@ -1,0 +1,106 @@
+{
+  "startedAt": "2026-12-01T13:24:33.858Z",
+  "targetProjectRef": "sumcrmxjwtsukqdsiaoy",
+  "environment": "staging",
+  "source": "machmo-v2-local",
+  "snapshotPath": "supabase/.temp/cloud-migration/2026-12-01T13-22-47-192Z/catalog-snapshot.json",
+  "importProcedure": "Only products_updated_at is disabled inside the import transaction to preserve original timestamps while variant triggers recompute derived statistics; all integrity triggers remain active; timestamp trigger restored before commit.",
+  "tables": [
+    {
+      "table": "public.categories",
+      "sourceCount": 12,
+      "targetCount": 12,
+      "sha256": "6d0b633b1adc39d9e657031541e181cd2306e30933306d52ae39cb09f9cacbd5",
+      "match": true
+    },
+    {
+      "table": "public.brands",
+      "sourceCount": 13,
+      "targetCount": 13,
+      "sha256": "f5eeadab239da6ac9618f82964fda96b7099eaf8ed06f0b673120bdf1c707d0a",
+      "match": true
+    },
+    {
+      "table": "public.spec_definitions",
+      "sourceCount": 25,
+      "targetCount": 25,
+      "sha256": "570b37db0c2f882522d4e26cec2347d33c23408a71f18f44584e9540a7baad5e",
+      "match": true
+    },
+    {
+      "table": "public.products",
+      "sourceCount": 57,
+      "targetCount": 57,
+      "sha256": "23e169b6e9a49f2bed9a27c6e7ad66c992d0775e1cea70a280c2805727ac3702",
+      "match": true
+    },
+    {
+      "table": "public.product_variants",
+      "sourceCount": 63,
+      "targetCount": 63,
+      "sha256": "6c2c003d38e03338598381a60158ad6b9bf734eb37e7706c289bf1a611a442b2",
+      "match": true
+    },
+    {
+      "table": "public.price_tiers",
+      "sourceCount": 11,
+      "targetCount": 11,
+      "sha256": "b56065addf99b824532484d0af558554930e3a7b2608a5d39cae2e338f40f9bb",
+      "match": true
+    },
+    {
+      "table": "public.product_images",
+      "sourceCount": 46,
+      "targetCount": 46,
+      "sha256": "59a27bf201675b799321a2cf64dcecb9b7a0a1ebfa32f765a4ec7b9f56ed0349",
+      "match": true
+    },
+    {
+      "table": "public.product_documents",
+      "sourceCount": 0,
+      "targetCount": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "match": true
+    },
+    {
+      "table": "public.product_relationships",
+      "sourceCount": 14,
+      "targetCount": 14,
+      "sha256": "3c9a30c85eacb202f8b58f2c7b932df620ab0fba87e1be36248ab029022e0776",
+      "match": true
+    },
+    {
+      "table": "public.shipping_methods",
+      "sourceCount": 2,
+      "targetCount": 2,
+      "sha256": "1d08ba51144d13ddf767a32befb00cfb9d9b7a13319e226aa6202dd371c5304c",
+      "match": true
+    },
+    {
+      "table": "public.articles",
+      "sourceCount": 0,
+      "targetCount": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "match": true
+    },
+    {
+      "table": "public.coupons",
+      "sourceCount": 0,
+      "targetCount": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "match": true
+    },
+    {
+      "table": "private.seed_records",
+      "sourceCount": 243,
+      "targetCount": 243,
+      "sha256": "9f1784161b7d1740e89ba18ad8c2e95820fe3f6b8a71761dc941677db9fc0ce5",
+      "match": true
+    }
+  ],
+  "storageObjectsCopied": 0,
+  "authUsersCopied": 0,
+  "committed": true,
+  "timestampTriggerEnabled": true,
+  "finishedAt": "2026-12-01T13:24:48.206Z"
+}

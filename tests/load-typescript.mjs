@@ -1,4 +1,4 @@
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, statSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
@@ -30,7 +30,7 @@ export function loadLocalTypeScript(relativePath) {
     const base = specifier.startsWith("@/")
       ? resolve(root, "src", specifier.slice(2))
       : resolve(dirname(path), specifier);
-    const target = [base, `${base}.ts`, `${base}.json`].find(existsSync);
+    const target = [base, `${base}.ts`, `${base}.json`].find(path=>existsSync(path)&&statSync(path).isFile());
     if (!target) throw new Error(`Cannot resolve ${specifier} from ${path}`);
     return loadLocalTypeScript(target);
   };

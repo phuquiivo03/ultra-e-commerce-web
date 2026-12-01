@@ -1,0 +1,9 @@
+/Users/phuquivo/Documents/code/fe/eshop/supabase/tests/security.test.sql .. ok
+All tests successful.
+Files=1, Tests=20,  0 wallclock secs ( 0.05 usr  0.13 sys +  0.01 cusr  0.06 csys =  0.25 CPU)
+Result: PASS
+
+Connecting to local database...
+psql:/Users/phuquivo/Documents/code/fe/eshop/supabase/tests/security.test.sql:2: NOTICE:  extension "pgtap" already exists, skipping
+A new version of Supabase CLI is available: v3.4.0 (currently installed v2.121.0)
+We recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli

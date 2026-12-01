@@ -2,6 +2,19 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  images: {
+    remotePatterns: process.env.NEXT_PUBLIC_SUPABASE_URL
+      ? [
+          new URL(
+            "/storage/v1/object/public/product-images/**",
+            process.env.NEXT_PUBLIC_SUPABASE_URL,
+          ),
+        ]
+      : [],
+    dangerouslyAllowLocalIP: process.env.MACHMO_ENV === "local",
+    maximumRedirects: 0,
+  },
+  distDir: process.env.MACHMO_DIST_DIR ?? ".next",
   turbopack: {
     root: process.cwd(),
   },

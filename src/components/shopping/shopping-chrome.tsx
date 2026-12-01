@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
+import { useStorefront } from "@/components/storefront-interactions";
 import { Icon } from "@/components/ui/icon";
 
 export function ShoppingChrome({
@@ -13,6 +14,7 @@ export function ShoppingChrome({
   footer: ReactNode;
   children: ReactNode;
 }) {
+  const {fixture}=useStorefront();
   const path = usePathname();
   const focused = path.startsWith("/checkout");
   return (
@@ -65,7 +67,7 @@ export function ShoppingChrome({
         <footer className="checkout-footer container" id="footer">
           <Icon name="shield-check" size={16} />
           <span>
-            Trải nghiệm mua sắm mô phỏng · Không thu tiền hoặc giao hàng thật.
+            {fixture?"Trải nghiệm mua sắm mô phỏng · Không thu tiền hoặc giao hàng thật.":"Đặt hàng an toàn · Giá và tồn kho được kiểm tra trên máy chủ."}
           </span>
           <Link href="/track-order">Tra cứu đơn hàng</Link>
         </footer>

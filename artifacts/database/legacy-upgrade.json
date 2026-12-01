@@ -1,0 +1,11 @@
+{
+  "checks": [
+    "baseline refuses any pre-existing public table",
+    "duplicate-default preflight aborts without deleting records or applying DDL",
+    "orphaned active legacy product stays intact and invisible",
+    "unrelated hierarchy edits do not force hidden legacy data changes",
+    "making invalid legacy data visible fails without rewriting it",
+    "legacy order amounts/names and inventory survive migration; cancellation requires reconciliation"
+  ],
+  "passed": 6
+}

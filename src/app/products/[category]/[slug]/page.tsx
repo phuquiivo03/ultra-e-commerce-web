@@ -11,42 +11,32 @@ import {
 } from "@/components/product-detail/product-content";
 import { ProductReviews } from "@/components/product-detail/product-reviews";
 import { RecentlyViewedProducts } from "@/components/product-detail/recently-viewed-products";
-import {
-  detailCategory,
-  getProductDetail,
-  productDetailFixtures,
-  resolveReferences,
-} from "@/data/product-detail/fixtures";
-import {
-  getCategoryAncestors,
-  catalogCategoryHref,
-} from "@/data/catalog/mock-categories";
+import { storefrontDetail } from "@/lib/catalog/source";
+import { categoryAncestors } from "@/lib/catalog/queries";
 import type { Product } from "@/data/storefront";
 import type { ProductDetail } from "@/data/product-detail/types";
-import { purchaseProduct } from "@/lib/product-detail";
+
 import "./product-detail.css";
 
 type Props = { params: Promise<{ category: string; slug: string }> };
-export function generateStaticParams() {
-  return productDetailFixtures.map((product) => ({
-    category: product.categoryId,
-    slug: product.slug,
-  }));
-}
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, category } = await params;
-  const product = getProductDetail(slug);
+  const data = await storefrontDetail(slug);
+  const product = data?.product;
   if (!product || product.categoryId !== category)
     return { title: "Không tìm thấy sản phẩm" };
   return {
     title: `${product.name} | Mạch Mở`,
     description: product.description[0],
-    robots: { index: false, follow: true },
+    robots: { index: Boolean(product.dataVerified), follow: true },
   };
 }
 function cardProduct(product: ProductDetail): Product {
   return {
     id: product.id,
+    databaseId: product.databaseId,
+    variantId: product.variantId,
+    dataVerified: product.dataVerified,
     name: product.name,
     brand: product.brand,
     category: product.category,
@@ -70,32 +60,20 @@ function cardProduct(product: ProductDetail): Product {
 }
 export default async function ProductDetailPage({ params }: Props) {
   const { slug, category: categoryId } = await params;
-  const product = getProductDetail(slug);
+  const data = await storefrontDetail(slug);
+  const product = data?.product;
   if (!product || product.categoryId !== categoryId) notFound();
-  const category = detailCategory(product);
+  const category = data?.category;
   const parents = category
-    ? [...getCategoryAncestors(category), category].map((item) => ({
-        label: item.name,
-        href: catalogCategoryHref(item),
+    ? [...categoryAncestors(category, data!.categories), category].map((c) => ({
+        label: c.name,
+        href: c.slug ? `/products/${c.slug}` : "/products",
       }))
     : [{ label: "Tất cả linh kiện", href: "/products" }];
-  const related = resolveReferences(product.relatedSlugs).filter(
-    (item) => item.id !== product.id,
-  );
-  const referenceSlugs = [
-    ...new Set([
-      ...(product.compatibleSlugs ?? []),
-      ...Object.values(product.variantContent ?? {}).flatMap(
-        (content) => content.compatibleSlugs ?? [],
-      ),
-    ]),
-  ];
-  const references = resolveReferences(referenceSlugs).map((item) =>
-    purchaseProduct(
-      item,
-      item.variants?.find((variant) => variant.stock > 0),
-    ),
-  );
+  const related = data!.related.filter((p) => p.id !== product.id);
+  const references = related
+    .filter((p) => !p.requiresVariantSelection)
+    .map((p) => ({ ...p, id: p.variantId ?? p.id }));
   return (
     <main className="pdp-page container" id="main-content">
       <Breadcrumb
@@ -105,10 +83,12 @@ export default async function ProductDetailPage({ params }: Props) {
           { label: product.name },
         ]}
       />
-      <p className="pdp-demo-note">
-        <span aria-hidden="true">◌</span> Bản mẫu giao diện · giá, tồn kho và
-        cấu hình minh họa · chưa nhận đơn hàng
-      </p>
+      {product.demo ? (
+        <p className="pdp-demo-note">
+          <span aria-hidden="true">◌</span> Bản mẫu giao diện · giá, tồn kho và
+          cấu hình phát triển chưa xác minh · chỉ đặt đơn thử nghiệm
+        </p>
+      ) : null}
       <ProductDetailExperience
         key={product.id}
         product={product}
@@ -134,14 +114,14 @@ export default async function ProductDetailPage({ params }: Props) {
           </div>
           <div className="pdp-product-grid">
             {related.map((item) => (
-              <ProductCard key={item.id} product={cardProduct(item)} />
+              <ProductCard key={item.id} product={item} />
             ))}
           </div>
         </section>
       ) : null}
       <RecentlyViewedProducts
         currentId={product.id}
-        products={productDetailFixtures.map(cardProduct)}
+        products={[...related, cardProduct(product)]}
       />
     </main>
   );

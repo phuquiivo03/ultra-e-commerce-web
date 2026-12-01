@@ -243,7 +243,7 @@ export function ProductDetailExperience({
                 : current.stock === 0
                   ? "Hết hàng"
                   : current.stock !== undefined && current.stock <= 5
-                    ? `Còn ${current.stock} ${content.sellingUnit ?? "cái"} (mẫu)`
+                    ? `Còn ${current.stock} ${content.sellingUnit ?? "cái"}${product.demo ? " (mẫu)" : ""}`
                     : "Còn hàng (dữ liệu mẫu)"}
             </p>
           </div>

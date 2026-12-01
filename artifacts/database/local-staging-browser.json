@@ -1,0 +1,64 @@
+{
+  "startedAt": "2026-12-01T14:13:36.714Z",
+  "targetProjectRef": "sumcrmxjwtsukqdsiaoy",
+  "sharedStaging": true,
+  "checks": [
+    {
+      "name": "home uses Cloud staging",
+      "passed": true
+    },
+    {
+      "name": "catalog uses Cloud staging",
+      "passed": true
+    },
+    {
+      "name": "product uses Cloud staging",
+      "passed": true
+    },
+    {
+      "name": "Buy Now opens checkout with Cloud shipping and HttpOnly local cookie",
+      "passed": true
+    },
+    {
+      "name": "Guest session survives HTTP checkout requests",
+      "passed": true
+    },
+    {
+      "name": "localhost and 127.0.0.1 work on the configured port",
+      "passed": true
+    },
+    {
+      "name": "Foreign origin, port and protocol are rejected",
+      "passed": true
+    },
+    {
+      "name": "Spoofed forwarding headers cannot change the local rate-limit bucket",
+      "passed": true
+    },
+    {
+      "name": "Checkout calls Cloud RPC and rejects an unavailable variant",
+      "passed": true
+    },
+    {
+      "name": "No browser runtime errors",
+      "passed": true
+    },
+    {
+      "name": "No orders or inventory changes from verification",
+      "passed": true
+    }
+  ],
+  "completed": true,
+  "businessStateBefore": {
+    "orders": 0,
+    "variants": 63,
+    "total_stock": "4786"
+  },
+  "businessStateAfter": {
+    "orders": 0,
+    "variants": 63,
+    "total_stock": "4786"
+  },
+  "finishedAt": "2026-12-01T14:14:08.718Z",
+  "newTestRateLimitBucketsRemoved": true
+}

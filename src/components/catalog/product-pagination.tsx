@@ -3,12 +3,14 @@ import { PAGE_SIZE } from "@/data/catalog/mock-filter-config";
 
 export function ProductPagination({
   page,
+  pageSize = PAGE_SIZE,
   totalPages,
   total,
   onChange,
   href,
 }: {
   page: number;
+  pageSize?: number;
   totalPages: number;
   total: number;
   onChange: (page: number) => void;
@@ -21,8 +23,8 @@ export function ProductPagination({
   return (
     <div className="catalog-pagination">
       <p>
-        Hiển thị {(page - 1) * PAGE_SIZE + 1}–
-        {Math.min(page * PAGE_SIZE, total)} / {total} sản phẩm
+        Hiển thị {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, total)}{" "}
+        / {total} sản phẩm
       </p>
       <nav aria-label="Phân trang sản phẩm">
         <button

@@ -1,0 +1,127 @@
+{
+  "checkedAt": "2026-12-01T13:34:46.334Z",
+  "targetProjectRef": "sumcrmxjwtsukqdsiaoy",
+  "migrations": [
+    {
+      "version": "20261201073407",
+      "name": "baseline"
+    },
+    {
+      "version": "20261201073408",
+      "name": "catalog_v2"
+    },
+    {
+      "version": "20261201073410",
+      "name": "secure_checkout"
+    },
+    {
+      "version": "20261201074811",
+      "name": "catalog_api"
+    },
+    {
+      "version": "20261201102828",
+      "name": "publishing_hardening"
+    },
+    {
+      "version": "20261201103433",
+      "name": "advisor_and_catalog_guards"
+    },
+    {
+      "version": "20261201104943",
+      "name": "checkout_payload_validation"
+    },
+    {
+      "version": "20261201105430",
+      "name": "visible_catalog_validation"
+    },
+    {
+      "version": "20261201111738",
+      "name": "catalog_price_facets"
+    },
+    {
+      "version": "20261201113735",
+      "name": "spec_array_matching"
+    },
+    {
+      "version": "20261201133051",
+      "name": "cloud_service_grants"
+    }
+  ],
+  "tables": [
+    {
+      "tablename": "articles",
+      "rowsecurity": true
+    },
+    {
+      "tablename": "brands",
+      "rowsecurity": true
+    },
+    {
+      "tablename": "categories",
+      "rowsecurity": true
+    },
+    {
+      "tablename": "coupons",
+      "rowsecurity": true
+    },
+    {
+      "tablename": "favorites",
+      "rowsecurity": true
+    },
+    {
+      "tablename": "order_items",
+      "rowsecurity": true
+    },
+    {
+      "tablename": "orders",
+      "rowsecurity": true
+    },
+    {
+      "tablename": "price_tiers",
+      "rowsecurity": true
+    },
+    {
+      "tablename": "product_documents",
+      "rowsecurity": true
+    },
+    {
+      "tablename": "product_images",
+      "rowsecurity": true
+    },
+    {
+      "tablename": "product_relationships",
+      "rowsecurity": true
+    },
+    {
+      "tablename": "product_variants",
+      "rowsecurity": true
+    },
+    {
+      "tablename": "products",
+      "rowsecurity": true
+    },
+    {
+      "tablename": "profiles",
+      "rowsecurity": true
+    },
+    {
+      "tablename": "reviews",
+      "rowsecurity": true
+    },
+    {
+      "tablename": "shipping_methods",
+      "rowsecurity": true
+    },
+    {
+      "tablename": "spec_definitions",
+      "rowsecurity": true
+    }
+  ],
+  "grants": {
+    "product_read": true,
+    "variant_read": true,
+    "publish": true,
+    "image_insert": true,
+    "direct_stock_write": false
+  }
+}

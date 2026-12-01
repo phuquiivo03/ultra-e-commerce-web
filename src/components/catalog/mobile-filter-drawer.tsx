@@ -17,6 +17,7 @@ import { ProductFilterSidebar } from "./product-filter-sidebar";
 
 export function MobileFilterDrawer({
   filters,
+  serverCounts,
   definitions,
   products,
   query,
@@ -24,6 +25,7 @@ export function MobileFilterDrawer({
   onApply,
 }: {
   filters: CatalogFilters;
+  serverCounts?: Record<string, Record<string, number>>;
   definitions: FilterDefinition[];
   products: CatalogProduct[];
   query: string;
@@ -58,7 +60,7 @@ export function MobileFilterDrawer({
         <ProductFilterSidebar
           filters={draft}
           definitions={definitions}
-          counts={counts}
+          counts={serverCounts ?? counts}
           onChange={setDraft}
           draftMode
         />
@@ -80,7 +82,7 @@ export function MobileFilterDrawer({
           }}
           type="button"
         >
-          Áp dụng ({total})
+          Áp dụng {serverCounts ? "" : `(${total})`}
         </button>
       </div>
     </CatalogDialog>

@@ -1,11 +1,15 @@
-# Mạch Mở — E-commerce UI
+# Mạch Mở — Supabase V2 storefront
 
 Giao diện storefront Next.js App Router cho cửa hàng linh kiện điện tử và robotics. Layout trang chủ tham khảo Hshop.vn, còn màu sắc và typography tuân theo `style.md`.
 
 ## Chạy dự án
 
 ```bash
-npm install
+npm ci
+supabase start
+npm run db:setup-local
+npm run db:seed
+npm run db:seed -- --apply
 npm run dev
 ```
 
@@ -30,7 +34,7 @@ Trang danh sách sản phẩm mới: `/products/arduino` (kiểm chứng giao di
 - `layout.md`: ghi chú layout tham khảo cho trang chủ.
 - `.agents/skills/react-best-practices/`: skill React best practices cài cho workspace.
 
-> Đây là bản giao diện với dữ liệu tĩnh và tương tác demo phía trình duyệt. Chưa kết nối Supabase, xác thực, thanh toán hoặc API sản phẩm.
+> Supabase V2 hiện kết nối catalog và checkout an toàn trong môi trường local. Hướng dẫn database, seed, RLS, guest proof, kiểm thử và giới hạn triển khai: [docs/supabase-v2.md](docs/supabase-v2.md). Chưa triển khai remote hoặc đủ điều kiện production. Các phần bên dưới ghi lại lịch sử giao diện trước khi tích hợp V2.
 
 ## Refactor storefront — 30/11/2026
 

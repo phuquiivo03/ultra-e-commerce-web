@@ -1,0 +1,17 @@
+{
+  "startedAt": "2026-12-01T14:16:11.101Z",
+  "developmentFlagDeliberatelyPresentInProduction": true,
+  "completed": true,
+  "buildExitCode": 0,
+  "browserChunksScanned": 27,
+  "privateValuesFound": false,
+  "checks": {
+    "localOriginRejected": true,
+    "missingTrustedProxyHeaderRejected": true,
+    "hostedOriginAccepted": true,
+    "hostCookieSecureHttpOnly": true,
+    "developmentFlagIgnoredInProduction": true
+  },
+  "finishedAt": "2026-12-01T14:16:45.642Z",
+  "newTestRateLimitBucketsRemoved": true
+}

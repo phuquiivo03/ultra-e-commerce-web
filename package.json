@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
@@ -12,20 +12,43 @@
     "test:catalog:browser": "node scripts/validate-catalog.mjs",
     "test:catalog:responsive": "node scripts/validate-catalog-responsive.mjs",
     "test:pdp:browser": "node scripts/validate-product-detail.mjs",
-    "test:shopping:browser": "node scripts/validate-shopping.mjs"
+    "test:shopping:browser": "node scripts/validate-shopping.mjs",
+    "db:audit": "node scripts/audit-database.mjs",
+    "db:seed": "tsx scripts/seed-catalog.ts",
+    "test:db": "node scripts/test-database.mjs",
+    "test:db:pgtap": "supabase test db --local",
+    "db:types": "node scripts/generate-database-types.mjs",
+    "test:supabase:browser": "node scripts/validate-supabase.mjs",
+    "db:setup-local": "node scripts/setup-local.mjs",
+    "db:explain": "node scripts/explain-catalog.mjs",
+    "test:auth:http": "node scripts/test-auth-http.mjs",
+    "test:db:pg15": "node scripts/test-postgres15.mjs --apply-pending",
+    "db:upload-assets": "node --env-file=.env.local scripts/upload-catalog-assets.mjs",
+    "test:db:legacy": "node scripts/test-legacy-migration.mjs",
+    "test:storage:sql": "node scripts/test-storage-policy.mjs"
   },
   "dependencies": {
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.120.0",
     "lucide-react": "^0.468.0",
     "next": "^16.0.0",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "server-only": "0.0.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.1",
     "@types/node": "^22.0.0",
+    "@types/pg": "8.23.1",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "eslint": "^9.0.0",
     "eslint-config-next": "^16.0.0",
+    "pg": "8.23.1",
+    "prettier": "3.10.1",
+    "sharp": "0.35.6",
+    "tsx": "4.23.15",
     "typescript": "^5.9.0"
   }
 }

@@ -1,8 +1,12 @@
 import { Icon } from "@/components/ui/icon";
-import { categoryHref, categories } from "@/data/storefront";
+import type { IconName } from "@/components/ui/icon";
 import Link from "next/link";
 
-export function CategoryGrid() {
+export function CategoryGrid({
+  collections,
+}: {
+  collections: { name: string; detail: string; icon: IconName; href: string }[];
+}) {
   return (
     <section
       aria-labelledby="categories-title"
@@ -20,10 +24,10 @@ export function CategoryGrid() {
         </a>
       </div>
       <div className="category-grid">
-        {categories.map((collection) => (
+        {collections.map((collection) => (
           <Link
             className="category-card"
-            href={categoryHref(collection.filter)}
+            href={collection.href}
             key={collection.name}
           >
             <span className="category-card__art">

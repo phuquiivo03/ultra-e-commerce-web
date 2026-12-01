@@ -1,0 +1,38 @@
+{
+  "checks": [
+    "home server render",
+    "catalog server render",
+    "category server render",
+    "board server render",
+    "sensor server render",
+    "bounded SQL pagination/search",
+    "real browser COD checkout; Buy Now preservation; no sensitive persistence",
+    "HTTP idempotency and changed-payload rejection",
+    "guest cookie/proof authorization; phone is not a credential",
+    "CSRF and unauthenticated admin denial",
+    "HTTP cancellation is repeatable",
+    "mobile overflow and accessibility checks",
+    "no browser runtime errors",
+    "browser chunk secret scan"
+  ],
+  "accessibility": [
+    {
+      "path": "/products",
+      "serious": []
+    },
+    {
+      "path": "/products/esp32/esp32-s3-wroom",
+      "serious": []
+    },
+    {
+      "path": "/cart",
+      "serious": []
+    },
+    {
+      "path": "/track-order",
+      "serious": []
+    }
+  ],
+  "errors": [],
+  "passed": 14
+}

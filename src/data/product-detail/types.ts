@@ -51,7 +51,7 @@ export type ProductReview = {
 export interface ProductDetail
   extends Omit<CatalogProduct, keyof ProductContent>,
     ProductContent {
-  demo: true;
+  demo: boolean;
   chipManufacturer?: string;
   boardManufacturer?: string;
   description: string[];

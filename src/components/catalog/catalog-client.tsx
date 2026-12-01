@@ -25,8 +25,13 @@ import { ProductFilterSidebar } from "./product-filter-sidebar";
 import { ProductEmptyState } from "./product-list-states";
 import { ProductPagination } from "./product-pagination";
 import { ProductResultsToolbar } from "./product-results-toolbar";
-import { ProductVariantDialog } from "./product-variant-dialog";
+import dynamic from "next/dynamic";
+const ProductVariantDialog = dynamic(() =>
+  import("./product-variant-dialog").then((m) => m.ProductVariantDialog),
+);
 import { useCatalogState } from "./use-catalog-state";
+
+import type { ServerCatalog } from "@/lib/catalog/queries";
 
 function CatalogSearch({
   query,
@@ -89,9 +94,11 @@ function CatalogShoppingActions() {
 export function CatalogClient({
   category,
   products,
+  server,
 }: {
   category: CatalogCategory;
   products: CatalogProduct[];
+  server?: ServerCatalog;
 }) {
   const {
     state,
@@ -101,7 +108,7 @@ export function CatalogClient({
     pagination,
     update,
     href,
-  } = useCatalogState(category, products);
+  } = useCatalogState(category, products, server);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [compared, setCompared] = useState<CatalogProduct[]>([]);
   const [comparisonOpen, setComparisonOpen] = useState(false);
@@ -110,11 +117,14 @@ export function CatalogClient({
   );
   const resultsRef = useRef<HTMLElement>(null);
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
-  const children = getCategoryChildren(category.id);
+  const children = server
+    ? server.categories.filter((c) => c.parentId === category.id)
+    : getCategoryChildren(category.id);
   const counts = useMemo(
     () =>
+      server?.counts ??
       getFacetCounts(categoryProducts, state.filters, definitions, state.query),
-    [categoryProducts, state.filters, definitions, state.query],
+    [categoryProducts, state.filters, definitions, state.query, server],
   );
 
   function toggleComparison(product: CatalogProduct) {
@@ -162,7 +172,7 @@ export function CatalogClient({
                   ? "sản phẩm"
                   : category.name}
               </strong>
-              <small>{baseProducts.length} sản phẩm</small>
+              <small>{server?.total ?? baseProducts.length} sản phẩm</small>
             </span>
           </button>
           {children.map((child) => (
@@ -176,7 +186,9 @@ export function CatalogClient({
               <span>
                 <strong>{child.name}</strong>
                 <small>
-                  {productsInCategory(baseProducts, child.id).length} sản phẩm
+                  {server
+                    ? "Xem danh mục"
+                    : `${productsInCategory(baseProducts, child.id).length} sản phẩm`}
                 </small>
               </span>
             </button>
@@ -184,7 +196,13 @@ export function CatalogClient({
         </nav>
       ) : null}
       <div className="catalog-demo-row">
-        <p>Dữ liệu mẫu · Giá và tồn kho dùng để minh họa trải nghiệm.</p>
+        <p>
+          {server
+            ? products.some((p) => !p.dataVerified)
+              ? "Danh mục từ cơ sở dữ liệu · Dữ liệu phát triển chưa được xác minh."
+              : "Danh mục từ cơ sở dữ liệu · Giá và tồn kho được kiểm tra lại khi đặt hàng."
+            : "Dữ liệu mẫu · Giá và tồn kho dùng để minh họa trải nghiệm."}
+        </p>
         <CatalogShoppingActions />
       </div>
       <div className="catalog-layout">
@@ -278,7 +296,9 @@ export function CatalogClient({
                                 : undefined
                             }
                             onPurchase={
-                              product.variants?.length && product.variants.length <= 8
+                              !server &&
+                              product.variants?.length &&
+                              product.variants.length <= 8
                                 ? () => setVariantProduct(product)
                                 : undefined
                             }
@@ -350,6 +370,7 @@ export function CatalogClient({
       ) : null}
       {drawerOpen ? (
         <MobileFilterDrawer
+          serverCounts={server?.counts}
           filters={state.filters}
           definitions={definitions}
           products={categoryProducts}
@@ -362,7 +383,6 @@ export function CatalogClient({
         <ProductVariantDialog
           product={variantProduct}
           onClose={() => setVariantProduct(null)}
-
         />
       ) : null}
     </>

@@ -34,7 +34,9 @@ export function purchaseProduct(
   return {
     ...product,
     ...content,
-    id: variant ? `${product.id}-${variant.id}` : product.id,
+    id: product.databaseId ? (variant?.id ?? product.variantId ?? product.id) : variant ? `${product.id}-${variant.id}` : product.id,
+    variantId: product.databaseId ? (variant?.id ?? product.variantId) : undefined,
+    sku: variant?.sku ?? content.sku,
     name: variant ? `${product.name} — ${variant.label}` : product.name,
     variantLabel: variant?.label,
     requiresVariantSelection: false,

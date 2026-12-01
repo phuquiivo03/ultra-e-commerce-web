@@ -56,10 +56,14 @@ export function cartSubtotal(items: CartItem[]) {
   );
 }
 export function selectionError(items: CartItem[]) {
+  if (items.length > 50)
+    return "Mỗi lần thanh toán tối đa 50 loại sản phẩm. Hãy chọn một phần giỏ hàng.";
   if (!items.length)
     return "Chưa chọn sản phẩm để thanh toán. Giỏ hàng của bạn vẫn được giữ lại.";
   for (const item of items) {
-    const product = resolveShoppingProduct(item.product.id);
+    const product = item.product.variantId
+      ? item.product
+      : resolveShoppingProduct(item.product.id);
     if (!product)
       return "Có sản phẩm không còn trong danh mục mẫu. Vui lòng trở lại giỏ hàng để bỏ sản phẩm này.";
     const error = quantityError(product, item.quantity);

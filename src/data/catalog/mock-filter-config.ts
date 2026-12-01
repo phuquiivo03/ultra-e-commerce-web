@@ -35,6 +35,7 @@ export const sortOptions: { value: CatalogSort; label: string }[] = [
 ];
 
 export const originLabels = {
+  unverified: "Chưa xác minh",
   original: "Chính hãng",
   compatible: "Tương thích",
 };

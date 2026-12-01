@@ -1,5 +1,5 @@
 import type { Product } from "@/data/storefront";
-import { canonicalCardProduct } from "@/lib/shopping-catalog";
+
 import { ProductIllustration } from "@/components/product-illustration";
 import { ProductCardControls } from "@/components/product-card-controls";
 import { Icon } from "@/components/ui/icon";
@@ -20,7 +20,7 @@ export function ProductCard({
   technicalDetails,
   layout = "grid",
 }: ProductCardProps) {
-  const product = canonicalCardProduct(inputProduct);
+  const product = inputProduct;
   const href = product.detailHref ?? `/products?q=${encodeURIComponent(product.sku ?? product.name)}`;
   const lowStock =
     product.availability === "in-stock" &&
@@ -62,6 +62,7 @@ export function ProductCard({
         {product.sku ? (
           <p className="product-card__sku">SKU: {product.sku}</p>
         ) : null}
+        {product.databaseId && !product.dataVerified ? <p className="product-card__sku">Dữ liệu phát triển · chưa xác minh</p> : null}
         {product.specifications?.length ? (
           <p className="product-card__specs">
             {product.specifications.join(" · ")}

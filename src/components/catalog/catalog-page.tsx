@@ -1,27 +1,27 @@
-import { Suspense } from "react";
+import { notFound } from "next/navigation";
 import { CollectionBanner } from "@/components/collection-banner";
 import { Breadcrumb } from "@/components/breadcrumb";
-import {
-  getCategoryAncestors,
-  catalogCategoryHref,
-} from "@/data/catalog/mock-categories";
-import { productDetailFixtures } from "@/data/product-detail/fixtures";
-import type { CatalogCategory } from "@/data/catalog/types";
-import { productsInCategory } from "@/lib/catalog";
+import { storefrontCatalog } from "@/lib/catalog/source";
+import { categoryAncestors } from "@/lib/catalog/queries";
 import { CatalogClient } from "./catalog-client";
-import { ProductGridSkeleton } from "./product-list-states";
-
-export function CatalogPage({ category }: { category: CatalogCategory }) {
-  const ancestors = getCategoryAncestors(category);
-  const products = productsInCategory(productDetailFixtures, category.id);
+export async function CatalogPage({
+  slug = "",
+  params = new URLSearchParams(),
+}: {
+  slug?: string;
+  params?: URLSearchParams;
+}) {
+  const data = await storefrontCatalog(slug, params);
+  if (!data) notFound();
+  const { category, categories, products, server } = data;
   return (
     <main id="main-content" className="catalog-page container">
       <Breadcrumb
         items={[
           { label: "Trang chủ", href: "/" },
-          ...ancestors.map((parent) => ({
-            label: parent.name,
-            href: catalogCategoryHref(parent),
+          ...categoryAncestors(category, categories).map((c) => ({
+            label: c.name,
+            href: c.slug ? `/products/${c.slug}` : "/products",
           })),
           { label: category.name },
         ]}
@@ -33,19 +33,12 @@ export function CatalogPage({ category }: { category: CatalogCategory }) {
         highlight={`${category.id === "all" ? "linh kiện" : category.name}.`}
         description={category.description}
       />
-      <Suspense
-        fallback={
-          <div className="catalog-loading">
-            <ProductGridSkeleton />
-          </div>
-        }
-      >
-        <CatalogClient
-          key={category.id}
-          category={category}
-          products={products}
-        />
-      </Suspense>
+      <CatalogClient
+        key={category.id}
+        category={category}
+        products={products}
+        server={server}
+      />
       <CollectionBanner
         id="catalog-support-title"
         title="Chưa biết chọn"

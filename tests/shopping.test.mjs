@@ -7,6 +7,9 @@ const { getProductDetail } = loadLocalTypeScript(
 const { purchaseProduct } = loadLocalTypeScript("src/lib/product-detail.ts");
 const shopping = loadLocalTypeScript("src/lib/shopping.ts");
 const { addCartItems } = loadLocalTypeScript("src/lib/pricing.ts");
+const { registerShoppingProducts } = loadLocalTypeScript("src/lib/shopping-catalog.ts");
+const { productDetailFixtures } = loadLocalTypeScript("src/data/product-detail/fixtures.ts");
+registerShoppingProducts(productDetailFixtures.flatMap(p=>p.variants?.length?p.variants.map(v=>purchaseProduct(p,v)):[purchaseProduct(p)]));
 const resistor = getProductDetail("resistor-10k");
 const line = (quantity = 20, index = 0) => ({
   product: purchaseProduct(resistor, resistor.variants[index]),

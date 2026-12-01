@@ -1,0 +1,48 @@
+
+> mach-mo-ecommerce@0.1.0 test
+> node --test tests/*.test.mjs
+
+✔ 48 deterministic fixtures have unique IDs/SKUs, valid categories and available local images (25.828208ms)
+✔ category hierarchy partitions the dataset and Arduino spans two pages (5.619375ms)
+✔ OR applies within a filter group (10.014042ms)
+✔ AND applies across brand, origin, stock, logic and connectivity (4.411041ms)
+✔ custom prices validate negative, fractional and reversed ranges (0.800291ms)
+✔ predefined price ranges have deterministic, non-overlapping boundaries (0.735333ms)
+✔ price filtering uses available variant prices and excludes sold-out variants (0.651125ms)
+✔ search supports Vietnamese without accents and manufacturer specifications (16.449458ms)
+✔ all six sort modes work without mutating the source (5.853292ms)
+✔ pagination handles 24-item pages, empty results and out-of-range pages (9.372459ms)
+✔ URL state round-trips filters, query, sorting, pagination and view (1.181166ms)
+✔ invalid and irrelevant URL options normalize to supported state (1.36225ms)
+✔ custom prices replace presets and preserve a zero minimum (0.668334ms)
+✔ technical filter definitions change with the category (18.340875ms)
+✔ facets keep other brands selectable when a brand is selected (27.293167ms)
+✔ chip toggles and reset counts are immutable (1.243208ms)
+✔ catalog CSS reuses the existing palette without adding color literals (173.440334ms)
+✔ all catalog products have canonical detail fixtures and real local resources (12.180791ms)
+✔ variant changes synchronize identity, media, specs, package, docs, stock and compatibility (3.287167ms)
+✔ two dimensions require a valid combination and disable absent options (0.351291ms)
+✔ shared pricing updates across every quantity threshold and variant (1.291333ms)
+✔ quantity validation covers minima, increments, invalid input and cumulative stock (0.563417ms)
+✔ bundle addition is atomic and quantities aggregate by variant with shared tier totals (0.974709ms)
+✔ section navigation reflects only available technical data (2.53375ms)
+✔ new styles consume existing colors and preserve global palette (2.408708ms)
+✔ Cloud staging can run on an explicitly enabled loopback HTTP dev runtime (15.030833ms)
+✔ local runtime opt-in never relaxes production, test or Vercel runtimes (0.384834ms)
+✔ public, LAN, malformed and decorated origins cannot enable HTTP dev cookies (35.105917ms)
+✔ loopback aliases share an origin only on the same protocol and port (5.247375ms)
+✔ persistence stores references and selections, rejects corrupt and duplicate entries (7.465583ms)
+✔ variant lines merge by canonical identity; pricing and selection survive repeated additions (1.067667ms)
+✔ partial checkout removes only ordered quantity and Buy Now preserves every cart line (0.569584ms)
+✔ coupons cover valid, invalid, expired, minimum and cap with integer nonnegative totals (0.592416ms)
+✔ order snapshots freeze pricing, split statuses and contain no customer information (1.662833ms)
+✔ checkout validation is conditional and retains invoice privacy boundaries (2.094ms)
+✔ mock service validates shipping, omits hidden invoice fields, preserves order on failures and retries (12.433459ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3388.220333

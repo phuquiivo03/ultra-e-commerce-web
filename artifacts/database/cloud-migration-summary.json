@@ -1,0 +1,113 @@
+{
+  "checkedAt": "2026-12-01T13:50:38.147Z",
+  "targetProjectRef": "sumcrmxjwtsukqdsiaoy",
+  "databaseMigrationCompleted": true,
+  "migrationCount": 11,
+  "catalogTablesAndRegistryMatched": [
+    {
+      "table": "public.categories",
+      "records": 12,
+      "match": true
+    },
+    {
+      "table": "public.brands",
+      "records": 13,
+      "match": true
+    },
+    {
+      "table": "public.spec_definitions",
+      "records": 25,
+      "match": true
+    },
+    {
+      "table": "public.products",
+      "records": 57,
+      "match": true
+    },
+    {
+      "table": "public.product_variants",
+      "records": 63,
+      "match": true
+    },
+    {
+      "table": "public.price_tiers",
+      "records": 11,
+      "match": true
+    },
+    {
+      "table": "public.product_images",
+      "records": 46,
+      "match": true
+    },
+    {
+      "table": "public.product_documents",
+      "records": 0,
+      "match": true
+    },
+    {
+      "table": "public.product_relationships",
+      "records": 14,
+      "match": true
+    },
+    {
+      "table": "public.shipping_methods",
+      "records": 2,
+      "match": true
+    },
+    {
+      "table": "public.articles",
+      "records": 0,
+      "match": true
+    },
+    {
+      "table": "public.coupons",
+      "records": 0,
+      "match": true
+    },
+    {
+      "table": "private.seed_records",
+      "records": 243,
+      "match": true
+    }
+  ],
+  "finalState": {
+    "orders": 0,
+    "order_items": 0,
+    "auth_users": 0,
+    "reviews": 0,
+    "storage_objects": 0,
+    "checkout_requests": 0,
+    "rate_limit_buckets": 0,
+    "visible_products": 56
+  },
+  "cloudSecuritySuitesPassed": 11,
+  "pgtapAssertions": 20,
+  "httpBrowserChecksPassed": 8,
+  "securityAdvisorsPassed": true,
+  "schemaLintPassed": true,
+  "cloudTypesMatchExisting": true,
+  "cloudBuildPassed": true,
+  "browserChunksScanned": 27,
+  "privateValuesFoundInPublicArtifacts": false,
+  "localEffectiveEnvironmentPreserved": true,
+  "preparedRuntimeFile": {
+    "path": ".env.vercel.staging",
+    "variableCount": 9,
+    "mode": "0600",
+    "databaseOwnerCredentialsExcluded": true,
+    "siteOrigin": "https://ultra-e-commerce-web.vercel.app",
+    "trustedIpHeader": "x-vercel-forwarded-for"
+  },
+  "vercel": {
+    "deploymentPerformed": false,
+    "userSelectedManualConfiguration": true,
+    "sourceDeploymentRequired": true,
+    "currentRouteProbe": {
+      "path": "/api/cart/resolve",
+      "method": "GET",
+      "status": 404,
+      "expectedStatusWithCurrentRoute": 405
+    }
+  },
+  "readiness": "Cloud staging database migrated; manual Vercel code/environment deployment remains with user; catalog/shipping still test data."
+}

@@ -1,0 +1,56 @@
+{
+  "startedAt": "2026-12-01T13:44:32.104Z",
+  "targetProjectRef": "sumcrmxjwtsukqdsiaoy",
+  "server": "isolated production build with Cloud environment",
+  "vercelProxyHeaderSimulatedOnLoopback": true,
+  "actualVercelDeploymentUpdated": false,
+  "checks": [
+    {
+      "name": "home rendered from Cloud",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "name": "catalog rendered from Cloud",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "name": "product rendered from Cloud",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "name": "No browser runtime errors",
+      "passed": true
+    },
+    {
+      "name": "Cart resolver reads Cloud variant",
+      "passed": true
+    },
+    {
+      "name": "Checkout rejects a foreign origin",
+      "passed": true
+    },
+    {
+      "name": "Cloud checkout context issues Secure HttpOnly host cookie",
+      "passed": true,
+      "shippingMethods": 2
+    },
+    {
+      "name": "Checkout route reaches Cloud RPC and rejects unavailable variant",
+      "passed": true,
+      "status": 409
+    }
+  ],
+  "completed": true,
+  "currentVercelReadOnlyProbe": {
+    "path": "/api/cart/resolve",
+    "method": "GET",
+    "status": 404,
+    "expectedStatusWithCurrentRoute": 405
+  },
+  "finishedAt": "2026-12-01T13:44:51.353Z",
+  "testRateLimitBucketsRemoved": true,
+  "ordersRemaining": 0
+}

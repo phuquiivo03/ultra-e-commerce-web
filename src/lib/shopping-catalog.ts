@@ -1,33 +1,8 @@
-import { productDetailFixtures } from "@/data/product-detail/fixtures";
-import { products } from "@/data/storefront";
-import { purchaseProduct } from "@/lib/product-detail";
 import type { Product } from "@/data/storefront";
-
-// One canonical registry for cards, persisted cart references and stock validation.
-export const shoppingProducts: Product[] = [
-  ...products,
-  ...productDetailFixtures.flatMap((product) =>
-    product.variants?.length
-      ? product.variants.map((variant) => purchaseProduct(product, variant))
-      : [purchaseProduct(product)],
-  ),
-];
-const byId = new Map(shoppingProducts.map((product) => [product.id, product]));
-export function resolveShoppingProduct(id: string) {
-  return byId.get(id);
+// Public UI references only; checkout never trusts this registry for price or inventory.
+const products = new Map<string, Product>();
+export function registerShoppingProducts(values: Product[]) {
+  for (const p of values) products.set(p.variantId ?? p.id, { ...p, id: p.variantId ?? p.id });
 }
-
-export function canonicalCardProduct(product: Product): Product {
-  const canonical = productDetailFixtures.find(
-    (item) =>
-      item.id === product.id ||
-      item.slug === product.id ||
-      (product.image && item.image === product.image && !product.variantLabel),
-  );
-  return canonical
-    ? {
-        ...canonical,
-        requiresVariantSelection: Boolean(canonical.variants?.length),
-      }
-    : product;
-}
+export function resolveShoppingProduct(id: string) { return products.get(id); }
+export function canonicalCardProduct(product: Product): Product { return product; }

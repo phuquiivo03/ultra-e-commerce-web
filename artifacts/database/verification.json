@@ -1,0 +1,113 @@
+{
+  "date": "2026-12-01",
+  "scope": "local only; no remote project accessed",
+  "migrations": [
+    {
+      "version": "20261201073407",
+      "name": "baseline"
+    },
+    {
+      "version": "20261201073408",
+      "name": "catalog_v2"
+    },
+    {
+      "version": "20261201073410",
+      "name": "secure_checkout"
+    },
+    {
+      "version": "20261201074811",
+      "name": "catalog_api"
+    },
+    {
+      "version": "20261201102828",
+      "name": "publishing_hardening"
+    },
+    {
+      "version": "20261201103433",
+      "name": "advisor_and_catalog_guards"
+    },
+    {
+      "version": "20261201104943",
+      "name": "checkout_payload_validation"
+    },
+    {
+      "version": "20261201105430",
+      "name": "visible_catalog_validation"
+    },
+    {
+      "version": "20261201111738",
+      "name": "catalog_price_facets"
+    },
+    {
+      "version": "20261201113735",
+      "name": "spec_array_matching"
+    }
+  ],
+  "counts": {
+    "products": 57,
+    "visible_products": 56,
+    "draft_products": 1,
+    "variants": 63,
+    "orders": 0,
+    "reviews": 0,
+    "verified_products": 0
+  },
+  "seed": {
+    "sourceCounts": {
+      "homepage": 8,
+      "catalog": 48,
+      "pdp": 56
+    },
+    "counts": {
+      "categories": 12,
+      "brands": 13,
+      "spec_definitions": 25,
+      "products": 57,
+      "product_variants": 63,
+      "price_tiers": 11,
+      "product_images": 46,
+      "product_relationships": 14,
+      "shipping_methods": 2
+    },
+    "conflicts": 2,
+    "unchanged": 243,
+    "documentsNotPromoted": 7,
+    "uploadedAssets": 0
+  },
+  "checks": {
+    "unitTests": 32,
+    "pgtapAssertions": 16,
+    "postgres17": 19,
+    "postgres15Harness": 18,
+    "legacyUpgrade": 6,
+    "authenticatedHttp": 8,
+    "productionBrowser": 14,
+    "storageSql": 4,
+    "lint": "passed",
+    "typecheck": "passed",
+    "build": "passed",
+    "securityAdvisors": "no warnings or errors",
+    "schemaLint": "no errors"
+  },
+  "queryTimes": [
+    {
+      "name": "exact-sku",
+      "executionMs": 537.551
+    },
+    {
+      "name": "category-same-variant-filters",
+      "executionMs": 2216.488
+    },
+    {
+      "name": "trigram-search",
+      "executionMs": 502.328
+    }
+  ],
+  "limitations": [
+    "No remote schema, migration history or production configuration was verified.",
+    "All seeded catalog data is unverified; two source identity/SKU conflicts need review.",
+    "Storage HTTP uploads were not exercised; no authorized asset manifest was supplied.",
+    "Local query measurements are slow and are not a production performance benchmark.",
+    "Real shipping, address directories, payment gateways, coupons, invoices, OTP recovery and sign-in UI remain deferred."
+  ]
+}

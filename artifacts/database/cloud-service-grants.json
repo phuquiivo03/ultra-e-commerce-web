@@ -1,0 +1,22 @@
+[
+  {
+    "phase": "local-dry-run",
+    "exitCode": 0,
+    "output": "{\"upToDate\":false,\"dryRun\":true,\"migrations\":[\"20261201133051_cloud_service_grants.sql\"],\"seeds\":[],\"roles\":[],\"message\":\"Finished supabase db push.\"}\n\nDRY RUN: migrations will *not* be pushed to the database.\nConnecting to local database...\nWould push these migrations:\n • 20261201133051_cloud_service_grants.sql\nA new version of Supabase CLI is available: v3.4.0 (currently installed v2.121.0)\nWe recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli\n"
+  },
+  {
+    "phase": "local-apply",
+    "exitCode": 0,
+    "output": "{\"upToDate\":false,\"dryRun\":false,\"migrations\":[\"20261201133051_cloud_service_grants.sql\"],\"seeds\":[],\"roles\":[],\"message\":\"Finished supabase db push.\"}\n\nConnecting to local database...\nDo you want to push these migrations to the local database?\n • 20261201133051_cloud_service_grants.sql\n [Y/n] y\nApplying migration 20261201133051_cloud_service_grants.sql...\nA new version of Supabase CLI is available: v3.4.0 (currently installed v2.121.0)\nWe recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli\n"
+  },
+  {
+    "phase": "cloud-dry-run",
+    "exitCode": 0,
+    "output": "{\"upToDate\":false,\"dryRun\":true,\"migrations\":[\"20261201133051_cloud_service_grants.sql\"],\"seeds\":[],\"roles\":[],\"message\":\"Finished supabase db push.\"}\n\nDRY RUN: migrations will *not* be pushed to the database.\nConnecting to remote database...\nWould push these migrations:\n • 20261201133051_cloud_service_grants.sql\nA new version of Supabase CLI is available: v3.4.0 (currently installed v2.121.0)\nWe recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli\n"
+  },
+  {
+    "phase": "cloud-apply",
+    "exitCode": 0,
+    "output": "{\"upToDate\":false,\"dryRun\":false,\"migrations\":[\"20261201133051_cloud_service_grants.sql\"],\"seeds\":[],\"roles\":[],\"message\":\"Finished supabase db push.\"}\n\nConnecting to remote database...\nDo you want to push these migrations to the remote database?\n • 20261201133051_cloud_service_grants.sql\n [Y/n] y\nApplying migration 20261201133051_cloud_service_grants.sql...\nA new version of Supabase CLI is available: v3.4.0 (currently installed v2.121.0)\nWe recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli\n"
+  }
+]

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useSyncExternalStore } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import {
   filterCatalogProducts,
   getFilterDefinitions,
@@ -17,6 +17,8 @@ import type {
   CatalogState,
 } from "@/data/catalog/types";
 import { getCategoryChildren } from "@/data/catalog/mock-categories";
+
+import type { ServerCatalog } from "@/lib/catalog/queries";
 
 const locationChange = "catalog:location-change";
 function subscribeToLocation(listener: () => void) {
@@ -34,17 +36,20 @@ function readSearch() {
 export function useCatalogState(
   category: CatalogCategory,
   products: CatalogProduct[],
+  server?: ServerCatalog,
 ) {
+  const router = useRouter();
   const params = useSearchParams();
   const pathname = usePathname();
   const search = useSyncExternalStore(subscribeToLocation, readSearch, () =>
     params.toString(),
   );
   const baseProducts = useMemo(
-    () => productsInCategory(products, category.id),
-    [products, category.id],
+    () => (server ? products : productsInCategory(products, category.id)),
+    [products, category.id, server],
   );
   const definitions = useMemo(() => {
+    if (server) return server.definitions;
     const subcategory = getCategoryChildren(category.id).find(
       (child) => child.id === new URLSearchParams(search).get("category"),
     );
@@ -54,8 +59,21 @@ export function useCatalogState(
         ? productsInCategory(baseProducts, subcategory.id)
         : baseProducts,
     );
-  }, [category, baseProducts, search]);
+  }, [category, baseProducts, search, server]);
   const result = useMemo(() => {
+    if (server)
+      return {
+        state: server.state,
+        categoryProducts: products,
+        pagination: {
+          pageSize: 12,
+          products,
+          page: server.state.page,
+          total: server.total,
+          totalPages: Math.max(1, Math.ceil(server.total / 12)),
+        },
+        canonical: serializeCatalogState(server.state),
+      };
     const parsed = parseCatalogSearch(
       new URLSearchParams(search),
       category,
@@ -78,12 +96,12 @@ export function useCatalogState(
       pagination,
       canonical: serializeCatalogState(state),
     };
-  }, [search, category, definitions, baseProducts]);
+  }, [search, category, definitions, baseProducts, server, products]);
 
   // The URL is the only committed browsing state. The external store updates
   // controlled inputs synchronously, while Next also observes native history.
   useEffect(() => {
-    if (readSearch() === search && search !== result.canonical) {
+    if (!server && readSearch() === search && search !== result.canonical) {
       window.history.replaceState(
         null,
         "",
@@ -91,7 +109,7 @@ export function useCatalogState(
       );
       window.dispatchEvent(new Event(locationChange));
     }
-  }, [search, result.canonical, pathname]);
+  }, [search, result.canonical, pathname, server]);
 
   function href(patch: Partial<CatalogState>) {
     const next = { ...result.state, ...patch, page: patch.page ?? 1 };
@@ -102,6 +120,10 @@ export function useCatalogState(
   function update(patch: Partial<CatalogState>) {
     const next = href(patch);
     if (`${pathname}${search ? `?${search}` : ""}` !== next) {
+      if (server) {
+        router.push(next, { scroll: false });
+        return;
+      }
       window.history.pushState(null, "", next);
       window.dispatchEvent(new Event(locationChange));
     }

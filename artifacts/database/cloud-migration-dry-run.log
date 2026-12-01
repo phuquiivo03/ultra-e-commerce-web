@@ -1,0 +1,17 @@
+{"upToDate":false,"dryRun":true,"migrations":["20261201073407_baseline.sql","20261201073408_catalog_v2.sql","20261201073410_secure_checkout.sql","20261201074811_catalog_api.sql","20261201102828_publishing_hardening.sql","20261201103433_advisor_and_catalog_guards.sql","20261201104943_checkout_payload_validation.sql","20261201105430_visible_catalog_validation.sql","20261201111738_catalog_price_facets.sql","20261201113735_spec_array_matching.sql"],"seeds":[],"roles":[],"message":"Finished supabase db push."}
+
+DRY RUN: migrations will *not* be pushed to the database.
+Connecting to remote database...
+Would push these migrations:
+ • 20261201073407_baseline.sql
+ • 20261201073408_catalog_v2.sql
+ • 20261201073410_secure_checkout.sql
+ • 20261201074811_catalog_api.sql
+ • 20261201102828_publishing_hardening.sql
+ • 20261201103433_advisor_and_catalog_guards.sql
+ • 20261201104943_checkout_payload_validation.sql
+ • 20261201105430_visible_catalog_validation.sql
+ • 20261201111738_catalog_price_facets.sql
+ • 20261201113735_spec_array_matching.sql
+A new version of Supabase CLI is available: v3.4.0 (currently installed v2.121.0)
+We recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli

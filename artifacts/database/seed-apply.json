@@ -1,0 +1,174 @@
+{
+  "mode": "apply",
+  "environment": "local",
+  "sourceCounts": {
+    "homepage": 8,
+    "catalog": 48,
+    "pdp": 56
+  },
+  "counts": {
+    "categories": 12,
+    "brands": 13,
+    "spec_definitions": 25,
+    "products": 57,
+    "product_variants": 63,
+    "price_tiers": 11,
+    "product_images": 46,
+    "product_relationships": 14,
+    "shipping_methods": 2
+  },
+  "conflicts": [
+    {
+      "source": "homepage",
+      "slug": "esp32-wroom-32e",
+      "canonicalSource": "pdp",
+      "fields": [
+        "id",
+        "name",
+        "sourceUrl",
+        "sku",
+        "specifications"
+      ],
+      "original": {
+        "id": "esp32-wroom-32e",
+        "name": "Mạch thu phát Wifi BLE SoC ESP32 ESP-WROOM-32E chính hãng Espressif",
+        "brand": "Espressif",
+        "category": "Mạch & Module",
+        "price": 108000,
+        "image": "/products/esp32-wroom-32e.jpg",
+        "sourceUrl": "https://hshop.vn/mach-thu-phat-wifi-ble-soc-esp32-v1",
+        "availability": "in-stock",
+        "sku": "HS0908VB",
+        "art": "controller",
+        "specifications": [
+          "ESP32-WROOM-32E",
+          "WiFi 802.11b/g/n",
+          "Bluetooth 4.2"
+        ]
+      }
+    },
+    {
+      "source": "homepage",
+      "slug": "hc-sr04",
+      "canonicalSource": "pdp",
+      "fields": [
+        "id",
+        "name",
+        "brand",
+        "sourceUrl",
+        "sku",
+        "specifications"
+      ],
+      "original": {
+        "id": "hc-sr04",
+        "name": "Cảm biến siêu âm Ultrasonic HC-SR04",
+        "brand": "Chưa cập nhật",
+        "category": "Cảm biến",
+        "price": 27000,
+        "image": "/products/hc-sr04.jpg",
+        "sourceUrl": "https://hshop.vn/cam-bien-sieu-am-srf04",
+        "availability": "in-stock",
+        "sku": "HS0247V",
+        "art": "sensor",
+        "specifications": [
+          "5VDC",
+          "Echo / Trigger",
+          "2~450cm"
+        ]
+      }
+    }
+  ],
+  "missingStock": [
+    "homepage:esp32-wroom-32e",
+    "homepage:hc-sr04",
+    "homepage:oled-096-i2c",
+    "homepage:multimeter",
+    "homepage:tt-motor-65mm",
+    "homepage:solder-station",
+    "homepage:wio-e5-mini",
+    "homepage:arduino-uno-r3"
+  ],
+  "missingAssets": [],
+  "unverifiedDocuments": [
+    {
+      "slug": "esp32-s3-wroom",
+      "variant": "n8",
+      "title": "Ghi chú tích hợp N8",
+      "description": "Tài liệu demo đi kèm fixture, không thay thế datasheet hãng.",
+      "format": "TXT",
+      "source": "Mạch Mở · dữ liệu mẫu",
+      "revision": "N8",
+      "href": "/product-resources/esp32-n8.txt",
+      "download": true,
+      "reason": "No verified authorized source document; preserved in catalog_content only"
+    },
+    {
+      "slug": "esp32-s3-wroom",
+      "variant": "n8",
+      "title": "Datasheet hãng · N8",
+      "description": "Chưa cấu hình URL datasheet cho bản mẫu.",
+      "format": "PDF",
+      "source": "Chưa có tài nguyên",
+      "reason": "No verified authorized source document; preserved in catalog_content only"
+    },
+    {
+      "slug": "esp32-s3-wroom",
+      "variant": "n16r8",
+      "title": "Ghi chú tích hợp N16R8",
+      "description": "Tài liệu demo đi kèm fixture, không thay thế datasheet hãng.",
+      "format": "TXT",
+      "source": "Mạch Mở · dữ liệu mẫu",
+      "revision": "N16R8",
+      "href": "/product-resources/esp32-n16r8.txt",
+      "download": true,
+      "reason": "No verified authorized source document; preserved in catalog_content only"
+    },
+    {
+      "slug": "esp32-s3-wroom",
+      "variant": "n16r8",
+      "title": "Datasheet hãng · N16R8",
+      "description": "Chưa cấu hình URL datasheet cho bản mẫu.",
+      "format": "PDF",
+      "source": "Chưa có tài nguyên",
+      "reason": "No verified authorized source document; preserved in catalog_content only"
+    },
+    {
+      "slug": "esp32-s3-wroom",
+      "variant": "n4",
+      "title": "Ghi chú tích hợp N4",
+      "description": "Tài liệu demo đi kèm fixture, không thay thế datasheet hãng.",
+      "format": "TXT",
+      "source": "Mạch Mở · dữ liệu mẫu",
+      "revision": "N4",
+      "href": "/product-resources/esp32-n4.txt",
+      "download": true,
+      "reason": "No verified authorized source document; preserved in catalog_content only"
+    },
+    {
+      "slug": "esp32-s3-wroom",
+      "variant": "n4",
+      "title": "Datasheet hãng · N4",
+      "description": "Chưa cấu hình URL datasheet cho bản mẫu.",
+      "format": "PDF",
+      "source": "Chưa có tài nguyên",
+      "reason": "No verified authorized source document; preserved in catalog_content only"
+    },
+    {
+      "slug": "dht11",
+      "title": "Ghi chú đấu nối DHT11",
+      "description": "Ghi chú minh họa, cần đối chiếu datasheet module thực tế.",
+      "format": "TXT",
+      "source": "Mạch Mở · dữ liệu mẫu",
+      "href": "/product-resources/dht11.txt",
+      "download": true,
+      "reason": "No verified authorized PDF in source manifest; legacy URL preserved in source content"
+    }
+  ],
+  "storage": {
+    "uploaded": 0,
+    "reason": "No authorized upload manifest provided; local fixture asset paths preserved. Public Storage URLs are public."
+  },
+  "inserted": 0,
+  "updated": 0,
+  "unchanged": 243
+}

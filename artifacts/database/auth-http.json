@@ -1,0 +1,13 @@
+{
+  "checks": [
+    "user_metadata admin claim cannot authorize admin publishing",
+    "fresh app_metadata admin recognized; unverified data cannot publish",
+    "favorites use verified identity and isolate users A/B",
+    "review endpoint ignores user_id/approval injection and queues moderation",
+    "checkout actor comes from verified identity, ignoring spoofed body identifiers",
+    "HTTP and direct Data API both enforce order isolation",
+    "direct Data API cannot self-approve reviews",
+    "verified owner can cancel through the server endpoint"
+  ],
+  "passed": 8
+}

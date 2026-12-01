@@ -1,0 +1,43 @@
+{
+  "startedAt": "2026-12-01T13:22:43.661Z",
+  "targetProjectRef": "sumcrmxjwtsukqdsiaoy",
+  "environment": "staging",
+  "source": "machmo-v2-local",
+  "tables": [
+    {
+      "table": "public.categories",
+      "sourceCount": 12,
+      "targetCount": 12,
+      "sha256": "6d0b633b1adc39d9e657031541e181cd2306e30933306d52ae39cb09f9cacbd5",
+      "match": true
+    },
+    {
+      "table": "public.brands",
+      "sourceCount": 13,
+      "targetCount": 13,
+      "sha256": "f5eeadab239da6ac9618f82964fda96b7099eaf8ed06f0b673120bdf1c707d0a",
+      "match": true
+    },
+    {
+      "table": "public.spec_definitions",
+      "sourceCount": 25,
+      "targetCount": 25,
+      "sha256": "570b37db0c2f882522d4e26cec2347d33c23408a71f18f44584e9540a7baad5e",
+      "match": true
+    },
+    {
+      "table": "public.products",
+      "sourceCount": 57,
+      "targetCount": 57,
+      "sha256": "23e169b6e9a49f2bed9a27c6e7ad66c992d0775e1cea70a280c2805727ac3702",
+      "match": false
+    }
+  ],
+  "storageObjectsCopied": 0,
+  "authUsersCopied": 0,
+  "committed": false,
+  "snapshotPath": "supabase/.temp/cloud-migration/2026-12-01T13-22-47-192Z/catalog-snapshot.json",
+  "error": {
+    "message": "Data verification failed: \"public\".\"products\""
+  }
+}

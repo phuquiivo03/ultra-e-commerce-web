@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { CatalogPage } from "@/components/catalog/catalog-page";
-import { getCatalogCategory } from "@/data/catalog/mock-categories";
-
+import { searchParams } from "@/lib/catalog/source";
 export const metadata: Metadata = {
   title: "Linh kiện điện tử | Mạch Mở",
-  description:
-    "Khám phá mạch phát triển, cảm biến và module nguồn. Trang danh mục dùng dữ liệu mẫu.",
+  description: "Khám phá mạch phát triển, cảm biến và module nguồn.",
 };
-export default function ProductsPage() {
-  return <CatalogPage category={getCatalogCategory()!} />;
+export default async function ProductsPage({
+  searchParams: params,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  return <CatalogPage params={searchParams(await params)} />;
 }

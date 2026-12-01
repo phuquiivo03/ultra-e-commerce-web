@@ -1,0 +1,77 @@
+{
+  "startedAt": "2026-12-01T13:28:52.990Z",
+  "targetProjectRef": "sumcrmxjwtsukqdsiaoy",
+  "environment": "staging",
+  "checks": [
+    {
+      "name": "16 pgTAP security assertions on Cloud",
+      "passed": true,
+      "assertions": 16
+    },
+    {
+      "name": "Cloud catalog matches the committed source snapshot",
+      "passed": true,
+      "tables": 13
+    },
+    {
+      "name": "Public REST exposes 56 visible products and hides the draft",
+      "passed": true,
+      "visible": 56
+    },
+    {
+      "name": "Public catalog RPC enforces 12-result pagination",
+      "passed": true,
+      "pageSize": 12,
+      "total": 56
+    },
+    {
+      "name": "Public SKU search resolves the expected product",
+      "passed": true
+    },
+    {
+      "name": "Anonymous REST cannot update stock or invoke checkout",
+      "passed": true,
+      "stockStatus": 401,
+      "checkoutStatus": 401
+    },
+    {
+      "name": "20 pgTAP security assertions after explicit Cloud grants",
+      "passed": true,
+      "assertions": 20
+    },
+    {
+      "name": "Trusted publisher and uploader have explicit REST permissions",
+      "passed": true
+    },
+    {
+      "name": "Transactional checkout, retry, authorization, cancellation and stock restoration",
+      "passed": true,
+      "scenarios": 9,
+      "changesRolledBack": true
+    },
+    {
+      "name": "Storage HTTP and trusted image linking with anonymous write protection",
+      "passed": true,
+      "publicReadStatus": 200,
+      "trustedImageLinkCreated": true,
+      "anonymousInsertDenied": true,
+      "anonymousUpdateDenied": true,
+      "anonymousDeleteFenced": true,
+      "syntheticObjectAndLinkRemoved": true
+    },
+    {
+      "name": "Final Cloud state contains no test orders/users/assets and matches the source",
+      "passed": true,
+      "catalogTablesUnchanged": 13
+    }
+  ],
+  "passed": 11,
+  "completed": true,
+  "resolvedIssues": [
+    {
+      "code": "42501",
+      "resolution": "Explicit service grants added by 20261201133051_cloud_service_grants."
+    }
+  ],
+  "finishedAt": "2026-12-01T13:36:39.254Z"
+}

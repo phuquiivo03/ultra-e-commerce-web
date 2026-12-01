@@ -1,13 +1,15 @@
 import { ProductGrid } from "@/components/home/product-grid";
 import { Icon } from "@/components/ui/icon";
-import { products } from "@/data/storefront";
+import type { Product } from "@/data/storefront";
 import Link from "next/link";
 
 export function ProductShelf({
+  products,
   query = "",
   category = "Tất cả",
   brand = "",
 }: {
+  products: Product[];
   query?: string;
   category?: string;
   brand?: string;

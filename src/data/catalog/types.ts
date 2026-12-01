@@ -2,10 +2,11 @@ import type { IconName } from "@/components/ui/icon";
 import type { Product, PurchaseRules } from "@/data/storefront";
 
 export type CatalogFamily = "development" | "sensors" | "power" | "accessories";
-export type CatalogOrigin = "original" | "compatible";
-export type SpecificationValue = string | number | boolean | string[];
+export type CatalogOrigin = "original" | "compatible" | "unverified";
+export type SpecificationValue = string | number | boolean | string[] | number[];
 
 export interface CatalogCategory {
+  databaseId?: string;
   id: string;
   slug: string;
   name: string;
@@ -20,6 +21,8 @@ export interface CatalogVariant extends PurchaseRules {
   options?: Record<string, string>;
   id: string;
   label: string;
+  sku?: string;
+  mpn?: string;
   price: number;
   stock: number;
 }

@@ -1,0 +1,22 @@
+{
+  "checkedAt": "2026-12-01T13:37:04.810Z",
+  "targetProjectRef": "sumcrmxjwtsukqdsiaoy",
+  "checks": [
+    {
+      "name": "security",
+      "exitCode": 0,
+      "output": "{\"results\":[],\"message\":\"db advisors\"}\n\nConnecting to remote database...\nNo issues found\nA new version of Supabase CLI is available: v3.4.0 (currently installed v2.121.0)\nWe recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli\n"
+    },
+    {
+      "name": "schema-lint",
+      "exitCode": 0,
+      "output": "{\"results\":[],\"message\":\"db lint\"}\n\nConnecting to remote database...\nLinting schema: public\nLinting schema: private\n\nNo schema errors found\nA new version of Supabase CLI is available: v3.4.0 (currently installed v2.121.0)\nWe recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli\n"
+    },
+    {
+      "name": "generated-types",
+      "exitCode": 0,
+      "typesGenerated": true,
+      "matchesExisting": true
+    }
+  ]
+}

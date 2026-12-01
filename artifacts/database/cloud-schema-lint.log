@@ -1,0 +1,9 @@
+{"results":[],"message":"db lint"}
+
+Connecting to remote database...
+Linting schema: public
+Linting schema: private
+
+No schema errors found
+A new version of Supabase CLI is available: v3.4.0 (currently installed v2.121.0)
+We recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli

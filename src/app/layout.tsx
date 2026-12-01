@@ -1,18 +1,11 @@
+import { fixtureMode } from "@/lib/supabase/env";
 import type { Metadata } from "next";
-import { Be_Vietnam_Pro } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { StorefrontInteractions } from "@/components/storefront-interactions";
 import { ShoppingChrome } from "@/components/shopping/shopping-chrome";
 import "./globals.css";
 import "./shopping-enhancements.css";
-
-const beVietnamPro = Be_Vietnam_Pro({
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700", "800"],
-  display: "swap",
-  variable: "--font-be-vietnam-pro",
-});
 
 export const metadata: Metadata = {
   title: "Mạch Mở — Linh kiện điện tử & Robotics",
@@ -25,12 +18,12 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="vi" className={beVietnamPro.variable}>
+    <html lang="vi">
       <body>
         <a className="skip-link" href="#main-content">
           Đến nội dung chính
         </a>
-        <StorefrontInteractions>
+        <StorefrontInteractions fixture={fixtureMode()}>
           <ShoppingChrome header={<SiteHeader />} footer={<SiteFooter />}>
             {children}
           </ShoppingChrome>

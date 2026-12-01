@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useStorefront } from "@/components/storefront-interactions";
@@ -7,7 +7,7 @@ import { Icon } from "@/components/ui/icon";
 import {
   mockLocations,
   paymentMethods,
-  shippingMethods,
+  shippingMethods as fixtureShippingMethods,
   type PaymentMethod,
 } from "@/data/shopping/config";
 import {
@@ -20,7 +20,11 @@ import {
 } from "@/lib/shopping";
 import { lineTotal } from "@/lib/pricing";
 import { currency } from "@/lib/format";
-import { submitMockOrder } from "@/lib/mock-shopping-service";
+import {
+  checkoutContext,
+  submitOrder,
+  type ShippingMethod,
+} from "@/lib/checkout-client";
 import { ProductIllustration } from "@/components/product-illustration";
 
 type Errors = Partial<Record<keyof CheckoutFields, string>>;
@@ -84,9 +88,21 @@ function Field({
   );
 }
 export function CheckoutPageClient() {
-  const { ready, cart, checkoutSession, orders, finishCheckout } =
-    useStorefront();
+  const {
+    ready,
+    cart,
+    checkoutSession,
+    orders,
+    finishCheckout,
+    fixture,
+    completeOrder,
+    saveAccessProof,
+  } = useStorefront();
   const router = useRouter();
+  const [liveShipping, setLiveShipping] = useState<ShippingMethod[]>([]);
+  const [testContext, setTestContext] = useState(fixture);
+  const [contextReady, setContextReady] = useState(fixture);
+  const shippingMethods = fixture ? fixtureShippingMethods : liveShipping;
   const [fields, setFields] = useState<CheckoutFields>(initial);
   const [errors, setErrors] = useState<Errors>({});
   const [shipping, setShipping] = useState("");
@@ -95,6 +111,24 @@ export function CheckoutPageClient() {
   const [coupon, setCoupon] = useState("");
   const [couponMessage, setCouponMessage] = useState("");
   const [problem, setProblem] = useState("");
+  useEffect(() => {
+    if (fixture) return;
+    let active = true;
+    checkoutContext()
+      .then((data) => {
+        if (active) {
+          setLiveShipping(data.shippingMethods);
+          setTestContext(data.test);
+          setContextReady(true);
+        }
+      })
+      .catch((error) => {
+        if (active) setProblem(error.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, [fixture]);
   const [submitting, setSubmitting] = useState(false);
   const [simulateFailure, setSimulateFailure] = useState(false);
   const lock = useRef(false);
@@ -110,7 +144,14 @@ export function CheckoutPageClient() {
         : item,
     ) ?? [];
   const stockError = selectionError(items);
-  const location = mockLocations.find((item) => item.id === fields.city);
+  const locations = testContext
+    ? mockLocations
+    : [...new Set(liveShipping.flatMap((s) => s.regions))].map((id) => ({
+        id,
+        name: id,
+        wards: [] as string[],
+      }));
+  const location = locations.find((item) => item.id === fields.city);
   const method = shippingMethods.find(
     (item) =>
       item.id === shipping &&
@@ -180,6 +221,35 @@ export function CheckoutPageClient() {
     setProblem("");
     try {
       const session = { ...checkoutSession, items };
+      if (!fixture) {
+        if (!contextReady)
+          throw new Error(
+            "Chưa tải được phương thức giao hàng. Hãy tải lại trang.",
+          );
+        const result = await submitOrder({
+          session,
+          fields,
+          shippingId: method.id,
+          paymentMethod: payment,
+          expectedTotal: totals.total,
+        });
+        if (result.accessProof)
+          saveAccessProof(result.order.code, result.accessProof);
+        completeOrder(
+          session,
+          result.order.items.map((i) => ({
+            variantId: i.variantId,
+            quantity: i.quantity,
+          })),
+        );
+        router.push(
+          payment === "cod"
+            ? `/checkout/success/${result.order.code}`
+            : `/checkout/payment/${result.order.code}`,
+        );
+        return;
+      }
+      const { submitMockOrder } = await import("@/lib/mock-shopping-service");
       const order = await submitMockOrder({
         session,
         fields,
@@ -244,8 +314,11 @@ export function CheckoutPageClient() {
         </span>
       </div>
       <p className="shopping-demo-note">
-        Bản mẫu mua sắm · Giá, địa chỉ, phí và thời gian giao hàng chỉ để minh
-        họa. Không tạo đơn thực tế.
+        {fixture
+          ? "Bản mẫu mua sắm · Không tạo đơn thực tế."
+          : testContext
+            ? "Môi trường phát triển · Tạo đơn thử nghiệm và trừ tồn kho thử nghiệm. Không thu tiền hoặc giao hàng thật."
+            : "Giá và tồn kho được xác nhận khi tạo đơn. Chuyển khoản giữ trạng thái chờ xác nhận."}
       </p>
       <form
         className="shopping-layout"
@@ -285,7 +358,7 @@ export function CheckoutPageClient() {
                   aria-describedby={errors.city ? "error-city" : "address-demo"}
                 >
                   <option value="">Chọn tỉnh / thành phố</option>
-                  {mockLocations.map((item) => (
+                  {locations.map((item) => (
                     <option key={item.id} value={item.id}>
                       {item.name}
                     </option>
@@ -299,23 +372,34 @@ export function CheckoutPageClient() {
               </div>
               <div className="checkout-field">
                 <label htmlFor="checkout-ward">Phường / Xã *</label>
-                <select
-                  id="checkout-ward"
-                  name="ward"
-                  required
-                  value={fields.ward}
-                  disabled={!location}
-                  onChange={(event) => change("ward", event.target.value)}
-                  aria-invalid={Boolean(errors.ward)}
-                  aria-describedby={errors.ward ? "error-ward" : undefined}
-                >
-                  <option value="">Chọn phường / xã</option>
-                  {location?.wards.map((ward) => (
-                    <option value={ward} key={ward}>
-                      {ward}
-                    </option>
-                  ))}
-                </select>
+                {!testContext ? (
+                  <input
+                    id="checkout-ward"
+                    name="ward"
+                    value={fields.ward}
+                    onChange={(event) => change("ward", event.target.value)}
+                    maxLength={120}
+                    required
+                  />
+                ) : (
+                  <select
+                    id="checkout-ward"
+                    name="ward"
+                    required
+                    value={fields.ward}
+                    disabled={!location}
+                    onChange={(event) => change("ward", event.target.value)}
+                    aria-invalid={Boolean(errors.ward)}
+                    aria-describedby={errors.ward ? "error-ward" : undefined}
+                  >
+                    <option value="">Chọn phường / xã</option>
+                    {location?.wards.map((ward) => (
+                      <option value={ward} key={ward}>
+                        {ward}
+                      </option>
+                    ))}
+                  </select>
+                )}
                 {errors.ward ? (
                   <p className="field-error" id="error-ward">
                     ! {errors.ward}
@@ -413,38 +497,48 @@ export function CheckoutPageClient() {
               <legend className="visually-hidden">
                 Chọn phương thức thanh toán
               </legend>
-              {paymentMethods.map((item) => (
-                <label
-                  key={item.id}
-                  className={`checkout-option${payment === item.id ? " is-selected" : ""}`}
-                >
-                  <input
-                    type="radio"
-                    name="payment"
-                    value={item.id}
-                    checked={payment === item.id}
-                    onChange={() => setPayment(item.id)}
-                  />
-                  <Icon
-                    name={item.id === "cod" ? "box" : "credit-card"}
-                    size={21}
-                  />
-                  <span>
-                    <strong>{item.name}</strong>
-                    <small>{item.description}</small>
-                  </span>
-                </label>
-              ))}
+              {paymentMethods
+                .filter((item) => fixture || item.id !== "online")
+                .map((item) => (
+                  <label
+                    key={item.id}
+                    className={`checkout-option${payment === item.id ? " is-selected" : ""}`}
+                  >
+                    <input
+                      type="radio"
+                      name="payment"
+                      value={item.id}
+                      checked={payment === item.id}
+                      onChange={() => setPayment(item.id)}
+                    />
+                    <Icon
+                      name={item.id === "cod" ? "box" : "credit-card"}
+                      size={21}
+                    />
+                    <span>
+                      <strong>{item.name}</strong>
+                      <small>
+                        {fixture
+                          ? item.description
+                          : item.id === "cod"
+                            ? "Thanh toán khi nhận hàng."
+                            : "Đơn giữ trạng thái chờ xác nhận chuyển khoản."}
+                      </small>
+                    </span>
+                  </label>
+                ))}
             </fieldset>
           </section>
           <section className="shopping-card checkout-section">
             <label className="checkout-invoice">
               <input
                 type="checkbox"
+                disabled={!fixture}
                 checked={fields.invoice}
                 onChange={(event) => change("invoice", event.target.checked)}
               />{" "}
-              Tôi cần xuất hóa đơn VAT
+              Tôi cần xuất hóa đơn VAT{" "}
+              {!fixture ? "(chưa hỗ trợ trực tuyến)" : ""}
             </label>
             {fields.invoice ? (
               <>
@@ -460,17 +554,19 @@ export function CheckoutPageClient() {
               </>
             ) : null}
           </section>
-          <details className="shopping-simulation">
-            <summary>Công cụ mô phỏng</summary>
-            <label>
-              <input
-                type="checkbox"
-                checked={simulateFailure}
-                onChange={(event) => setSimulateFailure(event.target.checked)}
-              />{" "}
-              Mô phỏng lỗi tạo đơn (giữ nguyên giỏ và biểu mẫu)
-            </label>
-          </details>
+          {fixture ? (
+            <details className="shopping-simulation">
+              <summary>Công cụ mô phỏng</summary>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={simulateFailure}
+                  onChange={(event) => setSimulateFailure(event.target.checked)}
+                />{" "}
+                Mô phỏng lỗi tạo đơn (giữ nguyên giỏ và biểu mẫu)
+              </label>
+            </details>
+          ) : null}
         </div>
         <aside className="shopping-card shopping-summary checkout-summary">
           <h2>
@@ -505,61 +601,63 @@ export function CheckoutPageClient() {
               ))}
             </ul>
           </details>
-          <details className="checkout-coupon">
-            <summary>Bạn có mã giảm giá?</summary>
-            <p className="shopping-muted">
-              Mã mẫu: MACHMO10 · giảm 10%, tối đa 50.000đ, từ 100.000đ. HETHAN:
-              mã hết hạn.
-            </p>
-            <div className="coupon-controls">
-              <label className="visually-hidden" htmlFor="coupon">
-                Mã giảm giá
-              </label>
-              <input
-                id="coupon"
-                value={couponDraft}
-                onChange={(event) => setCouponDraft(event.target.value)}
-                placeholder="Nhập mã giảm giá"
-                maxLength={30}
-              />
-              <button
-                type="button"
-                className="button shopping-outline"
-                onClick={() => {
-                  const result = couponResult(
-                    couponDraft || "INVALID",
-                    cartSubtotal(items),
-                  );
-                  setCouponMessage(result.error || "Đã áp dụng mã giảm giá.");
-                  if (!result.error)
-                    setCoupon(couponDraft.trim().toUpperCase());
-                }}
-              >
-                Áp dụng
-              </button>
-            </div>
-            {couponMessage ? (
-              <p role="status" className="shopping-muted">
-                {couponMessage}
+          {fixture ? (
+            <details className="checkout-coupon">
+              <summary>Bạn có mã giảm giá?</summary>
+              <p className="shopping-muted">
+                Mã mẫu: MACHMO10 · giảm 10%, tối đa 50.000đ, từ 100.000đ.
+                HETHAN: mã hết hạn.
               </p>
-            ) : null}
-            {coupon ? (
-              <p className="coupon-applied">
-                {coupon}
+              <div className="coupon-controls">
+                <label className="visually-hidden" htmlFor="coupon">
+                  Mã giảm giá
+                </label>
+                <input
+                  id="coupon"
+                  value={couponDraft}
+                  onChange={(event) => setCouponDraft(event.target.value)}
+                  placeholder="Nhập mã giảm giá"
+                  maxLength={30}
+                />
                 <button
                   type="button"
-                  className="shopping-text-button"
+                  className="button shopping-outline"
                   onClick={() => {
-                    setCoupon("");
-                    setCouponDraft("");
-                    setCouponMessage("Đã xóa mã giảm giá.");
+                    const result = couponResult(
+                      couponDraft || "INVALID",
+                      cartSubtotal(items),
+                    );
+                    setCouponMessage(result.error || "Đã áp dụng mã giảm giá.");
+                    if (!result.error)
+                      setCoupon(couponDraft.trim().toUpperCase());
                   }}
                 >
-                  Xóa mã
+                  Áp dụng
                 </button>
-              </p>
-            ) : null}
-          </details>
+              </div>
+              {couponMessage ? (
+                <p role="status" className="shopping-muted">
+                  {couponMessage}
+                </p>
+              ) : null}
+              {coupon ? (
+                <p className="coupon-applied">
+                  {coupon}
+                  <button
+                    type="button"
+                    className="shopping-text-button"
+                    onClick={() => {
+                      setCoupon("");
+                      setCouponDraft("");
+                      setCouponMessage("Đã xóa mã giảm giá.");
+                    }}
+                  >
+                    Xóa mã
+                  </button>
+                </p>
+              ) : null}
+            </details>
+          ) : null}
           <div className="shopping-totals" aria-live="polite">
             <p className="shopping-total-row">
               Tạm tính <strong>{currency.format(totals.subtotal)}</strong>
@@ -593,20 +691,28 @@ export function CheckoutPageClient() {
           ) : null}
           <button
             className="button button--primary checkout-submit"
-            disabled={submitting || Boolean(stockError)}
+            disabled={!contextReady || submitting || Boolean(stockError)}
             type="submit"
           >
             {submitting
-              ? "Đang tạo đơn mô phỏng…"
+              ? fixture
+                ? "Đang tạo đơn mô phỏng…"
+                : "Đang xác nhận đơn hàng…"
               : payment === "cod"
                 ? "Đặt hàng"
                 : payment === "bank_transfer"
-                  ? "Đặt hàng và xem QR mẫu"
+                  ? fixture
+                    ? "Đặt hàng và xem QR mẫu"
+                    : "Đặt hàng · chuyển khoản chờ xác nhận"
                   : "Tiếp tục thanh toán"}
             <Icon name="arrow-right" size={17} />
           </button>
           <p className="shopping-muted">
-            Đơn hàng mô phỏng. Không có khoản thanh toán thật.
+            {fixture
+              ? "Đơn hàng mô phỏng. Không có khoản thanh toán thật."
+              : testContext
+                ? "Đơn thử nghiệm · không thu tiền thật."
+                : "Đơn chỉ thành công khi máy chủ xác nhận."}
           </p>
         </aside>
       </form>
