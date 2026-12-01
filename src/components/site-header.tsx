@@ -6,9 +6,12 @@ import Link from "next/link";
 import { storefrontCategories } from "@/lib/catalog/source";
 import { categoryTree } from "@/lib/catalog/queries";
 import { PrimaryNavigation } from "@/components/primary-navigation";
+import { getCustomer, customerDisplay } from "@/lib/auth/server";
+import { AccountMenu, LoginLink } from "@/components/auth/account-menu";
+import { Brand } from "@/components/brand";
 
 export async function SiteHeader() {
-  const categories = await storefrontCategories();
+  const [categories, customer] = await Promise.all([storefrontCategories(), getCustomer()]);
   return (
     <>
       <header className="site-header" id="top">
@@ -25,23 +28,13 @@ export async function SiteHeader() {
             <div className="utility-bar__links">
               <a href="#footer">Trợ giúp</a>
               <Link href="/track-order">Theo dõi đơn hàng</Link>
-              <a href="#footer">Đăng nhập</a>
+              {customer ? <Link href="/account/profile">Tài khoản của tôi</Link> : <LoginLink>Đăng nhập</LoginLink>}
             </div>
           </div>
         </div>
 
         <div className="container masthead">
-          <Link className="brand" href="/">
-            <span className="brand__mark">
-              <Icon name="cpu" size={25} strokeWidth={1.7} />
-            </span>
-            <span className="brand__copy">
-              <strong>
-                Mạch<span>Ultra</span>
-              </strong>
-              <small>LINH KIỆN & ROBOTICS</small>
-            </span>
-          </Link>
+          <Brand />
 
           <Form className="search-form" action="/products" role="search">
             <label className="visually-hidden" htmlFor="site-search">
@@ -70,7 +63,7 @@ export async function SiteHeader() {
             </span>
           </a>
 
-          <HeaderActions />
+          <HeaderActions account={<AccountMenu customer={customer ? customerDisplay(customer) : null} />} />
         </div>
 
         <div className="main-navigation">

@@ -12,6 +12,7 @@ import type { Product } from "@/data/storefront";
 import { Icon } from "@/components/ui/icon";
 import { addCartItems, quantityError, type CartItem } from "@/lib/pricing";
 import { useRouter } from "next/navigation";
+import { createBrowserSupabase } from "@/lib/supabase/client";
 import {
   CART_KEY,
   CHECKOUT_KEY,
@@ -90,6 +91,24 @@ export function StorefrontInteractions({
   const [favorites, setFavorites] = useState<Product[]>([]);
   const [panel, setPanel] = useState<ShoppingPanelState>(null);
   const router = useRouter();
+
+  useEffect(() => {
+    if (fixture) return;
+    let previous: string | null | undefined;
+    const { data: { subscription } } = createBrowserSupabase().auth.onAuthStateChange((event, session) => {
+      const identity = session?.user.id ?? null;
+      if (event === "INITIAL_SESSION") { previous = identity; return; }
+      if (event === "SIGNED_OUT" || (event === "SIGNED_IN" && previous !== undefined && previous !== identity)) {
+        setFavorites([]);
+        setPanel(null);
+        // Also handles a different tab switching accounts. A reload discards private
+        // route/form state; the cart stores only public variant IDs and quantities.
+        window.location.replace(event === "SIGNED_OUT" ? "/" : window.location.href);
+      }
+      previous = identity;
+    });
+    return () => subscription.unsubscribe();
+  }, [fixture]);
 
   useEffect(() => {
     let active = true;
@@ -488,7 +507,7 @@ export function ProductPreviewButton({
     </button>
   );
 }
-export function HeaderActions() {
+export function HeaderActions({ account }: { account: ReactNode }) {
   const { cart, favorites, openPanel } = useStorefront();
   const quantity = cart.reduce(
     (sum, item) => sum + Math.max(0, item.quantity || 0),
@@ -496,16 +515,7 @@ export function HeaderActions() {
   );
   return (
     <div className="header-actions">
-      <a
-        aria-label="Tài khoản và hỗ trợ"
-        className="header-action header-action--account"
-        href="#footer"
-      >
-        <span className="header-action__icon">
-          <Icon name="user" size={21} />
-        </span>
-        <small>Tài khoản</small>
-      </a>
+      {account}
       <button
         aria-label={`Yêu thích ${favorites.length} sản phẩm`}
         className="header-action"

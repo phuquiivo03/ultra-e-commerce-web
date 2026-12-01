@@ -294,7 +294,7 @@ test("chip toggles and reset counts are immutable", () => {
 });
 
 test("catalog CSS reuses the existing palette without adding color literals", () => {
-  const css = readFileSync("src/app/products/catalog.css", "utf8");
+  const css = readFileSync("src/app/(storefront)/products/catalog.css", "utf8");
   assert.ok(!/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i.test(css));
   assert.ok(!css.includes("font-family:"));
 });

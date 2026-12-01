@@ -87,7 +87,7 @@ function Field({
     </div>
   );
 }
-export function CheckoutPageClient() {
+export function CheckoutPageClient({ defaults }: { defaults?: Pick<CheckoutFields, "name" | "phone" | "email" | "address"> }) {
   const {
     ready,
     cart,
@@ -103,7 +103,7 @@ export function CheckoutPageClient() {
   const [testContext, setTestContext] = useState(fixture);
   const [contextReady, setContextReady] = useState(fixture);
   const shippingMethods = fixture ? fixtureShippingMethods : liveShipping;
-  const [fields, setFields] = useState<CheckoutFields>(initial);
+  const [fields, setFields] = useState<CheckoutFields>(() => ({ ...initial, ...defaults }));
   const [errors, setErrors] = useState<Errors>({});
   const [shipping, setShipping] = useState("");
   const [payment, setPayment] = useState<PaymentMethod>("cod");

@@ -1,11 +1,9 @@
 import { fixtureMode } from "@/lib/supabase/env";
 import type { Metadata } from "next";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
 import { StorefrontInteractions } from "@/components/storefront-interactions";
-import { ShoppingChrome } from "@/components/shopping/shopping-chrome";
 import "./globals.css";
 import "./shopping-enhancements.css";
+import "./auth.css";
 
 export const metadata: Metadata = {
   title: "Mạch Mở — Linh kiện điện tử & Robotics",
@@ -24,9 +22,7 @@ export default function RootLayout({
           Đến nội dung chính
         </a>
         <StorefrontInteractions fixture={fixtureMode()}>
-          <ShoppingChrome header={<SiteHeader />} footer={<SiteFooter />}>
-            {children}
-          </ShoppingChrome>
+          {children}
         </StorefrontInteractions>
       </body>
     </html>

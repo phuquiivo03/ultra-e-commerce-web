@@ -153,7 +153,7 @@ test("section navigation reflects only available technical data", () => {
 });
 test("new styles consume existing colors and preserve global palette", () => {
   for (const path of [
-    "src/app/products/[category]/[slug]/product-detail.css",
+    "src/app/(storefront)/products/[category]/[slug]/product-detail.css",
     "src/app/shopping-enhancements.css",
   ]) {
     const css = readFileSync(path, "utf8");

@@ -1,0 +1,14 @@
+import type { Metadata } from "next";
+import { CheckoutPageClient } from "@/components/shopping/checkout-page";
+import { getCustomer } from "@/lib/auth/server";
+export const metadata: Metadata = {
+  title: "Thanh toán | Mạch Mở",
+  robots: { index: false },
+};
+export default async function CheckoutPage() {
+  const customer = await getCustomer();
+  return <CheckoutPageClient defaults={customer?.complete ? {
+    name: customer.profile!.full_name!, phone: customer.profile!.phone!,
+    address: customer.profile!.address!, email: customer.user.email ?? "",
+  } : undefined} />;
+}

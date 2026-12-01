@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(20);
+select extensions.plan(30);
 select extensions.ok(current_setting('server_version_num')::int>=150000,'PostgreSQL 15+');
 select extensions.ok((select bool_and(relrowsecurity) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r'),'RLS enabled on every public table');
 select extensions.ok(not has_table_privilege('anon','public.orders','INSERT'),'anon cannot insert orders');
@@ -21,5 +21,31 @@ select extensions.ok(has_table_privilege('service_role','public.products','SELEC
 select extensions.ok(has_table_privilege('service_role','public.product_variants','SELECT'),'trusted uploader can verify variant ownership');
 select extensions.ok(has_column_privilege('service_role','public.products','status','UPDATE'),'trusted publisher can update product status');
 select extensions.ok(has_column_privilege('service_role','public.product_images','url','INSERT'),'trusted uploader can create image relationships');
+select extensions.ok((select relrowsecurity from pg_class where oid='public.profiles'::regclass),'customer profiles require row-level security');
+select extensions.ok(not has_table_privilege('anon','public.profiles','SELECT'),'anonymous clients cannot read customer profiles');
+select extensions.ok((select count(*)=1 from pg_policies where schemaname='public' and tablename='profiles' and policyname='own_profile_fence' and permissive='RESTRICTIVE' and cmd='ALL' and qual like '%auth.uid%' and with_check like '%auth.uid%'),'customer profile fence restricts both row reads and writes');
+select extensions.ok(not has_column_privilege('authenticated','public.profiles','id','UPDATE'),'customers cannot change profile identity');
+select extensions.ok(not has_column_privilege('authenticated','public.profiles','created_at','UPDATE'),'customers cannot change profile creation time');
+insert into auth.users(id) values ('00000000-0000-0000-0000-000000000051'),('00000000-0000-0000-0000-000000000052');
+insert into public.profiles(id,full_name,phone,address) values ('00000000-0000-0000-0000-000000000052','Khách hàng B','0912345678','Địa chỉ B');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000051',true);
+select extensions.ok((select count(*)=0 from public.profiles),'customer A cannot read customer B profile');
+insert into public.profiles(id,full_name,phone,address) values ('00000000-0000-0000-0000-000000000051','Khách hàng A','0987654321','Địa chỉ A');
+select extensions.ok((select count(*)=1 and bool_and(id='00000000-0000-0000-0000-000000000051'::uuid) from public.profiles),'customer A reads only their own profile after onboarding');
+select extensions.throws_ok($$insert into public.profiles(id,full_name) values ('00000000-0000-0000-0000-000000000053','Khách hàng giả')$$,'42501',null,'customer A cannot create a profile for another identity');
+do $$ declare changed int; begin
+  update public.profiles set address='Địa chỉ mới A' where id='00000000-0000-0000-0000-000000000051';
+  get diagnostics changed = row_count;
+  perform set_config('test.profile_own_update_count',changed::text,true);
+end $$;
+select extensions.ok(current_setting('test.profile_own_update_count')='1','customer A can update their own profile');
+do $$ declare changed int; begin
+  update public.profiles set address='Bị sửa bởi A' where id='00000000-0000-0000-0000-000000000052';
+  get diagnostics changed = row_count;
+  perform set_config('test.profile_other_update_count',changed::text,true);
+end $$;
+select extensions.ok(current_setting('test.profile_other_update_count')='0','customer A cannot update customer B profile');
+reset role;
 select * from extensions.finish();
 rollback;
