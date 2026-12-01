@@ -1,0 +1,74 @@
+{
+  "checks": [
+    {
+      "name": "Arduino route, shared layout and 24-item first page",
+      "status": "PASS"
+    },
+    {
+      "name": "Multiple brands use OR; stock and technical filters use AND",
+      "status": "PASS"
+    },
+    {
+      "name": "Custom price validation, price chips and OR price presets",
+      "status": "PASS"
+    },
+    {
+      "name": "Pagination, view preservation and sort reset",
+      "status": "PASS"
+    },
+    {
+      "name": "Child categories switch technical filters and reset page",
+      "status": "PASS"
+    },
+    {
+      "name": "Empty state, query chips and reset",
+      "status": "PASS"
+    },
+    {
+      "name": "URL reload, Back/Forward, normalization and all six sorts",
+      "status": "PASS"
+    },
+    {
+      "name": "Mock wishlist and quantity cart stay separate from header cart",
+      "status": "PASS"
+    },
+    {
+      "name": "Comparison limits four and rejects incompatible technical groups",
+      "status": "PASS"
+    },
+    {
+      "name": "Variant selection precedes quantity and uses the chosen price",
+      "status": "PASS"
+    },
+    {
+      "name": "Category-specific ESP32/sensor/power routes and unknown-route 404",
+      "status": "PASS"
+    },
+    {
+      "name": "Mobile 390: draft filters, discard, apply and price validation",
+      "status": "PASS"
+    },
+    {
+      "name": "Mobile 390: comparison dialog and grid/list layouts",
+      "status": "PASS"
+    },
+    {
+      "name": "Mobile 360: draft filters, discard, apply and price validation",
+      "status": "PASS"
+    },
+    {
+      "name": "Mobile 360: comparison dialog and grid/list layouts",
+      "status": "PASS"
+    },
+    {
+      "name": "Homepage cart survives navigation while the demo cart stays isolated",
+      "status": "PASS"
+    },
+    {
+      "name": "Shared header search reaches the new catalogue",
+      "status": "PASS"
+    }
+  ],
+  "errors": [],
+  "apiRequests": []
+}

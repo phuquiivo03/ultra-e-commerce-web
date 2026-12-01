@@ -18,6 +18,8 @@ export type Product = {
   brand: string;
   category: ProductCategory;
   price: number;
+  originalPrice?: number;
+  priceMax?: number;
   image: string;
   sourceUrl: string;
   availability: "in-stock" | "out-of-stock";

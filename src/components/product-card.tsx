@@ -4,14 +4,30 @@ import { ProductCardControls } from "@/components/product-card-controls";
 import { Icon } from "@/components/ui/icon";
 import { ProductPreviewButton } from "@/components/storefront-interactions";
 import { currency } from "@/lib/format";
+import type { ReactNode } from "react";
 
 type ProductCardProps = {
   product: Product;
+  actions?: ReactNode;
+  technicalDetails?: ReactNode;
+  layout?: "grid" | "list";
 };
 
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard({
+  product,
+  actions,
+  technicalDetails,
+  layout = "grid",
+}: ProductCardProps) {
+  const lowStock =
+    product.availability === "in-stock" &&
+    product.stock !== undefined &&
+    product.stock > 0 &&
+    product.stock <= 5;
   return (
-    <article className="product-card">
+    <article
+      className={`product-card${layout === "list" ? " product-card--list" : ""}`}
+    >
       <div className="product-card__visual">
         {product.availability === "out-of-stock" ? (
           <span className="product-card__badge">Hết hàng</span>
@@ -20,7 +36,16 @@ export function ProductCard({ product }: ProductCardProps) {
           product={product}
           className="product-card__image-link"
         >
-          <ProductIllustration art={product.art} image={product.image} />
+          <ProductIllustration
+            art={product.art}
+            image={product.image}
+            label={
+              product.image
+                ? product.name
+                : `Ảnh đang cập nhật: ${product.name}`
+            }
+            placeholder={!product.image}
+          />
         </ProductPreviewButton>
       </div>
       <div className="product-card__body">
@@ -41,10 +66,19 @@ export function ProductCard({ product }: ProductCardProps) {
             {product.specifications.join(" · ")}
           </p>
         ) : null}
+        {technicalDetails}
         <div className="product-card__price-row">
           <strong className="product-card__price">
             {currency.format(product.price)}
+            {product.priceMax && product.priceMax > product.price
+              ? ` – ${currency.format(product.priceMax)}`
+              : null}
           </strong>
+          {product.originalPrice &&
+          product.originalPrice > product.price &&
+          !product.priceMax ? (
+            <del>{currency.format(product.originalPrice)}</del>
+          ) : null}
         </div>
         {product.availability ? (
           <p
@@ -54,10 +88,14 @@ export function ProductCard({ product }: ProductCardProps) {
               name={product.availability === "in-stock" ? "check" : "minus"}
               size={14}
             />
-            {product.availability === "in-stock" ? "Còn hàng" : "Hết hàng"}
+            {product.availability === "out-of-stock"
+              ? "Hết hàng"
+              : lowStock
+                ? "Sắp hết hàng"
+                : "Còn hàng"}
           </p>
         ) : null}
-        <ProductCardControls product={product} />
+        {actions ?? <ProductCardControls product={product} />}
       </div>
     </article>
   );

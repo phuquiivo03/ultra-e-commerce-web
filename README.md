@@ -19,6 +19,8 @@ npm run build
 
 ## Cấu trúc chính
 
+Trang danh sách sản phẩm mới: `/products/arduino` (kiểm chứng giao diện) và `/products` (toàn bộ catalogue mẫu). Tài liệu về UI, dữ liệu, file thay đổi, kiểm thử và điểm tích hợp backend sau này: [docs/catalog.md](docs/catalog.md).
+
 - `src/app/`: route trang chủ, metadata và design system CSS.
 - `src/components/`: header/footer và các section sản phẩm, danh mục, đánh giá.
 - `src/data/storefront.ts`: dữ liệu minh họa cho sản phẩm, thương hiệu và nhận xét.

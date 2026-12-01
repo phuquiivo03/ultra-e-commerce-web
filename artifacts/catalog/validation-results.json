@@ -1,0 +1,19 @@
+{
+  "validationDate": "2026-12-01",
+  "scope": "frontend-only",
+  "checks": {
+    "npm test": { "status": "PASS", "passed": 17, "failed": 0 },
+    "npm run lint": { "status": "PASS" },
+    "npm run typecheck": { "status": "PASS" },
+    "npm run build": { "status": "PASS", "nextVersion": "16.4.6" },
+    "browserInteractions": { "status": "PASS", "flows": 17, "runtimeErrors": 0, "backendRequestsObserved": 0 },
+    "accessibility": { "status": "PASS", "axeScans": 6, "automatedViolations": 0, "manualCertification": false },
+    "responsive": { "status": "PASS", "widths": [1920, 1440, 1280, 1024, 768, 390, 360], "columns": [5, 5, 4, 3, 3, 2, 2], "gridOverflow": false, "listOverflow": false, "brokenImages": 0, "clippedControls": 0 }
+  },
+  "data": { "deterministicMockProducts": 48, "arduinoProducts": 28, "pageSize": 24, "additionalLocalPhotos": 29, "photoSources": "asset-sources.json" },
+  "backendChanges": { "database": false, "schema": false, "migrations": false, "rls": false, "rpc": false, "apiRoutes": false, "authentication": false, "checkout": false, "payment": false },
+  "existingCartStateIsolated": true,
+  "newDependencies": [],
+  "reports": ["responsive.json", "interactions.json", "accessibility.json"],
+  "documentation": "docs/catalog.md"
+}

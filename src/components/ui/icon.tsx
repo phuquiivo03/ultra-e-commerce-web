@@ -25,6 +25,10 @@ import {
   Wifi,
   UserRound,
   X,
+  LayoutGrid,
+  List,
+  GitCompareArrows,
+  RotateCcw,
   type LucideIcon,
 } from "lucide-react";
 
@@ -54,7 +58,11 @@ export type IconName =
   | "truck"
   | "wifi"
   | "user"
-  | "close";
+  | "close"
+  | "grid"
+  | "list"
+  | "compare"
+  | "reset";
 
 const icons: Record<IconName, LucideIcon> = {
   "arrow-right": ArrowRight,
@@ -83,6 +91,10 @@ const icons: Record<IconName, LucideIcon> = {
   wifi: Wifi,
   user: UserRound,
   close: X,
+  grid: LayoutGrid,
+  list: List,
+  compare: GitCompareArrows,
+  reset: RotateCcw,
 };
 
 type IconProps = {

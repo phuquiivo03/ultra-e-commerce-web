@@ -1,0 +1,205 @@
+[
+  {
+    "key": "uno-r4-wifi",
+    "productUrl": "https://hshop.vn/arduino-uno-r4-wifi-chinh-hang-original-made-in-italy",
+    "imageUrl": "https://bizweb.dktcdn.net/100/522/662/products/z7178425566832-9eed50d6b185fdbe619c08655ab00da2.jpg?v=1762145455877",
+    "localPath": "public/products/catalog/uno-r4-wifi.jpg",
+    "note": "Photo reference only; catalogue prices, stock and popularity are frontend demo data."
+  },
+  {
+    "key": "uno-r4-minima",
+    "productUrl": "https://hshop.vn/arduino-uno-r4-minima-chinh-hang-original-made-in-italy",
+    "imageUrl": "https://bizweb.dktcdn.net/100/522/662/products/img-7150.jpg?v=1743826604133",
+    "localPath": "public/products/catalog/uno-r4-minima.jpg",
+    "note": "Photo reference only; catalogue prices, stock and popularity are frontend demo data."
+  },
+  {
+    "key": "mega-2560",
+    "productUrl": "https://hshop.vn/arduino-mega-2560-chinh-hang-original-made-in-italy",
+    "imageUrl": "https://bizweb.dktcdn.net/100/522/662/products/70b2e015-bb91-4b48-a710-60bdeeaabdf9-1-201-a-fe2882f95af64b619498f34fe9d483b5-41bf15b4-88d0-45b9-b6f1-4d0b6d059d50-d1c6846f-7901-4b04-b28e-19b862420ebf-3de28c98-92f1-4d69-a82f-25a87f7a3650.jpg?v=1723030080733",
+    "localPath": "public/products/catalog/mega-2560.jpg",
+    "note": "Photo reference only; catalogue prices, stock and popularity are frontend demo data."
+  },
+  {
+    "key": "nano",
+    "productUrl": "https://hshop.vn/arduino-nano-chinh-hang-original-made-in-italy",
+    "imageUrl": "https://bizweb.dktcdn.net/100/522/662/products/z7393687168015-941fadebb470de795a2f5ca93ff3ac3e.jpg?v=1767453791010",
+    "localPath": "public/products/catalog/nano.jpg",
+    "note": "Photo reference only; catalogue prices, stock and popularity are frontend demo data."
+  },
+  {
+    "key": "due",
+    "productUrl": "https://hshop.vn/arduino-due-chinh-hang-original-italy-version",
+    "imageUrl": "https://bizweb.dktcdn.net/100/522/662/products/d4d5cc2c-47d3-4e11-855f-79f43022ac0e-1-201-a-db2fcb051b6a477188f416ad1f29e099.jpg?v=1730255282320",
+    "localPath": "public/products/catalog/due.jpg",
+    "note": "Photo reference only; catalogue prices, stock and popularity are frontend demo data."
+  },
+  {
+    "key": "leonardo",
+    "productUrl": "https://hshop.vn/arduino-leonardo-with-headers-chinh-hang-original-made-in-italy",
+    "imageUrl": "https://bizweb.dktcdn.net/100/522/662/products/01b85a9b-ab74-4582-be28-2a3a5c569f6f-1-201-a-f728841329e74814961262d34003b733.jpg?v=1730255977047",
+    "localPath": "public/products/catalog/leonardo.jpg",
+    "note": "Photo reference only; catalogue prices, stock and popularity are frontend demo data."
+  },
+  {
+    "key": "micro",
+    "productUrl": "https://hshop.vn/arduino-micro-chinh-hang-original-italy-version",
+    "imageUrl": "https://bizweb.dktcdn.net/100/522/662/products/8087bf1a-144f-413e-8e3a-7d14c928805d-1-201-a-65dd5c0cbde74197843d33b8ae8d10ed.jpg?v=1730255601600",
+    "localPath": "public/products/catalog/micro.jpg",
+    "note": "Photo reference only; catalogue prices, stock and popularity are frontend demo data."
+  },
+  {
+    "key": "mkr-wifi-1010",
+    "productUrl": "https://hshop.vn/arduino-mkr-wifi-1010-chinh-hang-original-made-in-italy",
+    "imageUrl": "https://bizweb.dktcdn.net/100/522/662/products/cac0ed0a-204d-41cc-a7db-ecd01704ec01-1-201-a-5af1b92ee8244791965d6243fc887316.jpg?v=1730256400683",
+    "localPath": "public/products/catalog/mkr-wifi-1010.jpg",
+    "note": "Photo reference only; catalogue prices, stock and popularity are frontend demo data."
+  },
+  {
+    "key": "nano-33-ble",
+    "productUrl": "https://hshop.vn/arduino-nano-33-ble-chinh-hang-original-made-in-italy",
+    "imageUrl": "https://bizweb.dktcdn.net/100/522/662/products/7544e04e-0dff-4f77-ae48-604c377816ac-1-105-c-7a8ff950d6b443fd9d0f5afee294ef36-7ce103ad-ffa0-41ff-ad44-334f4c54e1c7-a239257b-abff-404a-b2ea-68c701436c3e-1b0a49aa-bb26-4e0f-b7bf-672a27be4559.jpg?v=1723030981630",
+    "localPath": "public/products/catalog/nano-33-ble.jpg",
+    "note": "Photo reference only; catalogue prices, stock and popularity are frontend demo data."
+  },
+  {
+    "key": "uno-ch340",
+    "productUrl": "https://hshop.vn/mach-uno-smd-ch340",
+    "imageUrl": "https://bizweb.dktcdn.net/100/522/662/products/z7666828924871-934a7146903fe678a8d6e66177651567.jpg?v=1774685606057",
+    "localPath": "public/products/catalog/uno-ch340.jpg",
+    "note": "Photo reference only; catalogue prices, stock and popularity are frontend demo data."
+  },
+  {
+    "key": "nano-ch340",
+    "productUrl": "https://hshop.vn/arduino-nano-2",
+    "imageUrl": "https://bizweb.dktcdn.net/100/522/662/products/z6409600459491-0a967078dbc65312bf5976bca389b80d-1.jpg?v=1742033552810",
+    "localPath": "public/products/catalog/nano-ch340.jpg",
+    "note": "Photo reference only; catalogue prices, stock and popularity are frontend demo data."
+  },
+  {
+    "key": "vietduino-uno",
+    "productUrl": "https://hshop.vn/vietduino-uno-atmega328p",
+    "imageUrl": "https://bizweb.dktcdn.net/100/522/662/products/z7618101168369-b02fd0b761c332603780f29c53108677.png?v=1773463876053",
+    "localPath": "public/products/catalog/vietduino-uno.png",
+    "note": "Photo reference only; catalogue prices, stock and popularity are frontend demo data."
+  },
+  {
+    "key": "vietduino-esp32",
+    "productUrl": "https://hshop.vn/mach-phat-trien-vietduino-esp32",
+    "imageUrl": "https://bizweb.dktcdn.net/100/522/662/products/z7618100973748-84b7655bb1eecf25a24a0668f3bf47cc-1.png?v=1773464345693",
+    "localPath": "public/products/catalog/vietduino-esp32.png",
+    "note": "Photo reference only; catalogue prices, stock and popularity are frontend demo data."
+  },
+  {
+    "key": "grove-base-shield",
+    "productUrl": "https://hshop.vn/grove-base-shield-v2",
+    "imageUrl": "https://bizweb.dktcdn.net/100/522/662/products/grove-base-shield-v2-3-29b61f0e6f934964bdbe86315935a651-f2013bba-3825-4ba2-895a-2edf9f099ad0-2eaea9c1-e5ba-43d3-9da5-287a143bde05.jpg?v=1723030635010",
+    "localPath": "public/products/catalog/grove-base-shield.jpg",
+    "note": "Photo reference only; catalogue prices, stock and popularity are frontend demo data."
+  },
+  {
+    "key": "ethernet-shield-2",
+    "productUrl": "https://hshop.vn/arduino-ethernet-shield-2-chinh-hang-original-made-in-italy",
+    "imageUrl": "https://bizweb.dktcdn.net/100/522/662/products/c2cbcbce-14a6-4eb3-8e8c-d5818845c886-1-201-a.jpg?v=1744280145957",
+    "localPath": "public/products/catalog/ethernet-shield-2.jpg",
+    "note": "Photo reference only; catalogue prices, stock and popularity are frontend demo data."
+  },
+  {
+    "key": "grove-starter-kit",
+    "productUrl": "https://hshop.vn/bo-grove-starter-kit-for-arduino",
+    "imageUrl": "https://bizweb.dktcdn.net/100/522/662/products/grove-starter-kit-for-arduino-f9a6ad5be33b44b88750c44090449a39-90fb9d08-26e6-4b88-bafe-20279f32ec58-a71033ef-2a62-4f7f-9f68-7bf5d1749209-238de51e-66bf-4115-b502-69fe23182c95.jpg?v=1723030130550",
+    "localPath": "public/products/catalog/grove-starter-kit.jpg",
+    "note": "Photo reference only; catalogue prices, stock and popularity are frontend demo data."
+  },
+  {
+    "key": "esp32-s3-wroom",
+    "productUrl": "https://hshop.vn/mach-thu-phat-wifi-ble-soc-esp32-s3-esp32-s3-wroom-1-chinh-hang-espressif",
+    "imageUrl": "https://bizweb.dktcdn.net/100/522/662/products/img-7490-2d81815ab62d4d1baf53bc7af03d9109-c20fe0ed-7561-4213-9b3f-1ae4fbc09e45-07dcd801-caa7-408f-bac6-88bbabd9d923.jpg?v=1723031004610",
+    "localPath": "public/products/catalog/esp32-s3-wroom.jpg",
+    "note": "Photo reference only; catalogue prices, stock and popularity are frontend demo data."
+  },
+  {
+    "key": "esp32-s3-eye",
+    "productUrl": "https://hshop.vn/kit-rf-thu-phat-wifi-ble-soc-esp32-s3-esp32-s3-eye-v2-2-chinh-hang-espressif",
+    "imageUrl": "https://bizweb.dktcdn.net/100/522/662/products/img-7502-24fbd287c72047ceaac1c890ac17f522-6a88a188-3971-4d03-93f7-c1746ed5b710-ac466d34-dae5-4fd8-8a36-a8e9c77d7f9c.jpg?v=1723031005657",
+    "localPath": "public/products/catalog/esp32-s3-eye.jpg",
+    "note": "Photo reference only; catalogue prices, stock and popularity are frontend demo data."
+  },
+  {
+    "key": "xiao-esp32c3",
+    "productUrl": "https://hshop.vn/mach-seeed-studio-xiao-esp32c3-risc-v-with-wi-fi-bluetooth5-0-battery-charge-supported",
+    "imageUrl": "https://bizweb.dktcdn.net/100/522/662/products/113991054-preview-07-1-1-6d19703ea0ca442c938462956b157765.jpg?v=1730170297980",
+    "localPath": "public/products/catalog/xiao-esp32c3.jpg",
+    "note": "Photo reference only; catalogue prices, stock and popularity are frontend demo data."
+  },
+  {
+    "key": "mpu6050",
+    "productUrl": "https://hshop.vn/cam-bien-6-dof-bac-tu-do-gy-521-mpu6050",
+    "imageUrl": "https://bizweb.dktcdn.net/100/522/662/products/img-0210-result.jpg?v=1778598971020",
+    "localPath": "public/products/catalog/mpu6050.jpg",
+    "note": "Photo reference only; catalogue prices, stock and popularity are frontend demo data."
+  },
+  {
+    "key": "bh1750",
+    "productUrl": "https://hshop.vn/cam-bien-cuong-do-onh-song-lux-bh1750",
+    "imageUrl": "https://bizweb.dktcdn.net/100/522/662/products/img-0234-result.jpg?v=1778652491887",
+    "localPath": "public/products/catalog/bh1750.jpg",
+    "note": "Photo reference only; catalogue prices, stock and popularity are frontend demo data."
+  },
+  {
+    "key": "dht11",
+    "productUrl": "https://hshop.vn/cam-bien-do-am-nhiet-do-dht11",
+    "imageUrl": "https://bizweb.dktcdn.net/100/522/662/products/untitled-1.jpg?v=1763970496930",
+    "localPath": "public/products/catalog/dht11.jpg",
+    "note": "Photo reference only; catalogue prices, stock and popularity are frontend demo data."
+  },
+  {
+    "key": "sht30",
+    "productUrl": "https://hshop.vn/cam-bien-do-am-nhiet-do-sht30-sht30-58-iic-temperature-humidity-sensor",
+    "imageUrl": "https://bizweb.dktcdn.net/100/522/662/products/z7349601958472-48e540d35f44ef2e2a46bfe97e30e05e.jpg?v=1769008242840",
+    "localPath": "public/products/catalog/sht30.jpg",
+    "note": "Photo reference only; catalogue prices, stock and popularity are frontend demo data."
+  },
+  {
+    "key": "ds18b20",
+    "productUrl": "https://hshop.vn/cam-bien-nhiet-do-chong-nuoc-ds18b20-waterproof-temperature-sensor",
+    "imageUrl": "https://bizweb.dktcdn.net/100/522/662/products/img-2325-result.png?v=1789359921193",
+    "localPath": "public/products/catalog/ds18b20.png",
+    "note": "Photo reference only; catalogue prices, stock and popularity are frontend demo data."
+  },
+  {
+    "key": "tcs34725",
+    "productUrl": "https://hshop.vn/cam-bien-mau-rgb-dfrobot-gravity-tcs34725-rgb-color-sensor-for-arduino-sen0212",
+    "imageUrl": "https://bizweb.dktcdn.net/100/522/662/products/sen0212-main-01-1220x813-jpg-copy.png?v=1794974775143",
+    "localPath": "public/products/catalog/tcs34725.png",
+    "note": "Photo reference only; catalogue prices, stock and popularity are frontend demo data."
+  },
+  {
+    "key": "lm2596",
+    "productUrl": "https://hshop.vn/mach-giamop-dc-lm2596-3a",
+    "imageUrl": "https://bizweb.dktcdn.net/100/522/662/products/0cc0313613a4b8fae1b5-a102a73d599d464ea4b25b1c974ba15e.jpg?v=1730177219530",
+    "localPath": "public/products/catalog/lm2596.jpg",
+    "note": "Photo reference only; catalogue prices, stock and popularity are frontend demo data."
+  },
+  {
+    "key": "xl4015",
+    "productUrl": "https://hshop.vn/mach-giamop-dc-xl4015-5a-cu-chinh-dung",
+    "imageUrl": "https://bizweb.dktcdn.net/100/522/662/products/z7666640380273-1e5c9d7de787fbd6a8b9d25f6a8aadb3.jpg?v=1774685462577",
+    "localPath": "public/products/catalog/xl4015.jpg",
+    "note": "Photo reference only; catalogue prices, stock and popularity are frontend demo data."
+  },
+  {
+    "key": "tp4056",
+    "productUrl": "https://hshop.vn/mach-sac-pin-tp4056-lithium-battery-charge-controller-usb-c",
+    "imageUrl": "https://bizweb.dktcdn.net/100/522/662/products/mach-sac-pin-tp4056-lithium-battery-charge-controller-usb-c-5a1e648e396c4acfa87b597aefc109ef-1024x1024.jpg?v=1723077757937",
+    "localPath": "public/products/catalog/tp4056.jpg",
+    "note": "Photo reference only; catalogue prices, stock and popularity are frontend demo data."
+  },
+  {
+    "key": "breadboard-400",
+    "productUrl": "https://hshop.vn/bang-thu-mach-solderless-breadboard-400-point",
+    "imageUrl": "https://bizweb.dktcdn.net/100/522/662/products/z7463328047351-b6d884c6c09ebc30314873eb092aa92d-1.jpg?v=1769240853107",
+    "localPath": "public/products/catalog/breadboard-400.jpg",
+    "note": "Photo reference only; catalogue prices, stock and popularity are frontend demo data."
+  }
+]

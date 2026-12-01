@@ -18,17 +18,24 @@ function collection(
   children?: CategoryNode[],
 ): CategoryNode {
   const params = new URLSearchParams({ category: parent, q: query });
+  const catalogRoutes: Record<string, string> = {
+    arduino: "/products/arduino",
+    "arduino-starter": "/products/arduino?category=arduino-accessories",
+    esp32: "/products/esp32",
+    "esp32-s3": "/products/esp32?mcu=ESP32-S3",
+    "wifi-bluetooth": "/products/esp32",
+  };
   return {
     id,
     name,
-    href: `/?${params.toString()}#san-pham-moi`,
+    href: catalogRoutes[id] ?? `/?${params.toString()}#san-pham-moi`,
     ...(children?.length ? { children } : {}),
   };
 }
 
 // The store owner authorized this hierarchy, generated from the existing sample
-// catalogue. All nodes use supported category + keyword filters on the same route.
-// Categories with no relevant products remain leaves instead of empty flyouts.
+// catalogue. Development boards, Arduino, ESP32, sensors and power now link to
+// their PLP routes; the other existing discovery links retain homepage filters.
 const childCategories: Record<string, CategoryNode[]> = {
   "Mạch & Module": [
     collection("Mạch & Module", "esp32", "ESP32 & IoT", "ESP32", [
@@ -82,7 +89,14 @@ export const getCategoryTree = cache((): CategoryNode[] =>
   categories.map((category) => ({
     id: category.filter,
     name: category.name,
-    href: categoryHref(category.filter),
+    href:
+      (
+        {
+          "Mạch & Module": "/products/development-boards",
+          "Cảm biến": "/products/sensors",
+          "Nguồn & phụ kiện": "/products/power",
+        } as Record<string, string>
+      )[category.filter] ?? categoryHref(category.filter),
     icon: category.icon,
     ...(childCategories[category.filter]
       ? { children: childCategories[category.filter] }

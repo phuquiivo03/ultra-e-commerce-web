@@ -2,14 +2,9 @@ import { Icon } from "@/components/ui/icon";
 import { HeaderActions } from "@/components/storefront-interactions";
 import { CategoryNavigation } from "@/components/category-navigation";
 import Form from "next/form";
+import Link from "next/link";
 import { getCategoryTree } from "@/data/category-tree";
-
-const primaryLinks = [
-  { label: "Trang chủ", href: "#top" },
-  { label: "Sản phẩm", href: "#danh-muc" },
-  { label: "Dự án & Review", href: "#goc-maker" },
-  { label: "Thương hiệu", href: "#thuong-hieu" },
-];
+import { PrimaryNavigation } from "@/components/primary-navigation";
 
 export function SiteHeader() {
   return (
@@ -33,7 +28,7 @@ export function SiteHeader() {
       </div>
 
       <div className="container masthead">
-        <a className="brand" href="#top">
+        <Link className="brand" href="/">
           <span className="brand__mark">
             <Icon name="cpu" size={25} strokeWidth={1.7} />
           </span>
@@ -43,9 +38,9 @@ export function SiteHeader() {
             </strong>
             <small>LINH KIỆN & ROBOTICS</small>
           </span>
-        </a>
+        </Link>
 
-        <Form className="search-form" action="/#san-pham-moi" role="search">
+        <Form className="search-form" action="/products" role="search">
           <label className="visually-hidden" htmlFor="site-search">
             Tìm sản phẩm
           </label>
@@ -78,23 +73,10 @@ export function SiteHeader() {
       <div className="main-navigation">
         <div className="container main-navigation__inner">
           <CategoryNavigation categories={getCategoryTree()} />
-          <nav aria-label="Điều hướng chính" className="main-navigation__links">
-            {primaryLinks.map((link) => (
-              <a
-                aria-current={link.href === "#top" ? "page" : undefined}
-                href={link.href}
-                key={link.label}
-              >
-                {link.label}
-              </a>
-            ))}
-            <a className="main-navigation__sale" href="#san-pham-moi">
-              <Icon name="sparkles" size={15} /> Ưu đãi
-            </a>
-          </nav>
-          <a className="main-navigation__help" href="#goc-maker">
+          <PrimaryNavigation />
+          <Link className="main-navigation__help" href="/#goc-maker">
             <Icon name="book-open" size={16} /> Góc kiến thức
-          </a>
+          </Link>
         </div>
       </div>
     </header>

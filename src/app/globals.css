@@ -1000,7 +1000,8 @@ summary:focus-visible {
 }
 .product-card__favorite.is-active {
   border-color: var(--primary);
-  background: var(--primary);
+  color: var(--primary);
+  background: var(--background);
 }
 .product-card__favorite.is-active svg {
   fill: currentColor;
@@ -1043,6 +1044,20 @@ summary:focus-visible {
   object-fit: contain;
   padding: 10px;
   background: #fff;
+}
+.product-art__placeholder {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  height: 100%;
+  color: var(--foreground);
+  opacity: 0.6;
+}
+.product-art__placeholder span {
+  padding-inline: 6px;
+  font-size: 10px;
+  text-align: center;
 }
 .art-orbit {
   position: absolute;

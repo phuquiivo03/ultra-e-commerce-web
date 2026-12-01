@@ -1,5 +1,6 @@
 import type { ProductArt } from "@/data/storefront";
 import Image from "next/image";
+import { Icon } from "@/components/ui/icon";
 
 const labels: Record<ProductArt, string> = {
   controller: "Mạch điều khiển vi xử lý",
@@ -27,16 +28,20 @@ type ProductIllustrationProps = {
   art: ProductArt;
   image?: string;
   compact?: boolean;
+  label?: string;
+  placeholder?: boolean;
 };
 
 export function ProductIllustration({
   art,
   image,
   compact = false,
+  label,
+  placeholder = false,
 }: ProductIllustrationProps) {
   return (
     <div
-      aria-label={labels[art]}
+      aria-label={label ?? labels[art]}
       className={`product-art product-art--${art}${compact ? " product-art--compact" : ""}`}
       role="img"
     >
@@ -48,6 +53,11 @@ export function ProductIllustration({
           sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"
           src={image}
         />
+      ) : placeholder ? (
+        <div className="product-art__placeholder">
+          <Icon name="cpu" size={36} strokeWidth={1.2} />
+          <span>Ảnh đang cập nhật</span>
+        </div>
       ) : (
         <>
           <div className="art-orbit art-orbit--one" />

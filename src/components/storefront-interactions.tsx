@@ -42,7 +42,14 @@ function toggleProduct(current: Product[], product: Product) {
     : [...current, product];
 }
 
-export function StorefrontInteractions({ children }: { children: ReactNode }) {
+export function StorefrontInteractions({
+  children,
+  demo = false,
+}: {
+  children: ReactNode;
+  demo?: boolean;
+}) {
+  const headingId = useId();
   const [cart, setCart] = useState<CartItem[]>([]);
   const [favorites, setFavorites] = useState<Product[]>([]);
   const [panel, setPanel] = useState<Panel>(null);
@@ -129,14 +136,14 @@ export function StorefrontInteractions({ children }: { children: ReactNode }) {
     >
       {children}
       <dialog
-        aria-labelledby="shopping-dialog-title"
+        aria-labelledby={headingId}
         className="shopping-dialog"
         onCancel={() => setPanel(null)}
         onClose={() => setPanel(null)}
         ref={dialog}
       >
         <div className="shopping-dialog__heading">
-          <h2 id="shopping-dialog-title">{title}</h2>
+          <h2 id={headingId}>{title}</h2>
           <button
             aria-label="Đóng"
             className="icon-button"
@@ -191,22 +198,15 @@ export function StorefrontInteractions({ children }: { children: ReactNode }) {
                   <Icon name="headphones" size={18} />
                   028 6670 4455
                 </a>
-                <a
-                  className="text-link"
-                  href={product.sourceUrl}
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  Xem nguồn trên Hshop.vn{" "}
-                  <Icon name="arrow-up-right" size={16} />
-                </a>
               </>
             )}
           </div>
         ) : items.length ? (
           <>
             <p className="shopping-dialog__note">
-              Các sản phẩm bạn đã chọn trong phiên này.
+              {demo
+                ? "Giỏ và danh sách yêu thích mẫu, chỉ lưu trong phiên duyệt trang danh mục."
+                : "Các sản phẩm bạn đã chọn trong phiên này."}
             </p>
             <ul className="shopping-dialog__items">
               {items.map(({ product: item, quantity }) => (
