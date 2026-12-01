@@ -1,7 +1,6 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { CollectionBanner } from "@/components/collection-banner";
-import { Icon } from "@/components/ui/icon";
+import { Breadcrumb } from "@/components/breadcrumb";
 import {
   getCategoryAncestors,
   catalogCategoryHref,
@@ -17,23 +16,16 @@ export function CatalogPage({ category }: { category: CatalogCategory }) {
   const products = productsInCategory(mockCatalogProducts, category.id);
   return (
     <main id="main-content" className="catalog-page container">
-      <nav className="catalog-breadcrumb" aria-label="Đường dẫn">
-        <ol>
-          <li>
-            <Link href="/">Trang chủ</Link>
-          </li>
-          {ancestors.map((parent) => (
-            <li key={parent.id}>
-              <Icon name="chevron-right" size={12} />
-              <Link href={catalogCategoryHref(parent)}>{parent.name}</Link>
-            </li>
-          ))}
-          <li>
-            <Icon name="chevron-right" size={12} />
-            <span aria-current="page">{category.name}</span>
-          </li>
-        </ol>
-      </nav>
+      <Breadcrumb
+        items={[
+          { label: "Trang chủ", href: "/" },
+          ...ancestors.map((parent) => ({
+            label: parent.name,
+            href: catalogCategoryHref(parent),
+          })),
+          { label: category.name },
+        ]}
+      />
       <CollectionBanner
         id="catalog-title"
         eyebrow={category.eyebrow}

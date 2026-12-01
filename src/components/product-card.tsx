@@ -2,8 +2,8 @@ import type { Product } from "@/data/storefront";
 import { ProductIllustration } from "@/components/product-illustration";
 import { ProductCardControls } from "@/components/product-card-controls";
 import { Icon } from "@/components/ui/icon";
-import { ProductPreviewButton } from "@/components/storefront-interactions";
 import { currency } from "@/lib/format";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 type ProductCardProps = {
@@ -19,6 +19,8 @@ export function ProductCard({
   technicalDetails,
   layout = "grid",
 }: ProductCardProps) {
+  // Demo destination until each product has its own complete detail data.
+  const href = "/products/esp32/esp32-s3-wroom";
   const lowStock =
     product.availability === "in-stock" &&
     product.stock !== undefined &&
@@ -32,9 +34,10 @@ export function ProductCard({
         {product.availability === "out-of-stock" ? (
           <span className="product-card__badge">Hết hàng</span>
         ) : null}
-        <ProductPreviewButton
-          product={product}
+        <Link
+          href={href}
           className="product-card__image-link"
+          aria-label={`Xem ${product.name}`}
         >
           <ProductIllustration
             art={product.art}
@@ -46,17 +49,14 @@ export function ProductCard({
             }
             placeholder={!product.image}
           />
-        </ProductPreviewButton>
+        </Link>
       </div>
       <div className="product-card__body">
         <p className="eyebrow product-card__brand">{product.brand}</p>
         <h3 className="product-card__title">
-          <ProductPreviewButton
-            product={product}
-            className="product-card__title-link"
-          >
+          <Link href={href} className="product-card__title-link">
             {product.name}
-          </ProductPreviewButton>
+          </Link>
         </h3>
         {product.sku ? (
           <p className="product-card__sku">SKU: {product.sku}</p>

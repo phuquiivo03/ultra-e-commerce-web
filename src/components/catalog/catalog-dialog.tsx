@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  type ReactNode,
+  type KeyboardEventHandler,
+} from "react";
 import { Icon } from "@/components/ui/icon";
 
 export function CatalogDialog({
@@ -8,18 +14,22 @@ export function CatalogDialog({
   onClose,
   children,
   className = "",
+  returnFocusTo,
+  onKeyDown,
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode;
   className?: string;
+  returnFocusTo?: HTMLElement | null;
+  onKeyDown?: KeyboardEventHandler<HTMLDialogElement>;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    const previousFocus = document.activeElement;
+    const previousFocus = returnFocusTo ?? document.activeElement;
     dialog.showModal();
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -27,13 +37,18 @@ export function CatalogDialog({
       if (dialog.open) dialog.close();
       document.body.style.overflow = previousOverflow;
       if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
-        previousFocus.focus({ preventScroll: true });
+        // Restore after React removes the modal and the browser completes dialog focus cleanup.
+        window.requestAnimationFrame(() => {
+          if (previousFocus.isConnected)
+            previousFocus.focus({ preventScroll: true });
+        });
       }
     };
-  }, []);
+  }, [returnFocusTo]);
   return (
     <dialog
       ref={ref}
+      onKeyDown={onKeyDown}
       aria-labelledby={id}
       className={`catalog-dialog ${className}`}
       onCancel={(event) => {

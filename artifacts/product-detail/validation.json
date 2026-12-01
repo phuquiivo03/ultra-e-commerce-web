@@ -1,0 +1,100 @@
+{
+  "checks": [
+    {
+      "name": "A: variants synchronize identity, price, stock, diagrams, documents, contents, accessories and cart",
+      "status": "PASS"
+    },
+    {
+      "name": "B: multidimensional selection, min/step validation, quantity tiers and cumulative cart pricing",
+      "status": "PASS"
+    },
+    {
+      "name": "C: section anchors, active navigation, enlarged diagrams, keyboard zoom and restored focus",
+      "status": "PASS"
+    },
+    {
+      "name": "D: bundle selections update totals and add exact selected variants and quantities",
+      "status": "PASS"
+    },
+    {
+      "name": "E/F: optional sections, unavailable products and live resources",
+      "status": "PASS"
+    },
+    {
+      "name": "H: Buy Now uses temporary checkout and preserves the unrelated shared cart",
+      "status": "PASS"
+    },
+    {
+      "name": "Shared catalog and PDP cart survive navigation and product cards link to canonical details",
+      "status": "PASS"
+    },
+    {
+      "name": "G + responsive: five scenarios at all seven required widths; screenshots, accessibility and sticky controls",
+      "status": "PASS"
+    },
+    {
+      "name": "Touch device: gallery swipe, viewer swipe, variant/quantity synchronization and safe sticky actions",
+      "status": "PASS"
+    }
+  ],
+  "errors": [],
+  "backendRequests": [],
+  "accessibility": [
+    {
+      "name": "Enlarged diagram",
+      "violations": []
+    },
+    {
+      "name": "board 1440",
+      "violations": []
+    },
+    {
+      "name": "resistor 1440",
+      "violations": []
+    },
+    {
+      "name": "sensor 1440",
+      "violations": []
+    },
+    {
+      "name": "tool 1440",
+      "violations": []
+    },
+    {
+      "name": "unavailable 1440",
+      "violations": []
+    },
+    {
+      "name": "Sticky purchase bar 768",
+      "violations": []
+    },
+    {
+      "name": "board 390",
+      "violations": []
+    },
+    {
+      "name": "resistor 390",
+      "violations": []
+    },
+    {
+      "name": "sensor 390",
+      "violations": []
+    },
+    {
+      "name": "tool 390",
+      "violations": []
+    },
+    {
+      "name": "unavailable 390",
+      "violations": []
+    },
+    {
+      "name": "Sticky purchase bar 390",
+      "violations": []
+    },
+    {
+      "name": "Sticky purchase bar 360",
+      "violations": []
+    }
+  ]
+}

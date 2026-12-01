@@ -1,0 +1,95 @@
+import type { CatalogVariant } from "@/data/catalog/types";
+import type { Product } from "@/data/storefront";
+import type {
+  ProductContent,
+  ProductDetail,
+} from "@/data/product-detail/types";
+
+export function selectedVariant(
+  product: ProductDetail,
+  selection: Record<string, string>,
+) {
+  return product.variants?.find((variant) =>
+    product.variantDimensions?.every(
+      (dimension) =>
+        (variant.options?.[dimension.key] ?? variant.label) ===
+        selection[dimension.key],
+    ),
+  );
+}
+export function variantContent(
+  product: ProductDetail,
+  variant?: CatalogVariant,
+): ProductContent {
+  return {
+    ...product,
+    ...(variant ? product.variantContent?.[variant.id] : {}),
+  };
+}
+export function purchaseProduct(
+  product: ProductDetail,
+  variant?: CatalogVariant,
+): Product {
+  const content = variantContent(product, variant);
+  return {
+    ...product,
+    ...content,
+    id: variant ? `${product.id}-${variant.id}` : product.id,
+    name: variant ? `${product.name} — ${variant.label}` : product.name,
+    variantLabel: variant?.label,
+    price: variant?.price ?? product.price,
+    priceMax: undefined,
+    originalPrice: variant ? undefined : product.originalPrice,
+    stock: variant?.stock ?? product.stock,
+    availability:
+      (variant?.stock ?? product.stock) === 0
+        ? "out-of-stock"
+        : product.availability,
+    minimumQuantity: variant?.minimumQuantity ?? content.minimumQuantity,
+    quantityStep: variant?.quantityStep ?? content.quantityStep,
+    pricingTiers: variant?.pricingTiers ?? content.pricingTiers,
+    image: content.images.find((image) => !image.diagram)?.src ?? product.image,
+  };
+}
+export function availableOption(
+  product: ProductDetail,
+  selection: Record<string, string>,
+  key: string,
+  value: string,
+) {
+  return (
+    product.variants?.some(
+      (variant) =>
+        variant.stock > 0 &&
+        product.variantDimensions?.every((dimension) => {
+          const expected =
+            dimension.key === key ? value : selection[dimension.key];
+          return (
+            !expected ||
+            (variant.options?.[dimension.key] ?? variant.label) === expected
+          );
+        }),
+    ) ?? false
+  );
+}
+export function sectionLinks(product: ProductDetail, content: ProductContent) {
+  return [
+    ...(product.description.length
+      ? [{ id: "gioi-thieu", label: "Tổng quan" }]
+      : []),
+    ...(content.specificationGroups.some((group) => group.rows.length)
+      ? [{ id: "thong-so", label: "Thông số kỹ thuật" }]
+      : []),
+    ...(content.diagrams?.length
+      ? [{ id: "so-do", label: "Sơ đồ kết nối" }]
+      : []),
+    ...(content.documents?.length
+      ? [{ id: "tai-lieu", label: "Tài liệu" }]
+      : []),
+    ...(product.tutorials?.length
+      ? [{ id: "huong-dan", label: "Hướng dẫn" }]
+      : []),
+    { id: "danh-gia", label: "Đánh giá" },
+    ...(product.questions?.length ? [{ id: "hoi-dap", label: "Hỏi đáp" }] : []),
+  ];
+}

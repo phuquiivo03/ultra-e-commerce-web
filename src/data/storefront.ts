@@ -12,7 +12,15 @@ export type ProductArt =
   | "wifi"
   | "starter";
 
-export type Product = {
+export type PricingTier = { minimum: number; price: number };
+export type PurchaseRules = {
+  sellingUnit?: string;
+  minimumQuantity?: number;
+  quantityStep?: number;
+  pricingTiers?: PricingTier[];
+};
+
+export type Product = PurchaseRules & {
   id: string;
   name: string;
   brand: string;
@@ -22,6 +30,10 @@ export type Product = {
   priceMax?: number;
   image: string;
   sourceUrl: string;
+  detailHref?: string;
+  variantLabel?: string;
+  requiresVariantSelection?: boolean;
+  mpn?: string;
   availability: "in-stock" | "out-of-stock";
   specifications?: string[];
   sku?: string;

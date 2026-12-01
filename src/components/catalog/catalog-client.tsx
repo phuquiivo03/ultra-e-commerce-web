@@ -77,10 +77,10 @@ function CatalogShoppingActions() {
         className="button catalog-secondary-button"
         onClick={() => openPanel("cart")}
         type="button"
-        aria-label={`Giỏ demo ${quantity} sản phẩm`}
+        aria-label={`Giỏ hàng ${quantity} sản phẩm`}
       >
         <Icon name="shopping-bag" size={16} />
-        Giỏ demo <b aria-live="polite">({quantity})</b>
+        Giỏ hàng <b aria-live="polite">({quantity})</b>
       </button>
     </div>
   );
@@ -242,8 +242,6 @@ export function CatalogClient({
                   compared[0] &&
                   compared[0].comparisonGroup !== product.comparisonGroup,
                 );
-                const disabled =
-                  !selected && (compared.length >= 4 || incompatible);
                 return (
                   <div
                     className="catalog-product-item"

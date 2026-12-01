@@ -1,0 +1,7 @@
+MẠCH MỞ — GHI CHÚ MINH HỌA
+ESP32-S3-WROOM-1-N16R8
+
+Đây là tài liệu demo cho giao diện, không phải datasheet hãng.
+Module SMD, cần PCB / bo chuyển và nguồn 3.3V phù hợp.
+Không nối tín hiệu GPIO 5V. Kiểm tra EN / BOOT và footprint theo datasheet chính thức.
+Chọn đúng cấu hình Flash / PSRAM khi biên dịch.

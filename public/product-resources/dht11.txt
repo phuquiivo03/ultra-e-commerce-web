@@ -1,0 +1,4 @@
+MẠCH MỞ — GHI CHÚ MINH HỌA DHT11
+Không thay thế datasheet module.
+Xác nhận nhãn VCC, DATA, GND; không suy ra thứ tự chân từ sơ đồ.
+Dùng mức tín hiệu DATA phù hợp GPIO 3.3V. Kiểm tra điện trở kéo lên trên module.

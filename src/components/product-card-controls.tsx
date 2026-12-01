@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
 import type { Product } from "@/data/storefront";
 import { useStorefront } from "@/components/storefront-interactions";
@@ -39,35 +40,44 @@ export function ProductCardControls({
         <Icon name="heart" size={18} />
       </button>
       {secondaryAction}
-      <button
-        aria-haspopup="dialog"
-        aria-label={
-          purchaseLabel
-            ? `${purchaseLabel}: ${productName}`
-            : `Thêm ${productName} vào giỏ`
-        }
-        disabled={
-          product.availability === "out-of-stock" || product.stock === 0
-        }
-        className={`button button--small product-card__add${isAdded ? " is-added" : ""}`}
-        onClick={(event) => {
-          event.currentTarget.focus();
-          if (onPurchase) onPurchase();
-          else requestAddToCart(product);
-        }}
-        type="button"
-      >
-        {isAdded ? (
-          <Icon name="check" size={16} />
-        ) : (
-          <Icon name="plus" size={16} />
-        )}
-        <span>
-          {product.availability === "out-of-stock" || product.stock === 0
-            ? "Hết hàng"
-            : (purchaseLabel ?? (isAdded ? "Thêm nữa" : "Thêm vào giỏ"))}
-        </span>
-      </button>
+      {product.requiresVariantSelection && product.detailHref && !onPurchase ? (
+        <Link
+          className="button button--small product-card__add"
+          href={product.detailHref}
+        >
+          Chọn phiên bản
+        </Link>
+      ) : (
+        <button
+          aria-haspopup="dialog"
+          aria-label={
+            purchaseLabel
+              ? `${purchaseLabel}: ${productName}`
+              : `Thêm ${productName} vào giỏ`
+          }
+          disabled={
+            product.availability === "out-of-stock" || product.stock === 0
+          }
+          className={`button button--small product-card__add${isAdded ? " is-added" : ""}`}
+          onClick={(event) => {
+            event.currentTarget.focus();
+            if (onPurchase) onPurchase();
+            else requestAddToCart(product);
+          }}
+          type="button"
+        >
+          {isAdded ? (
+            <Icon name="check" size={16} />
+          ) : (
+            <Icon name="plus" size={16} />
+          )}
+          <span>
+            {product.availability === "out-of-stock" || product.stock === 0
+              ? "Hết hàng"
+              : (purchaseLabel ?? (isAdded ? "Thêm nữa" : "Thêm vào giỏ"))}
+          </span>
+        </button>
+      )}
     </div>
   );
 }

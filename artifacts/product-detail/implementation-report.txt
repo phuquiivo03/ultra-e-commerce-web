@@ -1,0 +1,167 @@
+MẠCH MỞ PRODUCT DETAIL PAGE — IMPLEMENTATION REPORT
+Date: December 1, 2026
+
+1. REUSED COMPONENTS
+SiteHeader, category navigation, SiteFooter, ProductCard, ProductCardControls,
+ProductIllustration / next/image, CatalogDialog, Icon, currency formatter,
+StorefrontInteractions and the storefront container / palette / typography.
+Extracted the existing catalog breadcrumb into a shared Breadcrumb.
+Extracted quantity controls into a shared QuantitySelector.
+
+2. NEW COMPONENTS
+ProductDetailExperience, ProductGallery, ProductImageViewer, TechnicalDiagrams,
+ProductSectionNavigation, FrequentlyBoughtTogether, ProductDescription,
+ProductQuestions, ProductSupportCard, ProductServiceStrip, ProductReviews,
+RecentlyViewedProducts, CopyButton, QuantitySelector, Breadcrumb, CheckoutPreview.
+
+3. FILES
+Modified existing files:
+  package.json
+  src/app/layout.tsx
+  src/app/products/layout.tsx
+  src/components/catalog/catalog-client.tsx
+  src/components/catalog/catalog-dialog.tsx
+  src/components/catalog/catalog-page.tsx
+  src/components/product-card-controls.tsx
+  src/components/product-card.tsx
+  src/components/storefront-interactions.tsx
+  src/data/catalog/types.ts
+  src/data/storefront.ts
+New implementation, fixture, resource and validation files:
+  public/product-resources/dht11.txt
+  public/product-resources/esp32-n16r8.txt
+  public/product-resources/esp32-n4.txt
+  public/product-resources/esp32-n8.txt
+  public/products/diagrams/dht11.svg
+  public/products/diagrams/esp32-n16r8.svg
+  public/products/diagrams/esp32-n4.svg
+  public/products/diagrams/esp32-n8.svg
+  scripts/validate-product-detail.mjs
+  src/app/checkout/page.tsx
+  src/app/products/[category]/[slug]/page.tsx
+  src/app/products/[category]/[slug]/product-detail.css
+  src/app/shopping-enhancements.css
+  src/components/breadcrumb.tsx
+  src/components/checkout-preview.tsx
+  src/components/product-detail/copy-button.tsx
+  src/components/product-detail/frequently-bought-together.tsx
+  src/components/product-detail/product-content.tsx
+  src/components/product-detail/product-detail-experience.tsx
+  src/components/product-detail/product-gallery.tsx
+  src/components/product-detail/product-image-viewer.tsx
+  src/components/product-detail/product-reviews.tsx
+  src/components/product-detail/product-section-navigation.tsx
+  src/components/product-detail/recently-viewed-products.tsx
+  src/components/quantity-selector.tsx
+  src/data/product-detail/fixtures.ts
+  src/data/product-detail/types.ts
+  src/lib/pricing.ts
+  src/lib/product-detail.ts
+  tests/product-detail.test.mjs
+
+4. LAYOUT
+Canonical route: /products/[category]/[slug].
+50 statically generated product detail routes: 48 adapted catalog products and
+2 additional focused demo fixtures. Server-rendered page, description, policies,
+FAQ and related-product layout; interactive purchase / variant / media islands.
+Existing container; approximately 45/55 gallery/purchase split, compact gallery,
+content-first technical layout with a dark support sidebar. Single column on
+mobile, scrollable section navigation, synchronized bottom purchase bar.
+Gallery viewer code is loaded on demand. Images reserve space and use contain.
+
+5. CONDITIONAL RENDERING
+Navigation and technical sections derive from the active content. Empty groups,
+unconfigured resources, diagrams and tutorials are omitted. Reviews show an
+honest empty state. No fabricated ratings, manufacturer guarantees or JSON-LD.
+Structured descriptions render a typed union rather than arbitrary HTML.
+
+6. VARIANT SYNCHRONIZATION
+CatalogVariant is extended with optional dimension values and purchase rules.
+A pure adapter derives the selected variant and overlays SKU, MPN, images,
+price, stock, specs, package, resources, warnings, accessories and constraints.
+The resistor requires two explicit selections and disables invalid combinations.
+Invalid quantities remain visible with an explanation after a variant change.
+
+7. SHOPPING INTEGRATION
+Removed the catalog's nested demo provider so header, catalog, PDP and checkout
+use the existing root shopping state. Shared pricing and validation are used by
+PDP, bundle, quantity dialog, cart totals and checkout. Bundle updates are atomic.
+PDP additions announce success without opening the cart. Buy Now stores a
+separate temporary checkout selection and preserves unrelated cart lines.
+No checkout route existed: /checkout is a clearly labeled frontend preview,
+without payment, order creation or personal-data collection. Shopping state
+retains the existing in-memory behavior and resets on a full page reload.
+
+8. FIVE MOCK SCENARIOS
+Development module: /products/esp32/esp32-s3-wroom
+Passive component: /products/passives/resistor-10k
+Sensor module: /products/sensors/dht11
+Electronics tool: /products/tools/soldering-station
+Unavailable sensor: /products/sensors/tcs34725
+Fixtures are deterministic and explicitly marked as demonstrations. The ESP32
+fixture is accurately described as the existing catalog's SMD module, not a
+DevKit. Variant diagrams are illustrative functional connections, not pad maps.
+No fake product photographs or unreachable download actions were introduced.
+
+9. RESPONSIVE VALIDATION — EXECUTED
+Five scenarios at 1920, 1440, 1280, 1024, 768, 390 and 360px: 35 layouts passed.
+No unintended horizontal overflow. Sticky controls and enlarged diagrams
+checked at tablet / mobile sizes. Existing catalog grid and list checks also
+passed at all seven widths, with no broken images or clipped controls.
+
+10. ACCESSIBILITY — EXECUTED
+14 automated axe scans passed with no WCAG A/AA violations for the tested
+states. Keyboard arrows, zoom, Escape, focus containment and restored opener
+focus were tested. Checked single H1, semantic tables, input validation,
+reduced motion, touch navigation, modal / sticky-bar separation and cart status.
+Automated checks do not replace assistive-technology or cross-browser review.
+
+11. FUNCTIONAL VALIDATION — EXECUTED
+Nine browser test groups passed: variant synchronization; tier pricing and
+quantity constraints; anchors and accessible diagrams; bundle selection;
+conditional sections and unavailable stock; Buy Now preserving cart items;
+shared catalog/PDP navigation; responsive layouts; touch-device interactions.
+Touch gestures were exercised through Chromium touch events at 390px.
+Zero uncaught browser errors and zero backend requests recorded.
+25 unit tests passed (17 existing catalog tests and 8 PDP/shopping tests).
+
+12–14. ENGINEERING CHECKS — EXECUTED
+npm run typecheck: PASS.
+npm run lint: PASS, zero warnings.
+npm run build: PASS; 65 statically generated pages in the build output.
+git diff --check: PASS.
+No new runtime or project dependencies. Prettier was used as a temporary tool.
+
+15. ARTIFACTS
+artifacts/product-detail/validation.json — browser / accessibility evidence.
+artifacts/product-detail/catalog-responsive.json — catalog regression evidence.
+PNG captures in this directory cover all seven board layouts, five scenarios
+at 1440/390px, mobile sticky bars, diagram viewers and a touch-device session.
+Screenshots visually reviewed: board desktop/mobile, 360px sticky controls and
+390px enlarged diagram. Other viewport checks were automated.
+
+16. LIMITATIONS / CHECKS NOT EXECUTED
+Inventory, compatibility, reviews and supplemental technical content remain
+frontend fixtures. Official datasheets / physical pad maps are not supplied;
+unconfigured resources are visibly unavailable. Missing photos use the shared
+placeholder. Warranty / shipping promises are omitted when unconfigured.
+Cart and temporary checkout selection reset on full reload; recently viewed IDs
+persist only in browser storage. No real checkout, authentication, order, review
+or Q&A backend was added. Browser validation used Chromium; Safari, Firefox,
+physical devices and manual screen-reader testing were not performed.
+The legacy full catalog interaction runner was not executed; it asserts the
+superseded isolated demo cart and includes pre-existing disabled comparison
+controls. The catalog unit and responsive suites and new shared-cart checks ran.
+
+17. FUTURE INTEGRATION POINTS
+Replace the fixture adapter with the existing catalog contract; supply verified
+variant availability, purchase rules, compatibility relationships, official
+resources and genuine review metadata. Connect temporary checkout selection to
+the existing approved checkout flow when available. Keep price/stock validation
+server-authoritative when that separate backend phase is authorized.
+
+SCOPE CONFIRMATION
+No database schemas, migrations, Supabase connections, database queries, RLS
+policies, RPC functions, backend APIs or authentication logic were modified.
+Global design tokens and globals.css are unchanged. No fonts or UI frameworks
+were added.

@@ -1,5 +1,5 @@
 import type { IconName } from "@/components/ui/icon";
-import type { Product } from "@/data/storefront";
+import type { Product, PurchaseRules } from "@/data/storefront";
 
 export type CatalogFamily = "development" | "sensors" | "power" | "accessories";
 export type CatalogOrigin = "original" | "compatible";
@@ -16,7 +16,8 @@ export interface CatalogCategory {
   family?: CatalogFamily;
 }
 
-export interface CatalogVariant {
+export interface CatalogVariant extends PurchaseRules {
+  options?: Record<string, string>;
   id: string;
   label: string;
   price: number;
