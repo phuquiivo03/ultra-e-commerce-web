@@ -1,0 +1,391 @@
+{
+  "title": "MạchMở complete frontend shopping flow",
+  "scope": "Frontend-only, implemented in the existing Next.js App Router repository.",
+  "reused_functionality": [
+    "Existing storefront provider, header, footer, catalog search/filter/URL state, product cards and favorites",
+    "Product detail galleries, image zoom, technical sections, documents, explicit compatibility bundles, variant and quantity controls",
+    "Native accessible CatalogDialog, local product images, lucide icons, existing typography and color tokens",
+    "Existing unit-test loader and browser validation tooling"
+  ],
+  "pages": {
+    "extended": [
+      "/products",
+      "/products/[category]",
+      "/products/[category]/[slug]",
+      "/checkout"
+    ],
+    "created": [
+      "/cart",
+      "/checkout/payment/[orderId]",
+      "/checkout/success/[orderId]",
+      "/orders/[orderId]",
+      "/track-order"
+    ]
+  },
+  "components": [
+    "CartQuantity",
+    "CartLine",
+    "ShoppingPanel with right-side cart drawer and favorites",
+    "CartPageClient",
+    "CheckoutPageClient",
+    "ShoppingChrome",
+    "OrderConfirmation",
+    "PaymentPage",
+    "TrackOrderPage",
+    "Extended quick ProductVariantDialog"
+  ],
+  "files_changed_since_task_start": [
+    {
+      "status": "M",
+      "path": "package.json"
+    },
+    {
+      "status": "A",
+      "path": "scripts/validate-shopping.mjs"
+    },
+    {
+      "status": "A",
+      "path": "src/app/cart/page.tsx"
+    },
+    {
+      "status": "A",
+      "path": "src/app/checkout/error.tsx"
+    },
+    {
+      "status": "A",
+      "path": "src/app/checkout/loading.tsx"
+    },
+    {
+      "status": "M",
+      "path": "src/app/checkout/page.tsx"
+    },
+    {
+      "status": "A",
+      "path": "src/app/checkout/payment/[orderId]/page.tsx"
+    },
+    {
+      "status": "A",
+      "path": "src/app/checkout/success/[orderId]/page.tsx"
+    },
+    {
+      "status": "M",
+      "path": "src/app/layout.tsx"
+    },
+    {
+      "status": "A",
+      "path": "src/app/orders/[orderId]/page.tsx"
+    },
+    {
+      "status": "M",
+      "path": "src/app/shopping-enhancements.css"
+    },
+    {
+      "status": "A",
+      "path": "src/app/track-order/page.tsx"
+    },
+    {
+      "status": "M",
+      "path": "src/components/catalog/catalog-client.tsx"
+    },
+    {
+      "status": "M",
+      "path": "src/components/catalog/catalog-dialog.tsx"
+    },
+    {
+      "status": "M",
+      "path": "src/components/catalog/catalog-page.tsx"
+    },
+    {
+      "status": "M",
+      "path": "src/components/catalog/product-variant-dialog.tsx"
+    },
+    {
+      "status": "D",
+      "path": "src/components/checkout-preview.tsx"
+    },
+    {
+      "status": "M",
+      "path": "src/components/product-card-controls.tsx"
+    },
+    {
+      "status": "M",
+      "path": "src/components/product-card.tsx"
+    },
+    {
+      "status": "M",
+      "path": "src/components/product-detail/product-detail-experience.tsx"
+    },
+    {
+      "status": "A",
+      "path": "src/components/shopping/cart-line.tsx"
+    },
+    {
+      "status": "A",
+      "path": "src/components/shopping/cart-page.tsx"
+    },
+    {
+      "status": "A",
+      "path": "src/components/shopping/checkout-page.tsx"
+    },
+    {
+      "status": "A",
+      "path": "src/components/shopping/order-pages.tsx"
+    },
+    {
+      "status": "A",
+      "path": "src/components/shopping/shopping-chrome.tsx"
+    },
+    {
+      "status": "A",
+      "path": "src/components/shopping/shopping-panel.tsx"
+    },
+    {
+      "status": "M",
+      "path": "src/components/site-header.tsx"
+    },
+    {
+      "status": "M",
+      "path": "src/components/storefront-interactions.tsx"
+    },
+    {
+      "status": "M",
+      "path": "src/data/catalog/mock-categories.ts"
+    },
+    {
+      "status": "M",
+      "path": "src/data/catalog/mock-products.ts"
+    },
+    {
+      "status": "M",
+      "path": "src/data/product-detail/fixtures.ts"
+    },
+    {
+      "status": "A",
+      "path": "src/data/shopping/config.ts"
+    },
+    {
+      "status": "A",
+      "path": "src/data/shopping/mock-orders.ts"
+    },
+    {
+      "status": "M",
+      "path": "src/lib/catalog.ts"
+    },
+    {
+      "status": "A",
+      "path": "src/lib/mock-shopping-service.ts"
+    },
+    {
+      "status": "M",
+      "path": "src/lib/pricing.ts"
+    },
+    {
+      "status": "M",
+      "path": "src/lib/product-detail.ts"
+    },
+    {
+      "status": "A",
+      "path": "src/lib/shopping-catalog.ts"
+    },
+    {
+      "status": "A",
+      "path": "src/lib/shopping.ts"
+    },
+    {
+      "status": "M",
+      "path": "tests/product-detail.test.mjs"
+    },
+    {
+      "status": "A",
+      "path": "tests/shopping.test.mjs"
+    },
+    {
+      "status": "A",
+      "path": "src/components/shopping/cart-quantity.tsx"
+    }
+  ],
+  "cart_architecture": {
+    "provider": "Existing StorefrontInteractions provider; one shared cart for homepage, catalog, PDP, drawer, cart and checkout. Root layout stays a Server Component.",
+    "identity": "Canonical product ID with variant ID incorporated by purchaseProduct; repeated variant additions merge atomically; different variants remain separate.",
+    "persistence": "Versioned localStorage cart references: id, quantity and selection only. Versioned sessionStorage checkout source, ID and item references. Restores after hydration and listens for cross-tab cart/order storage events.",
+    "buy_now": "Separate checkout session with source buy_now, independent of cart. Completing cart checkout subtracts only ordered quantities and preserves unselected lines.",
+    "input_handling": "Shared draft quantity editor preserves empty input while validating minima, increments and mock stock; invalid selections disable checkout.",
+    "customer_privacy": "No names, phones, email addresses, full delivery addresses, VAT fields, credentials or payment information are persisted."
+  },
+  "mock_data": {
+    "catalog": "Canonical registry adapts existing catalog and homepage data, with 56 connected product details. Added 220-ohm resistor variant and a 40-wire jumper pack. Missing images use labeled placeholders.",
+    "configuration": "src/data/shopping/config.ts defines mock address coverage, two shipping methods, three payment methods, coupons MACHMO10 and HETHAN, status labels and explicit DEMO123 lookup verification.",
+    "order_examples": "Five opt-in deterministic snapshots: paid/shipping, pending, failed, cancelled and delivered.",
+    "historical_orders": "Non-sensitive order snapshots persist locally with unit prices and totals. Malformed saved orders are discarded and restored fields are allowlisted."
+  },
+  "pricing": "Integer VND using existing unitPrice, lineTotal, quantityError and addCartItems; shared cartSubtotal, couponResult, checkoutTotals, selectionError and createOrderSnapshot. Coupons support invalid, expired, minimum and capped discounts. Shipping requires a supported city/ward. Orders freeze historical prices.",
+  "checkout_and_payment": {
+    "checkout": "One-page guest checkout with field errors, first-error focus, conditional VAT validation, coupons, shipping availability, independent Buy Now, stock validation, submission lock and opt-in failure simulation. Hidden VAT fields are excluded from the in-memory mock payload.",
+    "service_boundary": "submitMockOrder validates fields, region, shipping, payment, stock and coupon; checkout session ID provides idempotency. Only a non-sensitive order snapshot is retained.",
+    "cod": "Order received, pending confirmation, unpaid until delivery.",
+    "bank_transfer": "Non-scannable QR placeholder and mock transfer reference; clicking I transferred changes status to verifying and never proves payment.",
+    "online": "Simulates pending, paid, failed, cancelled and expired states. Retry extends payment on the existing order ID.",
+    "tracking": "Explicit demonstration verification, not-found/error states, separate order/payment statuses, timeline and optional status simulation."
+  },
+  "ui_decisions": [
+    "Quick additions keep browsing uninterrupted and replace simple-product buttons with synchronized quantity editors.",
+    "Simple variants use one accessible dialog with SKU, price, stock, quantity and subtotal; complex selections link to PDP.",
+    "Cart distinguishes all-item and selected-item values, supports indeterminate select-all, individual undo and bulk-remove confirmation.",
+    "Checkout uses a focused shared-brand header, compact sections, native radio choices, sticky desktop summary and a single mobile column.",
+    "No configured free-shipping policy existed, so no shipping threshold or real policy was invented.",
+    "All new styles consume existing tokens; no UI framework, font family or runtime dependency added."
+  ],
+  "verification": {
+    "unit_tests": {
+      "command": "npm test",
+      "status": "PASS",
+      "passed": 32,
+      "failed": 0
+    },
+    "typecheck": {
+      "command": "npm run typecheck",
+      "status": "PASS"
+    },
+    "lint": {
+      "command": "npm run lint",
+      "status": "PASS",
+      "errors": 0,
+      "warnings": 0
+    },
+    "production_build": {
+      "command": "npm run build",
+      "status": "PASS",
+      "generated_pages": 75
+    },
+    "shopping_browser": {
+      "command": "SHOPPING_BASE_URL=http://127.0.0.1:3209 npm run test:shopping:browser",
+      "status": "PASS",
+      "scenarios_passed": 11,
+      "accessibility_scans": 15,
+      "accessibility_violations": 0,
+      "javascript_and_hydration_errors": 0,
+      "backend_requests": 0,
+      "widths": [
+        1920,
+        1440,
+        1280,
+        1024,
+        768,
+        390,
+        360
+      ],
+      "pages_at_each_width": [
+        "product detail",
+        "cart",
+        "cart drawer",
+        "checkout",
+        "payment",
+        "confirmation",
+        "verified order tracking"
+      ],
+      "horizontal_overflow": false,
+      "touch_device": "390px with hasTouch and isMobile; complete variant-to-COD journey"
+    },
+    "pdp_regression": {
+      "command": "CATALOG_BASE_URL=http://127.0.0.1:3209 PDP_SCOPE=responsive npm run test:pdp:browser",
+      "status": "PASS",
+      "executed_groups": [
+        "Five product scenarios at all seven widths, media/dialog/sticky/accessibility checks",
+        "Touch gallery swipe, viewer swipe, variant/quantity synchronization and sticky action"
+      ],
+      "layouts": 35,
+      "accessibility_scans": 14
+    },
+    "not_executed": [
+      "Historical full catalog browser script and historical full PDP browser script: this task used the current shopping suite plus the existing scoped PDP responsive/touch sweep.",
+      "Real Safari, Firefox, payment gateways, shipping providers and backend integration (outside this frontend-only phase)."
+    ]
+  },
+  "screenshots": {
+    "directory": "artifacts/shopping",
+    "files": [
+      "bank-transfer-1440.png",
+      "cart-1024.png",
+      "cart-1280.png",
+      "cart-1440.png",
+      "cart-1920.png",
+      "cart-360.png",
+      "cart-390.png",
+      "cart-768.png",
+      "checkout-1024.png",
+      "checkout-1280.png",
+      "checkout-1440.png",
+      "checkout-1920.png",
+      "checkout-360.png",
+      "checkout-390.png",
+      "checkout-768.png",
+      "confirmation-1024.png",
+      "confirmation-1280.png",
+      "confirmation-1440.png",
+      "confirmation-1920.png",
+      "confirmation-360.png",
+      "confirmation-390.png",
+      "confirmation-768.png",
+      "drawer-1024.png",
+      "drawer-1280.png",
+      "drawer-1440.png",
+      "drawer-1920.png",
+      "drawer-360.png",
+      "drawer-390.png",
+      "drawer-768.png",
+      "payment-1024.png",
+      "payment-1280.png",
+      "payment-1440.png",
+      "payment-1920.png",
+      "payment-360.png",
+      "payment-390.png",
+      "payment-768.png",
+      "product-1024.png",
+      "product-1280.png",
+      "product-1440.png",
+      "product-1920.png",
+      "product-360.png",
+      "product-390.png",
+      "product-768.png",
+      "touch-checkout-390.png",
+      "tracking-1024.png",
+      "tracking-1280.png",
+      "tracking-1440.png",
+      "tracking-1920.png",
+      "tracking-360.png",
+      "tracking-390.png",
+      "tracking-768.png"
+    ],
+    "desktop_checkout": "artifacts/shopping/checkout-1440.png",
+    "mobile_checkout": "artifacts/shopping/checkout-390.png",
+    "mobile_tracking": "artifacts/shopping/tracking-390.png",
+    "browser_report": "artifacts/shopping/validation.json"
+  },
+  "limitations": [
+    "Orders are browser-local demonstrations, not shared across devices or actual authorized order records.",
+    "Customer and invoice information stays in component memory and is intentionally lost on a full reload; non-sensitive checkout selection survives.",
+    "Mock address coverage is deliberately limited; configured fees, estimates, coupons and stock are not production business rules.",
+    "Optional login integration is not added because no existing authentication route/profile service is available.",
+    "Some existing products have no local photo and use an explicit placeholder.",
+    "Historical browser scripts contain assumptions about the old isolated/quantity-dialog cart; the dedicated shopping suite covers the new flow."
+  ],
+  "future_integration_points": [
+    "Replace submitMockOrder with an authenticated checkout operation, retaining session idempotency and independently validating stock, variants, prices, coupons and totals on the backend.",
+    "Replace the canonical catalog resolver and mock region/shipping configuration with real catalog and shipping adapters.",
+    "Replace payment simulator transitions with verified provider events and server-owned payment state.",
+    "Replace local order lookup and DEMO123 with authorized guest/account lookup.",
+    "Keep CartQuantity, cart selection, drawer, checkout form and snapshot UI contracts while replacing persistence/service adapters."
+  ],
+  "backend_confirmation": {
+    "supabase_connected": false,
+    "database_queries_or_schema_changes": false,
+    "migrations_modified_or_created": false,
+    "rls_modified": false,
+    "rpc_modified_or_created": false,
+    "backend_api_routes_or_contracts_modified": false,
+    "authentication_modified": false,
+    "real_payments_integrated": false,
+    "real_shipping_integrated": false,
+    "real_orders_or_inventory_reservations_created": false
+  }
+}

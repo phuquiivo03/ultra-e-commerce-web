@@ -35,11 +35,31 @@
     {
       "name": "I: complete mobile variant-to-checkout journey at 390px",
       "status": "PASS"
+    },
+    {
+      "name": "Touch device: mobile variant sheet, drawer quantity editing and COD checkout",
+      "status": "PASS"
+    },
+    {
+      "name": "Empty and corrupt storage, unavailable lines, undo, bulk confirmation and lookup fixtures",
+      "status": "PASS"
     }
   ],
   "errors": [],
   "requests": [],
   "accessibility": [
+    {
+      "name": "payment 1440",
+      "violations": []
+    },
+    {
+      "name": "confirmation 1440",
+      "violations": []
+    },
+    {
+      "name": "tracking 1440",
+      "violations": []
+    },
     {
       "name": "product 1440",
       "violations": []
@@ -54,6 +74,18 @@
     },
     {
       "name": "checkout 1440",
+      "violations": []
+    },
+    {
+      "name": "payment 390",
+      "violations": []
+    },
+    {
+      "name": "confirmation 390",
+      "violations": []
+    },
+    {
+      "name": "tracking 390",
       "violations": []
     },
     {

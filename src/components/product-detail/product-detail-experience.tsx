@@ -59,14 +59,22 @@ export function ProductDetailExperience({
   const current = purchaseProduct(product, variant);
   const hasVariants = Boolean(product.variants?.length);
   const ready = !hasVariants || Boolean(variant);
-  const { cart, favorites, addItems, buyNow, toggleFavorite } = useStorefront();
+  const {
+    cart,
+    ready: hydrated,
+    favorites,
+    addItems,
+    buyNow,
+    toggleFavorite,
+  } = useStorefront();
   const existing =
     cart.find((line) => line.product.id === current.id)?.quantity ?? 0;
   const error = !ready
     ? "Chọn đầy đủ cấu hình sản phẩm trước khi mua."
     : quantityError(current, Number(quantity), existing);
-  const valid = !error;
-  const buyValid = ready && !quantityError(current, Number(quantity));
+  const valid = hydrated && !error;
+  const buyValid =
+    hydrated && ready && !quantityError(current, Number(quantity));
   const price = unitPrice(current, Number(quantity));
   const sections = sectionLinks(product, content);
   const favorite = favorites.some((item) => item.id === current.id);

@@ -1,15 +1,9 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
 import { ProductIllustration } from "@/components/product-illustration";
-import { QuantitySelector } from "@/components/quantity-selector";
+import { CartQuantity } from "./cart-quantity";
 import { useStorefront } from "@/components/storefront-interactions";
-import {
-  quantityError,
-  unitPrice,
-  lineTotal,
-  type CartItem,
-} from "@/lib/pricing";
+import { unitPrice, lineTotal, type CartItem } from "@/lib/pricing";
 import { currency } from "@/lib/format";
 
 export function CartLine({
@@ -20,14 +14,7 @@ export function CartLine({
   compact?: boolean;
 }) {
   const { product, quantity } = item;
-  const { updateQuantity, removeItems, selectItems } = useStorefront();
-  const [draft, setDraft] = useState(String(quantity));
-  const [previous, setPrevious] = useState(quantity);
-  if (!Object.is(previous, quantity)) {
-    setPrevious(quantity);
-    setDraft(String(quantity));
-  }
-  const error = quantityError(product, quantity);
+  const { removeItems, selectItems } = useStorefront();
   const unavailable =
     product.stock === 0 || product.availability === "out-of-stock";
   return (
@@ -72,18 +59,7 @@ export function CartLine({
         <small>/ {product.sellingUnit ?? "cái"}</small>
       </div>
       <div className="cart-line__quantity">
-        <QuantitySelector
-          value={draft}
-          label={`Số lượng ${product.name}`}
-          minimum={product.minimumQuantity ?? 1}
-          maximum={product.stock}
-          step={product.quantityStep}
-          error={error}
-          onChange={(value) => {
-            setDraft(value);
-            updateQuantity(product.id, Number(value));
-          }}
-        />
+        <CartQuantity item={item} />
       </div>
       <strong className="cart-line__total">
         {currency.format(

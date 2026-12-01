@@ -35,6 +35,14 @@
     {
       "name": "Touch device: gallery swipe, viewer swipe, variant/quantity synchronization and safe sticky actions",
       "status": "PASS"
+    },
+    {
+      "name": "G + responsive: five scenarios at all seven required widths; screenshots, accessibility and sticky controls",
+      "status": "PASS"
+    },
+    {
+      "name": "Touch device: gallery swipe, viewer swipe, variant/quantity synchronization and safe sticky actions",
+      "status": "PASS"
     }
   ],
   "errors": [],

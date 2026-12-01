@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { QuantitySelector } from "@/components/quantity-selector";
-import { quantityError } from "@/lib/pricing";
+import { CartQuantity } from "@/components/shopping/cart-quantity";
 import type { CatalogProduct } from "@/data/catalog/types";
 import { Icon } from "@/components/ui/icon";
 import type { Product } from "@/data/storefront";
@@ -22,15 +21,8 @@ export function ProductCardControls({
   purchaseLabel,
   secondaryAction,
 }: ProductCardControlsProps) {
-  const {
-    cart,
-    ready,
-    favorites,
-    requestAddToCart,
-    toggleFavorite,
-    updateQuantity,
-    removeItems,
-  } = useStorefront();
+  const { cart, ready, favorites, requestAddToCart, toggleFavorite } =
+    useStorefront();
   const isFavorite = favorites.some((item) => item.id === product.id);
   const line = cart.find((item) => item.product.id === product.id);
   const hasVariants =
@@ -66,19 +58,7 @@ export function ProductCardControls({
         </Link>
       ) : line && !hasVariants ? (
         <div className="product-card-quantity">
-          <QuantitySelector
-            label={`Số lượng ${product.name}`}
-            value={String(line.quantity)}
-            minimum={0}
-            maximum={product.stock}
-            step={product.quantityStep ?? 1}
-            error={quantityError(product, line.quantity)}
-            onChange={(value) => {
-              const quantity = Number(value);
-              if (quantity === 0) removeItems([product.id]);
-              else updateQuantity(product.id, quantity);
-            }}
-          />
+          <CartQuantity item={line} allowRemove />
         </div>
       ) : (
         <button

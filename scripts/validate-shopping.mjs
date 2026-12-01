@@ -33,6 +33,9 @@ const checks = [],
   requests = [],
   accessibility = [];
 page.on("pageerror", (error) => errors.push(error.message));
+page.on("console", (message) => {
+  if (message.type() === "error" && /hydration|didn't match|server rendered/i.test(message.text())) errors.push(message.text());
+});
 page.on("request", (request) => {
   if (/supabase|\/api\//i.test(request.url())) requests.push(request.url());
 });
@@ -93,6 +96,12 @@ try {
       await card("demo-esp32-wroom-32e")
         .getByRole("button", { name: /Tăng số lượng/ })
         .click();
+      await card("demo-esp32-wroom-32e").getByRole("spinbutton").fill("");
+      assert.equal(
+        await card("demo-esp32-wroom-32e").getByRole("spinbutton").inputValue(),
+        "",
+      );
+      await card("demo-esp32-wroom-32e").getByRole("spinbutton").fill("2");
       await quickAdd("demo-breadboard-400", "breadboard 400");
       await quickAdd("demo-jumper-wires", "jumper");
       await card("demo-jumper-wires").getByRole("spinbutton").fill("3");
@@ -261,6 +270,10 @@ try {
         await page.getByRole("button", { name: /Thanh toán \(/ }).isEnabled(),
       );
       await page.locator(".cart-line").getByRole("spinbutton").fill("");
+      assert.equal(
+        await page.locator(".cart-line").getByRole("spinbutton").inputValue(),
+        "",
+      );
       assert.ok(
         await page.getByRole("button", { name: /Thanh toán \(/ }).isDisabled(),
       );
@@ -593,6 +606,74 @@ try {
         fullPage: true,
       });
       await mobileContext.close();
+    },
+  );
+  await run(
+    "Empty and corrupt storage, unavailable lines, undo, bulk confirmation and lookup fixtures",
+    async () => {
+      await reset();
+      assert.match(await page.locator("main").textContent(), /đang trống/);
+      await page.evaluate(() =>
+        localStorage.setItem("machmo.cart.v1", "broken json"),
+      );
+      await page.reload({ waitUntil: "networkidle" });
+      assert.equal(await page.locator(".cart-line").count(), 0);
+      await page.evaluate(() =>
+        localStorage.setItem(
+          "machmo.cart.v1",
+          JSON.stringify({
+            version: 1,
+            lines: [
+              { id: "demo-tcs34725", quantity: 1, selected: true },
+              { id: "demo-dht11", quantity: 1, selected: true },
+            ],
+          }),
+        ),
+      );
+      await page.reload({ waitUntil: "networkidle" });
+      assert.ok(
+        await page
+          .locator(".cart-line")
+          .filter({ hasText: "TCS34725" })
+          .getByRole("checkbox")
+          .isDisabled(),
+      );
+      await page.getByRole("button", { name: /Thanh toán \(/ }).click();
+      await page.locator(".checkout-items li").waitFor();
+      assert.equal(await page.locator(".checkout-items li").count(), 1);
+      await open("/cart");
+      await page
+        .locator(".cart-line")
+        .filter({ hasText: "DHT11" })
+        .getByRole("button", { name: /Xóa/ })
+        .click();
+      await page.getByRole("button", { name: "Hoàn tác", exact: true }).click();
+      assert.equal(await page.locator(".cart-line").count(), 2);
+      await page.getByRole("button", { name: /Xóa đã chọn/ }).click();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: "Giữ lại", exact: true })
+        .click();
+      assert.equal(await page.locator(".cart-line").count(), 2);
+      await open("/track-order");
+      await page
+        .getByText("Đơn mẫu trên trình duyệt này (0)", { exact: true })
+        .click();
+      await page
+        .getByRole("button", { name: "Nạp đơn hàng minh họa", exact: true })
+        .click();
+      await page
+        .getByLabel("Mã đơn hàng", { exact: true })
+        .fill("MM-DEMO-DELIVERED");
+      await page.getByLabel("Mã xác minh mô phỏng").fill("DEMO123");
+      await page
+        .getByRole("button", { name: "Tra cứu đơn hàng", exact: true })
+        .click();
+      await page.locator(".order-timeline").waitFor();
+      assert.match(
+        await page.locator(".order-timeline .is-current").textContent(),
+        /Đã giao/,
+      );
     },
   );
   assert.deepEqual(errors, []);
