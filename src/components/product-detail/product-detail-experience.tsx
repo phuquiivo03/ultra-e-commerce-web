@@ -66,6 +66,7 @@ export function ProductDetailExperience({
     ? "Chọn đầy đủ cấu hình sản phẩm trước khi mua."
     : quantityError(current, Number(quantity), existing);
   const valid = !error;
+  const buyValid = ready && !quantityError(current, Number(quantity));
   const price = unitPrice(current, Number(quantity));
   const sections = sectionLinks(product, content);
   const favorite = favorites.some((item) => item.id === current.id);
@@ -146,7 +147,7 @@ export function ProductDetailExperience({
       <button
         type="button"
         className="button pdp-buy-now"
-        disabled={!valid}
+        disabled={!buyValid}
         onClick={() => buyNow(current, Number(quantity))}
       >
         Mua ngay <Icon name="arrow-right" size={16} />

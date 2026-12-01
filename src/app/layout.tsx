@@ -3,6 +3,7 @@ import { Be_Vietnam_Pro } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { StorefrontInteractions } from "@/components/storefront-interactions";
+import { ShoppingChrome } from "@/components/shopping/shopping-chrome";
 import "./globals.css";
 import "./shopping-enhancements.css";
 
@@ -30,10 +31,10 @@ export default function RootLayout({
           Đến nội dung chính
         </a>
         <StorefrontInteractions>
-          <SiteHeader />
-          {children}
+          <ShoppingChrome header={<SiteHeader />} footer={<SiteFooter />}>
+            {children}
+          </ShoppingChrome>
         </StorefrontInteractions>
-        <SiteFooter />
       </body>
     </html>
   );

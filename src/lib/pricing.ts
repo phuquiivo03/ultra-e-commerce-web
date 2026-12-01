@@ -38,7 +38,7 @@ export function quantityError(
     return `Có thể thêm tối đa ${Math.max(0, (product.stock ?? 0) - alreadyInCart)} ${product.sellingUnit ?? "cái"}; đã có ${alreadyInCart} trong giỏ.`;
   return "";
 }
-export type CartItem = { product: Product; quantity: number };
+export type CartItem = { product: Product; quantity: number; selected?: boolean };
 // Validate the entire bundle before committing any line. Used by every shopping entry point.
 export function addCartItems(cart: CartItem[], additions: CartItem[]) {
   let next = [...cart];
@@ -53,7 +53,7 @@ export function addCartItems(cart: CartItem[], additions: CartItem[]) {
     next = existing
       ? next.map((line) =>
           line.product.id === item.product.id
-            ? { product: item.product, quantity: line.quantity + item.quantity }
+            ? { ...line, product: item.product, quantity: line.quantity + item.quantity }
             : line,
         )
       : [...next, item];

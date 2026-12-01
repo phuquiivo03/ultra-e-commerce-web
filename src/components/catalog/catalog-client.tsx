@@ -109,7 +109,6 @@ export function CatalogClient({
     null,
   );
   const resultsRef = useRef<HTMLElement>(null);
-  const { requestAddToCart } = useStorefront();
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
   const children = getCategoryChildren(category.id);
   const counts = useMemo(
@@ -279,7 +278,7 @@ export function CatalogClient({
                                 : undefined
                             }
                             onPurchase={
-                              product.variants?.length
+                              product.variants?.length && product.variants.length <= 8
                                 ? () => setVariantProduct(product)
                                 : undefined
                             }
@@ -363,22 +362,7 @@ export function CatalogClient({
         <ProductVariantDialog
           product={variantProduct}
           onClose={() => setVariantProduct(null)}
-          onChoose={(variant) => {
-            requestAddToCart({
-              ...variantProduct,
-              id: `${variantProduct.id}-${variant.id}`,
-              name: `${variantProduct.name} — ${variant.label}`,
-              price: variant.price,
-              priceMax: undefined,
-              originalPrice: undefined,
-              stock: variant.stock,
-              specifications: [
-                variant.label,
-                ...(variantProduct.specifications ?? []).slice(0, 2),
-              ],
-            });
-            setVariantProduct(null);
-          }}
+
         />
       ) : null}
     </>

@@ -37,6 +37,7 @@ export function purchaseProduct(
     id: variant ? `${product.id}-${variant.id}` : product.id,
     name: variant ? `${product.name} — ${variant.label}` : product.name,
     variantLabel: variant?.label,
+    requiresVariantSelection: false,
     price: variant?.price ?? product.price,
     priceMax: undefined,
     originalPrice: variant ? undefined : product.originalPrice,

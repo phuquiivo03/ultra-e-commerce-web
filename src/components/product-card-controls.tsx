@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { QuantitySelector } from "@/components/quantity-selector";
+import { quantityError } from "@/lib/pricing";
+import type { CatalogProduct } from "@/data/catalog/types";
 import { Icon } from "@/components/ui/icon";
 import type { Product } from "@/data/storefront";
 import { useStorefront } from "@/components/storefront-interactions";
@@ -19,9 +22,23 @@ export function ProductCardControls({
   purchaseLabel,
   secondaryAction,
 }: ProductCardControlsProps) {
-  const { cart, favorites, requestAddToCart, toggleFavorite } = useStorefront();
+  const {
+    cart,
+    ready,
+    favorites,
+    requestAddToCart,
+    toggleFavorite,
+    updateQuantity,
+    removeItems,
+  } = useStorefront();
   const isFavorite = favorites.some((item) => item.id === product.id);
-  const isAdded = cart.some((item) => item.product.id === product.id);
+  const line = cart.find((item) => item.product.id === product.id);
+  const hasVariants =
+    product.requiresVariantSelection ||
+    Boolean(
+      (product as CatalogProduct).variants?.length && !product.variantLabel,
+    );
+  const isAdded = Boolean(line);
   const productName = product.name;
 
   return (
@@ -40,23 +57,41 @@ export function ProductCardControls({
         <Icon name="heart" size={18} />
       </button>
       {secondaryAction}
-      {product.requiresVariantSelection && product.detailHref && !onPurchase ? (
+      {hasVariants && product.detailHref && !onPurchase ? (
         <Link
           className="button button--small product-card__add"
           href={product.detailHref}
         >
           Chọn phiên bản
         </Link>
+      ) : line && !hasVariants ? (
+        <div className="product-card-quantity">
+          <QuantitySelector
+            label={`Số lượng ${product.name}`}
+            value={String(line.quantity)}
+            minimum={0}
+            maximum={product.stock}
+            step={product.quantityStep ?? 1}
+            error={quantityError(product, line.quantity)}
+            onChange={(value) => {
+              const quantity = Number(value);
+              if (quantity === 0) removeItems([product.id]);
+              else updateQuantity(product.id, quantity);
+            }}
+          />
+        </div>
       ) : (
         <button
-          aria-haspopup="dialog"
+          aria-haspopup={hasVariants ? "dialog" : undefined}
           aria-label={
             purchaseLabel
               ? `${purchaseLabel}: ${productName}`
               : `Thêm ${productName} vào giỏ`
           }
           disabled={
-            product.availability === "out-of-stock" || product.stock === 0
+            !ready ||
+            product.availability === "out-of-stock" ||
+            product.stock === 0
           }
           className={`button button--small product-card__add${isAdded ? " is-added" : ""}`}
           onClick={(event) => {

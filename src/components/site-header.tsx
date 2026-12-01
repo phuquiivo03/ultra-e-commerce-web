@@ -21,7 +21,7 @@ export function SiteHeader() {
           </p>
           <div className="utility-bar__links">
             <a href="#footer">Trợ giúp</a>
-            <a href="#footer">Theo dõi đơn hàng</a>
+            <Link href="/track-order">Theo dõi đơn hàng</Link>
             <a href="#footer">Đăng nhập</a>
           </div>
         </div>

@@ -1,0 +1,615 @@
+"use client";
+import { useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useStorefront } from "@/components/storefront-interactions";
+import { Icon } from "@/components/ui/icon";
+import {
+  mockLocations,
+  paymentMethods,
+  shippingMethods,
+  type PaymentMethod,
+} from "@/data/shopping/config";
+import {
+  checkoutTotals,
+  couponResult,
+  cartSubtotal,
+  selectionError,
+  validateCheckout,
+  type CheckoutFields,
+} from "@/lib/shopping";
+import { lineTotal } from "@/lib/pricing";
+import { currency } from "@/lib/format";
+import { submitMockOrder } from "@/lib/mock-shopping-service";
+import { ProductIllustration } from "@/components/product-illustration";
+
+type Errors = Partial<Record<keyof CheckoutFields, string>>;
+const initial: CheckoutFields = {
+  name: "",
+  phone: "",
+  email: "",
+  city: "",
+  ward: "",
+  address: "",
+  note: "",
+  invoice: false,
+  company: "",
+  taxId: "",
+  invoiceAddress: "",
+  invoiceEmail: "",
+};
+function Field({
+  name,
+  label,
+  value,
+  onChange,
+  error,
+  required = false,
+  type = "text",
+  autoComplete,
+}: {
+  name: keyof CheckoutFields;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  error?: string;
+  required?: boolean;
+  type?: string;
+  autoComplete?: string;
+}) {
+  return (
+    <div className="checkout-field">
+      <label htmlFor={`checkout-${name}`}>
+        {label}
+        {required ? <span aria-hidden="true"> *</span> : null}
+      </label>
+      <input
+        id={`checkout-${name}`}
+        name={name}
+        type={type}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        required={required}
+        autoComplete={autoComplete}
+        maxLength={250}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `error-${name}` : undefined}
+      />
+      {error ? (
+        <p className="field-error" id={`error-${name}`}>
+          ! {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+export function CheckoutPageClient() {
+  const { ready, cart, checkoutSession, orders, finishCheckout } =
+    useStorefront();
+  const router = useRouter();
+  const [fields, setFields] = useState<CheckoutFields>(initial);
+  const [errors, setErrors] = useState<Errors>({});
+  const [shipping, setShipping] = useState("");
+  const [payment, setPayment] = useState<PaymentMethod>("cod");
+  const [couponDraft, setCouponDraft] = useState("");
+  const [coupon, setCoupon] = useState("");
+  const [couponMessage, setCouponMessage] = useState("");
+  const [problem, setProblem] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [simulateFailure, setSimulateFailure] = useState(false);
+  const lock = useRef(false);
+  const form = useRef<HTMLFormElement>(null);
+  // Cart checkout is reconciled against the live cart; Buy Now remains independent.
+  const items =
+    checkoutSession?.items.map((item) =>
+      checkoutSession.source === "cart"
+        ? (cart.find((line) => line.product.id === item.product.id) ?? {
+            ...item,
+            quantity: 0,
+          })
+        : item,
+    ) ?? [];
+  const stockError = selectionError(items);
+  const location = mockLocations.find((item) => item.id === fields.city);
+  const method = shippingMethods.find(
+    (item) =>
+      item.id === shipping &&
+      item.regions.includes(fields.city) &&
+      Boolean(fields.ward),
+  );
+  const totals = checkoutTotals(items, method?.fee ?? 0, coupon);
+  const couponError = couponResult(coupon, totals.subtotal).error;
+  function change(name: keyof CheckoutFields, value: string | boolean) {
+    setFields((current) => ({
+      ...current,
+      [name]: value,
+      ...(name === "city" ? { ward: "" } : {}),
+    }));
+    setErrors((current) => ({
+      ...current,
+      [name]: undefined,
+      ...(name === "city" ? { ward: undefined } : {}),
+    }));
+    if (name === "city")
+      setShipping(
+        shippingMethods.find((item) => item.regions.includes(String(value)))
+          ?.id ?? "",
+      );
+  }
+  const field = (
+    name: Exclude<keyof CheckoutFields, "invoice" | "city" | "ward" | "note">,
+    label: string,
+    required = false,
+    type = "text",
+    autoComplete?: string,
+  ) => (
+    <Field
+      key={name}
+      name={name}
+      label={label}
+      value={fields[name]}
+      required={required}
+      type={type}
+      autoComplete={autoComplete}
+      error={errors[name]}
+      onChange={(value) => change(name, value)}
+    />
+  );
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (lock.current || !checkoutSession) return;
+    const validation = validateCheckout(fields);
+    setErrors(validation);
+    const firstError = Object.keys(validation)[0];
+    if (firstError) {
+      form.current
+        ?.querySelector<HTMLElement>(`[name="${firstError}"]`)
+        ?.focus();
+      return;
+    }
+    if (stockError || couponError || !method || !fields.ward) {
+      setProblem(
+        stockError ||
+          couponError ||
+          "Khu vực này chưa có phương thức giao hàng phù hợp. Hãy chọn địa chỉ khác; giỏ và thông tin đã nhập vẫn được giữ.",
+      );
+      return;
+    }
+    lock.current = true;
+    setSubmitting(true);
+    setProblem("");
+    try {
+      const session = { ...checkoutSession, items };
+      const order = await submitMockOrder({
+        session,
+        fields,
+        shippingId: method.id,
+        paymentMethod: payment,
+        coupon,
+        orders,
+        simulateFailure,
+      });
+      finishCheckout(order, session);
+      router.push(
+        payment === "cod"
+          ? `/checkout/success/${order.id}`
+          : `/checkout/payment/${order.id}`,
+      );
+    } catch (error) {
+      setProblem(
+        error instanceof Error
+          ? error.message
+          : "Chưa tạo được đơn mô phỏng. Giỏ và thông tin vẫn được giữ; hãy thử lại.",
+      );
+      lock.current = false;
+      setSubmitting(false);
+    }
+  }
+  if (!ready)
+    return (
+      <main className="shopping-page container" id="main-content">
+        <p role="status">Đang khôi phục lựa chọn thanh toán…</p>
+      </main>
+    );
+  if (!checkoutSession || !items.length)
+    return (
+      <main className="shopping-page container" id="main-content">
+        <div className="shopping-card shopping-empty">
+          <Icon name="shopping-bag" size={36} />
+          <h1>Chưa có lựa chọn thanh toán</h1>
+          <p>
+            Phiên thanh toán trống hoặc không hợp lệ. Sản phẩm trong giỏ vẫn
+            được giữ lại.
+          </p>
+          <Link className="button button--primary" href="/cart">
+            Chọn sản phẩm trong giỏ
+          </Link>
+        </div>
+      </main>
+    );
+  return (
+    <main className="shopping-page checkout-page container" id="main-content">
+      <div className="shopping-page-heading">
+        <div>
+          <p className="eyebrow">THANH TOÁN KHÁCH VÃNG LAI</p>
+          <h1>Hoàn tất đơn hàng</h1>
+          <p className="shopping-muted">
+            {checkoutSession.source === "buy_now"
+              ? "Mua ngay · Lựa chọn này độc lập với giỏ hàng của bạn."
+              : "Chỉ thanh toán các sản phẩm đã chọn trong giỏ."}
+          </p>
+        </div>
+        <span className="checkout-assurance">
+          <Icon name="shield-check" size={18} /> Không cần tài khoản
+        </span>
+      </div>
+      <p className="shopping-demo-note">
+        Bản mẫu mua sắm · Giá, địa chỉ, phí và thời gian giao hàng chỉ để minh
+        họa. Không tạo đơn thực tế.
+      </p>
+      <form
+        className="shopping-layout"
+        ref={form}
+        noValidate
+        onSubmit={submit}
+        id="checkout-form"
+      >
+        <div className="checkout-sections">
+          <section
+            className="shopping-card checkout-section"
+            aria-labelledby="delivery-title"
+          >
+            <h2 id="delivery-title">
+              <span>1</span> Thông tin nhận hàng
+            </h2>
+            <p className="shopping-muted">Các trường có dấu * là bắt buộc.</p>
+            <div className="checkout-fields">
+              {field("name", "Họ và tên", true, "text", "name")}
+              {field("phone", "Số điện thoại", true, "tel", "tel")}
+              {field(
+                "email",
+                "Email (không bắt buộc)",
+                false,
+                "email",
+                "email",
+              )}
+              <div className="checkout-field">
+                <label htmlFor="checkout-city">Tỉnh / Thành phố *</label>
+                <select
+                  id="checkout-city"
+                  name="city"
+                  value={fields.city}
+                  onChange={(event) => change("city", event.target.value)}
+                  required
+                  aria-invalid={Boolean(errors.city)}
+                  aria-describedby={errors.city ? "error-city" : "address-demo"}
+                >
+                  <option value="">Chọn tỉnh / thành phố</option>
+                  {mockLocations.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name}
+                    </option>
+                  ))}
+                </select>
+                {errors.city ? (
+                  <p className="field-error" id="error-city">
+                    ! {errors.city}
+                  </p>
+                ) : null}
+              </div>
+              <div className="checkout-field">
+                <label htmlFor="checkout-ward">Phường / Xã *</label>
+                <select
+                  id="checkout-ward"
+                  name="ward"
+                  required
+                  value={fields.ward}
+                  disabled={!location}
+                  onChange={(event) => change("ward", event.target.value)}
+                  aria-invalid={Boolean(errors.ward)}
+                  aria-describedby={errors.ward ? "error-ward" : undefined}
+                >
+                  <option value="">Chọn phường / xã</option>
+                  {location?.wards.map((ward) => (
+                    <option value={ward} key={ward}>
+                      {ward}
+                    </option>
+                  ))}
+                </select>
+                {errors.ward ? (
+                  <p className="field-error" id="error-ward">
+                    ! {errors.ward}
+                  </p>
+                ) : null}
+              </div>
+              {field(
+                "address",
+                "Địa chỉ cụ thể",
+                true,
+                "text",
+                "street-address",
+              )}
+              <div className="checkout-field checkout-field--full">
+                <label htmlFor="checkout-note">
+                  Ghi chú đơn hàng (không bắt buộc)
+                </label>
+                <textarea
+                  id="checkout-note"
+                  name="note"
+                  value={fields.note}
+                  onChange={(event) => change("note", event.target.value)}
+                  maxLength={500}
+                  rows={2}
+                />
+              </div>
+            </div>
+            <p className="shopping-muted" id="address-demo">
+              Danh sách địa chỉ mẫu giới hạn để thử giao diện; chưa phải dữ liệu
+              hành chính đầy đủ. Thông tin người nhận không được lưu trên trình
+              duyệt.
+            </p>
+          </section>
+          <section
+            className="shopping-card checkout-section"
+            aria-labelledby="shipping-title"
+          >
+            <h2 id="shipping-title">
+              <span>2</span> Phương thức vận chuyển
+            </h2>
+            {!fields.city || !fields.ward ? (
+              <p className="shopping-muted">
+                Chọn tỉnh / thành phố và phường / xã để xem cách giao hàng.
+              </p>
+            ) : null}
+            <fieldset className="checkout-options">
+              <legend className="visually-hidden">
+                Chọn phương thức vận chuyển
+              </legend>
+              {shippingMethods.map((item) => {
+                const available =
+                  item.regions.includes(fields.city) && Boolean(fields.ward);
+                return (
+                  <label
+                    className={`checkout-option${shipping === item.id && available ? " is-selected" : ""}${!available ? " is-disabled" : ""}`}
+                    key={item.id}
+                  >
+                    <input
+                      name="shipping"
+                      type="radio"
+                      value={item.id}
+                      checked={shipping === item.id && available}
+                      onChange={() => setShipping(item.id)}
+                      disabled={!available}
+                    />
+                    <Icon name="truck" size={21} />
+                    <span>
+                      <strong>{item.name}</strong>
+                      <small>
+                        {available
+                          ? `Dự kiến ${item.estimate} (mẫu)`
+                          : "Chưa hỗ trợ địa chỉ đang chọn"}
+                      </small>
+                    </span>
+                    <b>{currency.format(item.fee)}</b>
+                  </label>
+                );
+              })}
+            </fieldset>
+            {fields.city === "remote" ? (
+              <p className="shopping-warning">
+                Chưa hỗ trợ vận chuyển tới khu vực thử nghiệm này. Chọn khu vực
+                khác để tiếp tục; thông tin và giỏ vẫn được giữ.
+              </p>
+            ) : null}
+          </section>
+          <section
+            className="shopping-card checkout-section"
+            aria-labelledby="payment-title"
+          >
+            <h2 id="payment-title">
+              <span>3</span> Phương thức thanh toán
+            </h2>
+            <fieldset className="checkout-options">
+              <legend className="visually-hidden">
+                Chọn phương thức thanh toán
+              </legend>
+              {paymentMethods.map((item) => (
+                <label
+                  key={item.id}
+                  className={`checkout-option${payment === item.id ? " is-selected" : ""}`}
+                >
+                  <input
+                    type="radio"
+                    name="payment"
+                    value={item.id}
+                    checked={payment === item.id}
+                    onChange={() => setPayment(item.id)}
+                  />
+                  <Icon
+                    name={item.id === "cod" ? "box" : "credit-card"}
+                    size={21}
+                  />
+                  <span>
+                    <strong>{item.name}</strong>
+                    <small>{item.description}</small>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+          </section>
+          <section className="shopping-card checkout-section">
+            <label className="checkout-invoice">
+              <input
+                type="checkbox"
+                checked={fields.invoice}
+                onChange={(event) => change("invoice", event.target.checked)}
+              />{" "}
+              Tôi cần xuất hóa đơn VAT
+            </label>
+            {fields.invoice ? (
+              <>
+                <p className="shopping-muted">
+                  Chỉ mô phỏng thu thập thông tin, không phát hành hóa đơn.
+                </p>
+                <div className="checkout-fields">
+                  {field("company", "Tên công ty", true)}
+                  {field("taxId", "Mã số thuế", true)}
+                  {field("invoiceAddress", "Địa chỉ xuất hóa đơn", true)}
+                  {field("invoiceEmail", "Email nhận hóa đơn", true, "email")}
+                </div>
+              </>
+            ) : null}
+          </section>
+          <details className="shopping-simulation">
+            <summary>Công cụ mô phỏng</summary>
+            <label>
+              <input
+                type="checkbox"
+                checked={simulateFailure}
+                onChange={(event) => setSimulateFailure(event.target.checked)}
+              />{" "}
+              Mô phỏng lỗi tạo đơn (giữ nguyên giỏ và biểu mẫu)
+            </label>
+          </details>
+        </div>
+        <aside className="shopping-card shopping-summary checkout-summary">
+          <h2>
+            Tóm tắt đơn hàng <span>({items.length} loại)</span>
+          </h2>
+          <details className="checkout-items" open>
+            <summary>Danh sách linh kiện</summary>
+            <ul>
+              {items.map(({ product, quantity }) => (
+                <li key={product.id}>
+                  <div className="checkout-item-image">
+                    <ProductIllustration
+                      art={product.art}
+                      image={product.image}
+                      label={product.name}
+                      placeholder={!product.image}
+                    />
+                  </div>
+                  <div>
+                    <strong>{product.name}</strong>
+                    <small>SKU: {product.sku}</small>
+                    <small>
+                      Số lượng: {quantity} {product.sellingUnit ?? "cái"}
+                    </small>
+                  </div>
+                  <b>
+                    {currency.format(
+                      quantity > 0 ? lineTotal(product, quantity) : 0,
+                    )}
+                  </b>
+                </li>
+              ))}
+            </ul>
+          </details>
+          <details className="checkout-coupon">
+            <summary>Bạn có mã giảm giá?</summary>
+            <p className="shopping-muted">
+              Mã mẫu: MACHMO10 · giảm 10%, tối đa 50.000đ, từ 100.000đ. HETHAN:
+              mã hết hạn.
+            </p>
+            <div className="coupon-controls">
+              <label className="visually-hidden" htmlFor="coupon">
+                Mã giảm giá
+              </label>
+              <input
+                id="coupon"
+                value={couponDraft}
+                onChange={(event) => setCouponDraft(event.target.value)}
+                placeholder="Nhập mã giảm giá"
+                maxLength={30}
+              />
+              <button
+                type="button"
+                className="button shopping-outline"
+                onClick={() => {
+                  const result = couponResult(
+                    couponDraft || "INVALID",
+                    cartSubtotal(items),
+                  );
+                  setCouponMessage(result.error || "Đã áp dụng mã giảm giá.");
+                  if (!result.error)
+                    setCoupon(couponDraft.trim().toUpperCase());
+                }}
+              >
+                Áp dụng
+              </button>
+            </div>
+            {couponMessage ? (
+              <p role="status" className="shopping-muted">
+                {couponMessage}
+              </p>
+            ) : null}
+            {coupon ? (
+              <p className="coupon-applied">
+                {coupon}
+                <button
+                  type="button"
+                  className="shopping-text-button"
+                  onClick={() => {
+                    setCoupon("");
+                    setCouponDraft("");
+                    setCouponMessage("Đã xóa mã giảm giá.");
+                  }}
+                >
+                  Xóa mã
+                </button>
+              </p>
+            ) : null}
+          </details>
+          <div className="shopping-totals" aria-live="polite">
+            <p className="shopping-total-row">
+              Tạm tính <strong>{currency.format(totals.subtotal)}</strong>
+            </p>
+            <p className="shopping-total-row">
+              Giảm giá <strong>−{currency.format(totals.discount)}</strong>
+            </p>
+            <p className="shopping-total-row">
+              Vận chuyển{" "}
+              <strong>
+                {method && fields.ward
+                  ? currency.format(totals.shippingFee)
+                  : "Chọn địa chỉ"}
+              </strong>
+            </p>
+            <p className="shopping-total-row shopping-grand-total">
+              {method ? "Tổng thanh toán" : "Tổng tạm tính"}{" "}
+              <strong>{currency.format(totals.total)}</strong>
+            </p>
+          </div>
+          {stockError || couponError ? (
+            <p className="shopping-warning" role="alert">
+              {stockError || couponError}{" "}
+              <Link href="/cart">Kiểm tra giỏ hàng</Link>
+            </p>
+          ) : null}
+          {problem ? (
+            <p className="shopping-warning" role="alert">
+              {problem}
+            </p>
+          ) : null}
+          <button
+            className="button button--primary checkout-submit"
+            disabled={submitting || Boolean(stockError)}
+            type="submit"
+          >
+            {submitting
+              ? "Đang tạo đơn mô phỏng…"
+              : payment === "cod"
+                ? "Đặt hàng"
+                : payment === "bank_transfer"
+                  ? "Đặt hàng và xem QR mẫu"
+                  : "Tiếp tục thanh toán"}
+            <Icon name="arrow-right" size={17} />
+          </button>
+          <p className="shopping-muted">
+            Đơn hàng mô phỏng. Không có khoản thanh toán thật.
+          </p>
+        </aside>
+      </form>
+    </main>
+  );
+}

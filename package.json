@@ -11,7 +11,8 @@
     "test": "node --test tests/*.test.mjs",
     "test:catalog:browser": "node scripts/validate-catalog.mjs",
     "test:catalog:responsive": "node scripts/validate-catalog-responsive.mjs",
-    "test:pdp:browser": "node scripts/validate-product-detail.mjs"
+    "test:pdp:browser": "node scripts/validate-product-detail.mjs",
+    "test:shopping:browser": "node scripts/validate-shopping.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

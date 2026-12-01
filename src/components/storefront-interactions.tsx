@@ -4,116 +4,181 @@ import {
   createContext,
   useContext,
   useEffect,
-  useId,
   useRef,
   useState,
   type ReactNode,
 } from "react";
 import type { Product } from "@/data/storefront";
-import { currency } from "@/lib/format";
 import { Icon } from "@/components/ui/icon";
-import { QuantitySelector } from "@/components/quantity-selector";
-import {
-  addCartItems,
-  lineTotal,
-  quantityError,
-  unitPrice,
-  type CartItem,
-} from "@/lib/pricing";
+import { addCartItems, quantityError, type CartItem } from "@/lib/pricing";
 import { useRouter } from "next/navigation";
+import {
+  CART_KEY,
+  CHECKOUT_KEY,
+  completeCart,
+  restoreCart,
+  restoreCheckout,
+  selectionError,
+  serializeCart,
+  serializeCheckout,
+  type CheckoutSession,
+  type MockOrder,
+} from "@/lib/shopping";
+import { persistMockOrders, readMockOrders } from "@/lib/mock-shopping-service";
+import { ShoppingPanel } from "@/components/shopping/shopping-panel";
+import { resolveShoppingProduct } from "@/lib/shopping-catalog";
 
-type Panel =
+export type ShoppingPanelState =
   | "cart"
   | "favorites"
   | { type: "preview" | "add-to-cart"; product: Product }
   | null;
 type StorefrontState = {
   cart: CartItem[];
+  ready: boolean;
   checkoutSelection: CartItem[];
+  checkoutSession: CheckoutSession | null;
+  orders: MockOrder[];
   addItems: (items: CartItem[]) => boolean;
+  updateQuantity: (id: string, quantity: number) => void;
+  removeItems: (ids: string[], undo?: boolean) => void;
+  selectItems: (ids: string[], selected: boolean) => void;
+  beginCheckout: () => boolean;
   buyNow: (product: Product, quantity: number) => boolean;
+  finishCheckout: (order: MockOrder, session: CheckoutSession) => void;
+  updateOrder: (order: MockOrder) => void;
   notify: (message: string) => void;
   favorites: Product[];
   requestAddToCart: (product: Product) => void;
   toggleFavorite: (product: Product) => void;
-  openPanel: (panel: Panel) => void;
+  openPanel: (panel: ShoppingPanelState) => void;
 };
-
 const StorefrontContext = createContext<StorefrontState | null>(null);
-
 export function useStorefront() {
   const value = useContext(StorefrontContext);
   if (!value)
     throw new Error("Storefront controls require StorefrontInteractions");
   return value;
 }
-
-function toggleProduct(current: Product[], product: Product) {
-  return current.some((item) => item.id === product.id)
-    ? current.filter((item) => item.id !== product.id)
-    : [...current, product];
-}
-
-export function StorefrontInteractions({
-  children,
-  demo = false,
-}: {
-  children: ReactNode;
-  demo?: boolean;
-}) {
-  const headingId = useId();
+export function StorefrontInteractions({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const cartRef = useRef<CartItem[]>([]);
-  const [checkoutSelection, setCheckoutSelection] = useState<CartItem[]>([]);
+  const [ready, setReady] = useState(false);
+  const [checkoutSession, setCheckoutSession] =
+    useState<CheckoutSession | null>(null);
+  const [orders, setOrders] = useState<MockOrder[]>([]);
+  const ordersRef = useRef<MockOrder[]>([]);
   const [toast, setToast] = useState("");
-  const router = useRouter();
+  const [undoItems, setUndoItems] = useState<CartItem[]>([]);
   const [favorites, setFavorites] = useState<Product[]>([]);
-  const [panel, setPanel] = useState<Panel>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
+  const [panel, setPanel] = useState<ShoppingPanelState>(null);
+  const router = useRouter();
 
   useEffect(() => {
-    const currentDialog = dialog.current;
-    if (!currentDialog) return;
-    if (panel) {
-      if (!currentDialog.open) currentDialog.showModal();
-      if (typeof panel === "object" && panel.type === "add-to-cart") {
-        const input = currentDialog.querySelector<HTMLInputElement>(
-          'input[name="quantity"]',
+    let active = true;
+    // Identical empty server/client render; restore only after hydration.
+    queueMicrotask(() => {
+      if (!active) return;
+      try {
+        const restored = restoreCart(localStorage.getItem(CART_KEY));
+        cartRef.current = restored;
+        setCart(restored);
+        setCheckoutSession(
+          restoreCheckout(sessionStorage.getItem(CHECKOUT_KEY)),
         );
-        input?.focus();
-        input?.select();
-      } else {
-        currentDialog.querySelector<HTMLButtonElement>("button")?.focus();
+        const savedOrders = readMockOrders();
+        ordersRef.current = savedOrders;
+        setOrders(savedOrders);
+      } catch {
+        setToast(
+          "Bộ nhớ trình duyệt không khả dụng. Giỏ hàng chỉ được giữ trong phiên này.",
+        );
       }
-    } else if (currentDialog.open) {
-      currentDialog.close();
-    }
-  }, [panel]);
-
-  const requestAddToCart = (product: Product) => {
-    if (product.availability === "out-of-stock" || product.stock === 0) return;
-    setPanel({ type: "add-to-cart", product });
-  };
+      setReady(true);
+    });
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === CART_KEY || event.key === null) {
+        const restored = restoreCart(event.newValue);
+        cartRef.current = restored;
+        setCart(restored);
+      }
+      if (event.key === "machmo.orders.v1") {
+        const restored = readMockOrders();
+        ordersRef.current = restored;
+        setOrders(restored);
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => {
+      active = false;
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
   useEffect(() => {
     if (!toast) return;
-    const timer = window.setTimeout(() => setToast(""), 5000);
+    const timer = window.setTimeout(() => {
+      setToast("");
+      setUndoItems([]);
+    }, 6000);
     return () => window.clearTimeout(timer);
   }, [toast]);
+  const commitCart = (next: CartItem[]) => {
+    cartRef.current = next;
+    setCart(next);
+    try {
+      localStorage.setItem(CART_KEY, serializeCart(next));
+    } catch {
+      setToast(
+        "Không thể lưu giỏ hàng trên trình duyệt. Giỏ vẫn được giữ trong phiên này.",
+      );
+    }
+  };
+  const saveSession = (session: CheckoutSession | null) => {
+    setCheckoutSession(session);
+    try {
+      if (session)
+        sessionStorage.setItem(CHECKOUT_KEY, serializeCheckout(session));
+      else sessionStorage.removeItem(CHECKOUT_KEY);
+    } catch {
+      setToast(
+        "Lựa chọn thanh toán chỉ được giữ trong phiên này do bộ nhớ không khả dụng.",
+      );
+    }
+  };
   const addItems = (items: CartItem[]) => {
-    const result = addCartItems(cartRef.current, items);
+    if (!ready) return false;
+    const canonical = items.map((item) => ({
+      ...item,
+      product: resolveShoppingProduct(item.product.id) ?? item.product,
+    }));
+    const result = addCartItems(cartRef.current, canonical);
     if (!result.ok) {
       setToast(result.error);
       return false;
     }
-    cartRef.current = result.cart;
-    setCart(result.cart);
+    commitCart(result.cart);
+    setUndoItems([]);
     setToast(
       `Đã thêm ${items.reduce((sum, item) => sum + item.quantity, 0)} sản phẩm vào giỏ hàng.`,
     );
     return true;
   };
-  const addToCart = (product: Product, quantity: number) => {
-    if (addItems([{ product, quantity }])) setPanel("cart");
+  const beginCheckout = () => {
+    const items = cartRef.current.filter(
+      (item) =>
+        item.selected !== false &&
+        item.product.stock !== 0 &&
+        item.product.availability !== "out-of-stock",
+    );
+    const error = selectionError(items);
+    if (error) {
+      setToast(error);
+      return false;
+    }
+    saveSession({ source: "cart", items, id: crypto.randomUUID() });
+    setPanel(null);
+    router.push("/checkout");
+    return true;
   };
   const buyNow = (product: Product, quantity: number) => {
     const error = quantityError(product, quantity);
@@ -121,275 +186,128 @@ export function StorefrontInteractions({
       setToast(error);
       return false;
     }
-    setCheckoutSelection([{ product, quantity }]);
+    saveSession({
+      source: "buy_now",
+      items: [{ product, quantity }],
+      id: crypto.randomUUID(),
+    });
     router.push("/checkout");
     return true;
   };
-  const removeCartItem = (productId: string) => {
-    const next = cartRef.current.filter(
-      (item) => item.product.id !== productId,
+  const removeItems = (ids: string[], undo = false) => {
+    const removed = cartRef.current.filter((item) =>
+      ids.includes(item.product.id),
     );
-    cartRef.current = next;
-    setCart(next);
+    commitCart(
+      cartRef.current.filter((item) => !ids.includes(item.product.id)),
+    );
+    setUndoItems(undo ? removed : []);
+    setToast(`Đã xóa ${removed.length} loại sản phẩm khỏi giỏ.`);
   };
-  const toggleFavorite = (product: Product) =>
-    setFavorites((current) => toggleProduct(current, product));
-  const product = typeof panel === "object" ? panel?.product : null;
-  const selectingQuantity =
-    typeof panel === "object" && panel?.type === "add-to-cart";
-  const items =
-    panel === "cart"
-      ? cart
-      : favorites.map((item) => ({ product: item, quantity: 1 }));
-  const title = selectingQuantity
-    ? "Chọn số lượng"
-    : product
-      ? product.name
-      : panel === "cart"
-        ? "Giỏ hàng của bạn"
-        : "Sản phẩm yêu thích";
-
+  const updateOrder = (order: MockOrder) => {
+    const next = [
+      ...ordersRef.current.filter((item) => item.id !== order.id),
+      order,
+    ];
+    ordersRef.current = next;
+    setOrders(next);
+    if (!persistMockOrders(next))
+      setToast(
+        "Đơn mô phỏng chỉ được giữ trong phiên này vì trình duyệt không cho phép lưu.",
+      );
+  };
   return (
     <StorefrontContext
       value={{
         cart,
-        checkoutSelection,
+        ready,
+        checkoutSession,
+        checkoutSelection: checkoutSession?.items ?? [],
+        orders,
         addItems,
         buyNow,
-        notify: setToast,
+        beginCheckout,
+        removeItems,
+        updateOrder,
+        updateQuantity: (id, quantity) =>
+          commitCart(
+            cartRef.current.map((item) =>
+              item.product.id === id ? { ...item, quantity } : item,
+            ),
+          ),
+        selectItems: (ids, selected) =>
+          commitCart(
+            cartRef.current.map((item) =>
+              ids.includes(item.product.id) ? { ...item, selected } : item,
+            ),
+          ),
+        finishCheckout: (order, session) => {
+          const existing = ordersRef.current.some(
+            (item) => item.sessionId === session.id,
+          );
+          updateOrder(order);
+          if (!existing) commitCart(completeCart(cartRef.current, session));
+          saveSession(null);
+        },
+        notify: (message) => {
+          setUndoItems([]);
+          setToast(message);
+        },
         favorites,
-        requestAddToCart,
-        toggleFavorite,
+        requestAddToCart: (product) => {
+          if (product.availability === "out-of-stock" || product.stock === 0)
+            return;
+          if (product.requiresVariantSelection) {
+            if (product.detailHref) router.push(product.detailHref);
+            return;
+          }
+          addItems([{ product, quantity: product.minimumQuantity ?? 1 }]);
+        },
+        toggleFavorite: (product) =>
+          setFavorites((current) =>
+            current.some((item) => item.id === product.id)
+              ? current.filter((item) => item.id !== product.id)
+              : [...current, product],
+          ),
         openPanel: setPanel,
       }}
     >
       {children}
+      {panel ? (
+        <ShoppingPanel panel={panel} onClose={() => setPanel(null)} />
+      ) : null}
       {toast ? (
         <div className="storefront-toast" role="status">
           <Icon name="check" size={18} />
           <span>{toast}</span>
+          {undoItems.length ? (
+            <button
+              type="button"
+              className="toast-undo"
+              onClick={() => {
+                const items = undoItems;
+                if (addItems(items)) setToast("Đã khôi phục sản phẩm vào giỏ.");
+              }}
+            >
+              Hoàn tác
+            </button>
+          ) : null}
           <button
             className="icon-button"
             aria-label="Đóng thông báo"
-            onClick={() => setToast("")}
+            onClick={() => {
+              setToast("");
+              setUndoItems([]);
+            }}
             type="button"
           >
             <Icon name="close" size={16} />
           </button>
         </div>
       ) : null}
-      <dialog
-        aria-labelledby={headingId}
-        className="shopping-dialog"
-        onCancel={() => setPanel(null)}
-        onClose={() => setPanel(null)}
-        ref={dialog}
-      >
-        <div className="shopping-dialog__heading">
-          <h2 id={headingId}>{title}</h2>
-          <button
-            aria-label="Đóng"
-            className="icon-button"
-            onClick={() => setPanel(null)}
-            type="button"
-          >
-            <Icon name="close" />
-          </button>
-        </div>
-        {product ? (
-          <div className="shopping-dialog__product">
-            {selectingQuantity ? (
-              <h3 className="shopping-dialog__product-name">{product.name}</h3>
-            ) : null}
-            <p className="eyebrow">
-              {product.brand} · {product.category}
-            </p>
-            {product.sku ? <p>Mã sản phẩm: {product.sku}</p> : null}
-            {product.specifications?.length ? (
-              <ul>
-                {product.specifications.map((specification) => (
-                  <li key={specification}>{specification}</li>
-                ))}
-              </ul>
-            ) : null}
-            <strong className="product-card__price">
-              {currency.format(product.price)}
-            </strong>
-            {product.availability ? (
-              <p>
-                {product.availability === "in-stock" ? "Còn hàng" : "Hết hàng"}
-              </p>
-            ) : null}
-            {selectingQuantity ? (
-              <AddToCartForm
-                key={product.id}
-                product={product}
-                existingQuantity={
-                  cart.find((item) => item.product.id === product.id)
-                    ?.quantity ?? 0
-                }
-                onConfirm={(quantity) => addToCart(product, quantity)}
-                onCancel={() => setPanel(null)}
-              />
-            ) : (
-              <>
-                <p>
-                  Liên hệ hỗ trợ kỹ thuật để xác nhận phiên bản và tình trạng
-                  hàng.
-                </p>
-                <a className="text-link" href="tel:02866704455">
-                  <Icon name="headphones" size={18} />
-                  028 6670 4455
-                </a>
-              </>
-            )}
-          </div>
-        ) : items.length ? (
-          <>
-            <p className="shopping-dialog__note">
-              {demo
-                ? "Giỏ và danh sách yêu thích mẫu, chỉ lưu trong phiên duyệt trang danh mục."
-                : "Các sản phẩm bạn đã chọn trong phiên này."}
-            </p>
-            <ul className="shopping-dialog__items">
-              {items.map(({ product: item, quantity }) => (
-                <li key={item.id}>
-                  <span>
-                    <strong>{item.name}</strong>
-                    <small>
-                      {currency.format(unitPrice(item, quantity))} /{" "}
-                      {item.sellingUnit ?? "cái"}
-                    </small>
-                    {panel === "cart" ? (
-                      <small>
-                        Số lượng: {quantity} · Thành tiền:{" "}
-                        {currency.format(lineTotal(item, quantity))}
-                      </small>
-                    ) : null}
-                  </span>
-                  <button
-                    aria-label={`Bỏ ${item.name}`}
-                    className="icon-button"
-                    onClick={() =>
-                      panel === "cart"
-                        ? removeCartItem(item.id)
-                        : toggleFavorite(item)
-                    }
-                    type="button"
-                  >
-                    <Icon name="close" size={18} />
-                  </button>
-                </li>
-              ))}
-            </ul>
-            {panel === "cart" ? (
-              <p className="shopping-dialog__total">
-                Tạm tính{" "}
-                <strong>
-                  {currency.format(
-                    cart.reduce(
-                      (sum, item) =>
-                        sum + lineTotal(item.product, item.quantity),
-                      0,
-                    ),
-                  )}
-                </strong>
-              </p>
-            ) : null}
-          </>
-        ) : (
-          <p className="shopping-dialog__empty">
-            {panel === "cart"
-              ? "Giỏ hàng chưa có sản phẩm. Khám phá linh kiện cho dự án của bạn."
-              : "Lưu những linh kiện bạn quan tâm bằng nút trái tim trên mỗi sản phẩm."}
-          </p>
-        )}
-        {!selectingQuantity ? (
-          <button
-            className="button button--primary shopping-dialog__continue"
-            onClick={() => setPanel(null)}
-            type="button"
-          >
-            Tiếp tục khám phá <Icon name="arrow-right" size={17} />
-          </button>
-        ) : null}
-      </dialog>
     </StorefrontContext>
   );
 }
-
-function AddToCartForm({
-  product,
-  existingQuantity,
-  onConfirm,
-  onCancel,
-}: {
-  product: Product;
-  existingQuantity: number;
-  onConfirm: (quantity: number) => void;
-  onCancel: () => void;
-}) {
-  const [quantity, setQuantity] = useState(
-    String(product.minimumQuantity ?? 1),
-  );
-  const selectedQuantity = Number(quantity);
-  const availableQuantity = Math.max(
-    0,
-    (product.stock ?? Number.MAX_SAFE_INTEGER) - existingQuantity,
-  );
-  const error = quantityError(product, selectedQuantity, existingQuantity);
-  const validQuantity = !error;
-
-  return (
-    <form
-      className="cart-quantity"
-      noValidate
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (validQuantity) onConfirm(selectedQuantity);
-      }}
-    >
-      <QuantitySelector
-        value={quantity}
-        onChange={setQuantity}
-        minimum={product.minimumQuantity}
-        maximum={availableQuantity}
-        step={product.quantityStep}
-        error={error}
-      />
-      <p className="cart-quantity__hint">
-        {existingQuantity > 0
-          ? `Đã có ${existingQuantity} sản phẩm trong giỏ. Số lượng này sẽ được cộng thêm.`
-          : "Chọn số lượng rồi xác nhận để thêm vào giỏ hàng."}
-      </p>
-      <p className="cart-quantity__total">
-        Thành tiền
-        <strong aria-live="polite">
-          {currency.format(
-            validQuantity ? lineTotal(product, selectedQuantity) : 0,
-          )}
-        </strong>
-      </p>
-      <div className="cart-quantity__actions">
-        <button
-          className="button cart-quantity__cancel"
-          onClick={onCancel}
-          type="button"
-        >
-          Hủy
-        </button>
-        <button
-          className="button button--primary"
-          disabled={!validQuantity}
-          type="submit"
-        >
-          Thêm vào giỏ <Icon name="shopping-bag" size={17} />
-        </button>
-      </div>
-    </form>
-  );
-}
-
 export function ProductPreviewButton({
   product,
   children,
@@ -411,10 +329,12 @@ export function ProductPreviewButton({
     </button>
   );
 }
-
 export function HeaderActions() {
   const { cart, favorites, openPanel } = useStorefront();
-  const cartQuantity = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const quantity = cart.reduce(
+    (sum, item) => sum + Math.max(0, item.quantity || 0),
+    0,
+  );
   return (
     <div className="header-actions">
       <a
@@ -436,13 +356,13 @@ export function HeaderActions() {
         <span className="header-action__icon">
           <Icon name="heart" size={21} />
         </span>
-        <small>Yêu thích</small>{" "}
+        <small>Yêu thích</small>
         {favorites.length ? (
           <b className="header-action__count">{favorites.length}</b>
         ) : null}
       </button>
       <button
-        aria-label={`Giỏ hàng ${cartQuantity} sản phẩm`}
+        aria-label={`Giỏ hàng ${quantity} sản phẩm`}
         className="header-action header-action--cart"
         id="gio-hang"
         onClick={() => openPanel("cart")}
@@ -451,9 +371,9 @@ export function HeaderActions() {
         <span className="header-action__icon">
           <Icon name="shopping-bag" size={21} />
         </span>
-        <small>Giỏ hàng</small>{" "}
+        <small>Giỏ hàng</small>
         <b className="header-action__count" aria-live="polite">
-          {cartQuantity}
+          {quantity}
         </b>
       </button>
     </div>

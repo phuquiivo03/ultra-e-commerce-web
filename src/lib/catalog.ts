@@ -250,6 +250,7 @@ export function filterCatalogProducts(
     const text = normalize(
       [
         product.name,
+        product.slug,
         product.sku,
         product.brand,
         ...Object.values(product.technicalSpecs).map(specificationText),

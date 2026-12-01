@@ -1,0 +1,80 @@
+{
+  "checks": [
+    {
+      "name": "A: quick add, synchronized quantities, drawer, cart and COD confirmation",
+      "status": "PASS"
+    },
+    {
+      "name": "B/F: variant identity, direct quantity and bulk tier prices stay consistent",
+      "status": "PASS"
+    },
+    {
+      "name": "C: partial checkout retains unselected lines and indeterminate selection",
+      "status": "PASS"
+    },
+    {
+      "name": "D/H: Buy Now survives refresh, remains independent of the existing cart",
+      "status": "PASS"
+    },
+    {
+      "name": "E: low stock and invalid quantities block checkout with actionable errors",
+      "status": "PASS"
+    },
+    {
+      "name": "G: failed, cancelled, pending, expired and retried payments reuse one order",
+      "status": "PASS"
+    },
+    {
+      "name": "Validation, coupons, VAT, shipping failure, submission failure, bank verification and storage privacy",
+      "status": "PASS"
+    },
+    {
+      "name": "Responsive, keyboard and accessibility checks at all seven required widths",
+      "status": "PASS"
+    },
+    {
+      "name": "I: complete mobile variant-to-checkout journey at 390px",
+      "status": "PASS"
+    }
+  ],
+  "errors": [],
+  "requests": [],
+  "accessibility": [
+    {
+      "name": "product 1440",
+      "violations": []
+    },
+    {
+      "name": "cart 1440",
+      "violations": []
+    },
+    {
+      "name": "drawer 1440",
+      "violations": []
+    },
+    {
+      "name": "checkout 1440",
+      "violations": []
+    },
+    {
+      "name": "product 390",
+      "violations": []
+    },
+    {
+      "name": "cart 390",
+      "violations": []
+    },
+    {
+      "name": "drawer 390",
+      "violations": []
+    },
+    {
+      "name": "checkout 390",
+      "violations": []
+    },
+    {
+      "name": "confirmation 390",
+      "violations": []
+    }
+  ]
+}

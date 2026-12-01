@@ -2,6 +2,27 @@ import type { CatalogCategory } from "./types";
 
 export const catalogCategories: CatalogCategory[] = [
   {
+    id: "passives",
+    slug: "passives",
+    name: "Linh kiện thụ động",
+    parentId: "all",
+    eyebrow: "ĐIỆN TRỞ & LINH KIỆN RỜI",
+    description:
+      "Chọn đúng giá trị, công suất và số lượng cho mạch điện của bạn.",
+    icon: "cpu",
+    family: "accessories",
+  },
+  {
+    id: "tools",
+    slug: "tools",
+    name: "Dụng cụ điện tử",
+    parentId: "all",
+    eyebrow: "THỰC HÀNH & ĐO LƯỜNG",
+    description: "Dụng cụ hàn và đo lường cho góc thực hành điện tử.",
+    icon: "sliders",
+    family: "accessories",
+  },
+  {
     id: "all",
     slug: "",
     name: "Tất cả linh kiện",

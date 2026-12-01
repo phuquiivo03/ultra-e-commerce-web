@@ -5,7 +5,7 @@ import {
   getCategoryAncestors,
   catalogCategoryHref,
 } from "@/data/catalog/mock-categories";
-import { mockCatalogProducts } from "@/data/catalog/mock-products";
+import { productDetailFixtures } from "@/data/product-detail/fixtures";
 import type { CatalogCategory } from "@/data/catalog/types";
 import { productsInCategory } from "@/lib/catalog";
 import { CatalogClient } from "./catalog-client";
@@ -13,7 +13,7 @@ import { ProductGridSkeleton } from "./product-list-states";
 
 export function CatalogPage({ category }: { category: CatalogCategory }) {
   const ancestors = getCategoryAncestors(category);
-  const products = productsInCategory(mockCatalogProducts, category.id);
+  const products = productsInCategory(productDetailFixtures, category.id);
   return (
     <main id="main-content" className="catalog-page container">
       <Breadcrumb

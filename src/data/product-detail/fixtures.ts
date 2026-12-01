@@ -1,5 +1,6 @@
 // Deterministic FRONTEND DEMONSTRATIONS, never a production inventory or compatibility source.
 import { mockCatalogProducts } from "@/data/catalog/mock-products";
+import { products as homepageProducts } from "@/data/storefront";
 import { catalogCategories } from "@/data/catalog/mock-categories";
 import { specificationText } from "@/lib/catalog";
 import type { CatalogProduct } from "@/data/catalog/types";
@@ -42,7 +43,7 @@ function adapt(product: CatalogProduct): ProductDetail {
           },
         ]
       : [],
-    sellingUnit: "cái",
+    sellingUnit: product.sellingUnit ?? "cái",
     keySpecifications: rows.slice(0, 6),
     specificationGroups: rows.length
       ? [{ title: "Thông tin kỹ thuật", rows }]
@@ -133,6 +134,32 @@ const extras: CatalogProduct[] = [
     ],
   },
   {
+    id: "demo-jumper-wires",
+    slug: "jumper-wires",
+    name: "Dây jumper đực–đực 20cm (bộ 40 dây)",
+    brand: "Linh kiện phổ thông",
+    category: "Mạch & Module",
+    categoryId: "arduino-accessories",
+    origin: "compatible",
+    comparisonGroup: "accessories",
+    art: "starter",
+    price: 25000,
+    stock: 60,
+    image: "",
+    sourceUrl: "",
+    sku: "MM-JUMPER-MM40",
+    availability: "in-stock",
+    createdAt: "2026-12-01T00:00:00.000Z",
+    popularity: 0,
+    technicalSpecs: {
+      interface: "Đực–đực / 2.54mm",
+      length: "20cm",
+      package: "40 dây",
+    },
+    specifications: ["Đực–đực", "20cm", "Bộ 40 dây"],
+    sellingUnit: "bộ",
+  },
+  {
     id: "demo-soldering-station",
     slug: "soldering-station",
     name: "Trạm hàn điều chỉnh nhiệt độ 60W",
@@ -158,7 +185,46 @@ const extras: CatalogProduct[] = [
     specifications: ["60W", "220V AC", "200–480°C"],
   },
 ];
-const base = [...mockCatalogProducts, ...extras].map(adapt);
+// Additional resistance uses the same variant contract and purchase rules.
+extras[0].variants!.push({
+  id: "220-025",
+  label: "220Ω / 1/4W",
+  price: 500,
+  stock: 800,
+  options: { resistance: "220Ω", power: "1/4W" },
+});
+// Existing homepage products also receive canonical technical detail routes.
+const homepageExtras: CatalogProduct[] = homepageProducts
+  .filter(
+    (product) =>
+      !mockCatalogProducts.some(
+        (item) =>
+          item.slug === product.id ||
+          (item.image && item.image === product.image),
+      ),
+  )
+  .map((product) => ({
+    ...product,
+    slug: product.id,
+    categoryId:
+      product.category === "Cảm biến"
+        ? "sensors"
+        : product.category === "Dụng cụ"
+          ? "tools"
+          : "arduino-accessories",
+    origin: "compatible",
+    comparisonGroup: "accessories",
+    stock: product.availability === "out-of-stock" ? 0 : 20,
+    technicalSpecs: Object.fromEntries(
+      (product.specifications ?? []).map((value, index) => [
+        `Thông số ${index + 1}`,
+        value,
+      ]),
+    ),
+    createdAt: "2026-12-01T00:00:00.000Z",
+    popularity: 0,
+  }));
+const base = [...mockCatalogProducts, ...extras, ...homepageExtras].map(adapt);
 function configure(slug: string, content: Partial<ProductDetail>) {
   const index = base.findIndex((product) => product.slug === slug);
   if (index < 0) throw new Error(`Missing detail fixture: ${slug}`);
@@ -314,7 +380,11 @@ configure("resistor-10k", {
     { minimum: 1000, price: 250 },
   ],
   variantDimensions: [
-    { key: "resistance", label: "Giá trị điện trở", options: ["10kΩ", "1kΩ"] },
+    {
+      key: "resistance",
+      label: "Giá trị điện trở",
+      options: ["10kΩ", "1kΩ", "220Ω"],
+    },
     { key: "power", label: "Công suất", options: ["1/4W", "1/2W"] },
   ],
   description: [

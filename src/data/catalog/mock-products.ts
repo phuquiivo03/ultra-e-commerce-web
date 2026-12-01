@@ -660,6 +660,7 @@ export const mockCatalogProducts: CatalogProduct[] = seeds.map(
     return {
       ...seed,
       id: `demo-${seed.slug}`,
+      detailHref: `/products/${seed.categoryId}/${seed.slug}`,
       sku: `MM-DEMO-${String(index + 1).padStart(3, "0")}`,
       sourceUrl: "",
       image: images[seed.slug] ?? "",

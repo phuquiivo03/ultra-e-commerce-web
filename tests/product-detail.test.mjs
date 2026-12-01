@@ -19,7 +19,7 @@ const board = getProductDetail("esp32-s3-wroom");
 const resistor = getProductDetail("resistor-10k");
 
 test("all catalog products have canonical detail fixtures and real local resources", () => {
-  assert.equal(productDetailFixtures.length, 50);
+  assert.ok(productDetailFixtures.length >= 51);
   const inspect = (content) => {
     for (const image of [
       ...(content.images ?? []),

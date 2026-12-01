@@ -1,4 +1,5 @@
 import type { Product } from "@/data/storefront";
+import { canonicalCardProduct } from "@/lib/shopping-catalog";
 import { ProductIllustration } from "@/components/product-illustration";
 import { ProductCardControls } from "@/components/product-card-controls";
 import { Icon } from "@/components/ui/icon";
@@ -14,13 +15,13 @@ type ProductCardProps = {
 };
 
 export function ProductCard({
-  product,
+  product: inputProduct,
   actions,
   technicalDetails,
   layout = "grid",
 }: ProductCardProps) {
-  // Demo destination until each product has its own complete detail data.
-  const href = "/products/esp32/esp32-s3-wroom";
+  const product = canonicalCardProduct(inputProduct);
+  const href = product.detailHref ?? `/products?q=${encodeURIComponent(product.sku ?? product.name)}`;
   const lowStock =
     product.availability === "in-stock" &&
     product.stock !== undefined &&
