@@ -9,9 +9,9 @@ type ProductCardControlsProps = {
 };
 
 export function ProductCardControls({ product }: ProductCardControlsProps) {
-  const { cart, favorites, toggleCart, toggleFavorite } = useStorefront();
+  const { cart, favorites, requestAddToCart, toggleFavorite } = useStorefront();
   const isFavorite = favorites.some((item) => item.id === product.id);
-  const isAdded = cart.some((item) => item.id === product.id);
+  const isAdded = cart.some((item) => item.product.id === product.id);
   const productName = product.name;
 
   return (
@@ -30,11 +30,13 @@ export function ProductCardControls({ product }: ProductCardControlsProps) {
         <Icon name="heart" size={18} />
       </button>
       <button
-        aria-live="polite"
-        aria-pressed={isAdded}
-        disabled={product.availability === "out-of-stock"}
+        aria-haspopup="dialog"
+        aria-label={`Thêm ${productName} vào giỏ`}
+        disabled={
+          product.availability === "out-of-stock" || product.stock === 0
+        }
         className={`button button--small product-card__add${isAdded ? " is-added" : ""}`}
-        onClick={() => toggleCart(product)}
+        onClick={() => requestAddToCart(product)}
         type="button"
       >
         {isAdded ? (
@@ -43,10 +45,10 @@ export function ProductCardControls({ product }: ProductCardControlsProps) {
           <Icon name="plus" size={16} />
         )}
         <span>
-          {product.availability === "out-of-stock"
+          {product.availability === "out-of-stock" || product.stock === 0
             ? "Hết hàng"
             : isAdded
-              ? "Đã thêm"
+              ? "Thêm nữa"
               : "Thêm vào giỏ"}
         </span>
       </button>
