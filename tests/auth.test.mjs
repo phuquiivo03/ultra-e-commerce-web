@@ -4,6 +4,17 @@ import { loadLocalTypeScript } from "./load-typescript.mjs";
 
 const profile = loadLocalTypeScript("src/lib/auth/profile.ts");
 const navigation = loadLocalTypeScript("src/lib/auth/navigation.ts");
+const { permissions } = loadLocalTypeScript("src/lib/auth/permissions.ts");
+
+test("RBAC permission identifiers are unique and match the seeded capability set", () => {
+  assert.equal(new Set(permissions).size, permissions.length);
+  assert.deepEqual(permissions, [
+    "admin.access", "products.read", "products.create", "products.update",
+    "products.publish", "products.hide", "products.duplicate", "products.delete",
+    "products.pricing.manage", "inventory.manage", "categories.manage", "brands.manage",
+    "specifications.manage", "media.manage", "roles.manage",
+  ]);
+});
 
 test("Vietnamese phone numbers normalize to one ten-digit form", () => {
   for (const input of ["0912 345 678", "0912-345-678", "+84 912 345 678", "84912345678", "0084 (912) 345-678"]) {
@@ -25,10 +36,11 @@ test("profile validation supports Vietnamese names and requires all delivery fie
 });
 
 test("return paths retain internal context and reject unsafe or protected destinations", () => {
-  for (const path of ["https://outside.example", "//outside.example", "/%2F%2Foutside.example", "/auth/callback", "/auth%2fcallback", "/admin", "/%252fadmin", "/api/private", "javascript:alert(1)"]) {
+  for (const path of ["https://outside.example", "//outside.example", "/%2F%2Foutside.example", "/auth/callback", "/auth%2fcallback", "/api/private", "javascript:alert(1)"]) {
     assert.equal(navigation.safeReturnPath(path), "/", path);
   }
   assert.equal(navigation.safeReturnPath("/products/arduino/uno?variant=blue#specs"), "/products/arduino/uno?variant=blue#specs");
+  assert.equal(navigation.safeReturnPath("/admin"), "/admin");
   assert.equal(navigation.safeReturnPath("/cart?continue=https%3A%2F%2Foutside.example"), "/cart?continue=https%3A%2F%2Foutside.example");
   assert.equal(navigation.safeReturnPath("/checkout\\\\outside.example"), "/");
 });

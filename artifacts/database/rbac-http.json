@@ -1,0 +1,16 @@
+{
+  "project": "sumcrmxjwtsukqdsiaoy",
+  "passed": 8,
+  "checks": [
+    "anonymous page visitors are redirected to the existing Google login",
+    "anonymous route handlers return 401",
+    "customer metadata cannot grant admin page or publishing access",
+    "RBAC REST reads stay scoped and clients cannot assign roles or change permissions",
+    "admin and customers cannot bypass media permissions through the Storage HTTP API",
+    "role-based users enter admin and product managers publish through the permission-checked route",
+    "inventory managers enter admin but cannot publish products",
+    "a revoked admin loses access immediately using the same session"
+  ],
+  "temporaryAccountsDeleted": true,
+  "temporaryProductDeleted": true
+}

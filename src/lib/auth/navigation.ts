@@ -8,7 +8,7 @@ export function safeReturnPath(value: unknown): string {
     if (!decoded.startsWith("/") || decoded.startsWith("//") || /[\\\s\x00-\x1f\x7f]/.test(decoded.split(/[?#]/)[0])) return "/";
     try {
       const parsed = new URL(decoded, base);
-      if (parsed.origin !== base || /^\/(?:auth|login|admin|api)(?:\/|$)/i.test(parsed.pathname)) return "/";
+      if (parsed.origin !== base || /^\/(?:auth|login|api)(?:\/|$)/i.test(parsed.pathname)) return "/";
       const next = decodeURIComponent(decoded);
       if (next === decoded) return new URL(value, base).pathname + new URL(value, base).search + new URL(value, base).hash;
       decoded = next;

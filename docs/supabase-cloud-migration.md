@@ -4,7 +4,7 @@
 
 The local MạchMở catalog was migrated to the explicitly configured Cloud staging project `sumcrmxjwtsukqdsiaoy`, running PostgreSQL 17.12. The target had no application tables, migration history, Auth users or Storage buckets before migration. All Cloud SQL connections used TLS with certificate and hostname verification.
 
-The original 10 migrations were dry-run, applied and read back. A further migration, `20261201133051_cloud_service_grants.sql`, was added after Cloud verification exposed missing default service-role table grants. It was applied to both local and Cloud databases; each now has 11 migration versions. It grants the existing trusted publisher/uploader the specific reads, product-status update and image-link insert it needs. It does not add direct stock/order write privileges. Public RLS and the server-only checkout RPC boundary remain intact.
+The original 10 migrations were dry-run, applied and read back. A further migration, `20261201133051_cloud_service_grants.sql`, was added after Cloud verification exposed missing default service-role table grants. It was applied to both local and Cloud databases; that initial cutover ended with 11 migration versions. It grants the existing trusted publisher/uploader the specific reads, product-status update and image-link insert it needs. It does not add direct stock/order write privileges. Public RLS and the server-only checkout RPC boundary remain intact.
 
 Data was copied from the actual local database in one transaction, rather than regenerated from fixtures. Counts and SHA-256 hashes matched for all 12 catalog tables and the private seed registry. The product timestamp trigger was temporarily disabled within that transaction so variant-derived statistics would not change the original `updated_at` values; it was enabled again before commit. All integrity triggers remained active. An initial comparison failure was rolled back before the corrected import.
 
@@ -27,7 +27,7 @@ The full local archive is stored under the ignored `supabase/.temp/cloud-migrati
 
 ## Verification completed
 
-- Cloud migration history read back: 11 versions; RLS enabled on all 17 public tables.
+- Initial Cloud cutover verification read back 11 migration versions and RLS on all 17 original application tables. The RBAC extension and latest staging checks are documented below.
 - 20 pgTAP security assertions after the Cloud grant fix.
 - Public REST visibility, draft hiding, 12-result pagination, SKU lookup and denied anonymous stock/checkout writes.
 - Trusted publisher/uploader REST permissions.
@@ -41,6 +41,12 @@ The full local archive is stored under the ignored `supabase/.temp/cloud-migrati
 Single Cloud `EXPLAIN ANALYZE` samples were 1.066 ms for exact SKU, 6.010 ms for category/same-variant filters and 2.743 ms for trigram search. These are individual server execution measurements, not network latency percentiles or a production load test. The existing coarse catalog-write mutex still needs representative load testing before real commerce.
 
 Evidence is in `artifacts/database/cloud-target-before.json`, `cloud-migrations.json`, `cloud-catalog-copy.json`, `cloud-verification.json`, `cloud-cli-checks.json`, `cloud-build.json`, `cloud-http-browser.json` and `cloud-query-plans.json`. Public-page screenshots are in `artifacts/database/ui/cloud-*.png`.
+
+## RBAC foundation — December 2, 2026
+
+The additive migration `20261202093616_rbac_foundation.sql` was applied to Cloud staging only, bringing that database's migration history to 12 versions. It adds the four RLS-protected RBAC tables and seeds three roles with 15 permissions. The existing storefront, customer accounts and orders were left untouched; there is no automatic administrator promotion. The migration rehearsal was rolled back before applying the same checksum-verified file on staging. Cloud-generated public database types were regenerated after application.
+
+Staging results: 19 database security/integration checks passed in one transaction and were rolled back. Eight HTTP checks passed against Next.js and staging using temporary Auth users; all test users, role assignments and the temporary catalog product were removed. Checks covered anonymous and customer denial, forged metadata, direct REST role/permission write denial even for an admin, actual Storage HTTP upload denial, successful authorized product-manager publication, inventory-manager denial and immediate administrator revocation. Reports are in `artifacts/database/rbac-migration-plan.json`, `rbac-migration-apply.json`, `rbac-sql.json` and `rbac-http.json`. The SQL connection used verified TLS. Production and Vercel were not changed.
 
 ## Manual Vercel handoff
 

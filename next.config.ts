@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  experimental: { authInterrupts: true },
   images: {
     remotePatterns: process.env.NEXT_PUBLIC_SUPABASE_URL
       ? [

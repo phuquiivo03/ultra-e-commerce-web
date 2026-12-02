@@ -80,10 +80,8 @@ try {
   const gated = await trusted.http.post("/api/admin/products/publish", {
     data: { productId: product.product_id },
   });
-  assert.equal(gated.status(), 409, await gated.text());
-  checks.push(
-    "fresh app_metadata admin recognized; unverified data cannot publish",
-  );
+  assert.equal(gated.status(), 403, await gated.text());
+  checks.push("legacy app_metadata admin claim cannot authorize publishing");
   const favorite = await a.http.post("/api/favorites", {
     data: { productId: product.product_id, userId: b.id },
   });

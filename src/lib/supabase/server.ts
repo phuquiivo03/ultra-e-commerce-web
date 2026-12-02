@@ -73,8 +73,3 @@ export async function verifiedIdentity() {
     throw new Error("Could not verify identity");
   return data.user;
 }
-export async function requireAdmin() {
-  const user = await verifiedIdentity();
-  if (!user || user.app_metadata.role !== "admin") throw new Error("FORBIDDEN");
-  return user;
-}

@@ -1,0 +1,26 @@
+{
+  "project": "sumcrmxjwtsukqdsiaoy",
+  "passed": 19,
+  "checks": [
+    "RLS, read-only client grants and private function ACLs",
+    "anonymous cannot inspect RBAC or execute publisher",
+    "admin: exact permission matrix from current identity",
+    "product_manager: exact permission matrix from current identity",
+    "inventory_manager: exact permission matrix from current identity",
+    "customer: exact permission matrix from current identity",
+    "customers cannot self-assign, edit roles, permissions or mappings",
+    "assignments remain private between users",
+    "product managers cannot change stock or bypass pricing/publication with products.update",
+    "inventory managers cannot publish via RPC, private helper or direct REST-equivalent SQL",
+    "admin and product manager can publish verified products without changing price or inventory",
+    "customers cannot publish or modify product, price or inventory",
+    "publication fails for unverified products",
+    "revocation is immediate using unchanged JWT identity and admin metadata",
+    "removing a permission mapping revokes access without token refresh",
+    "restrictive RLS prevents escalation even with accidental permissive policies and write grants",
+    "catalog Storage writes remain closed to browser roles including administrators",
+    "manual bootstrap accepts UUID/email and repeated assignment stays unique",
+    "bootstrap explicitly rejects missing target, user and admin role"
+  ],
+  "rolledBack": true
+}

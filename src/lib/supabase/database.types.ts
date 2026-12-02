@@ -2,7 +2,7 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
-  
+
   "public": {
           Tables: {
             "articles": {
@@ -17,7 +17,7 @@ export type Database = {
                     "content"?: string | null,"cover_url"?: string | null,"created_at"?: string,"excerpt"?: string | null,"id"?: string,"is_published"?: boolean,"published_at"?: string | null,"slug"?: string,"title"?: string,"type"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"brands": {
                   Row: {
@@ -31,7 +31,7 @@ export type Database = {
                     "created_at"?: string,"id"?: string,"logo_url"?: string | null,"name"?: string,"slug"?: string,"website_url"?: string | null
                   }
                   Relationships: [
-                    
+
                   ]
                 },"categories": {
                   Row: {
@@ -65,7 +65,7 @@ isOneToOne: false
                     "code"?: string,"created_at"?: string,"discount_type"?: string,"expires_at"?: string | null,"id"?: string,"is_active"?: boolean,"min_order"?: number,"value"?: number
                   }
                   Relationships: [
-                    
+
                   ]
                 },"favorites": {
                   Row: {
@@ -150,6 +150,20 @@ isOneToOne: false
       referencedRelation: "shipping_methods"
       referencedColumns: ["id"]
     }
+                  ]
+                },"permissions": {
+                  Row: {
+                    "created_at": string,"description": string,"id": string,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description"?: string,"id"?: string,"name": string
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string,"id"?: string,"name"?: string
+                  }
+                  Relationships: [
+
                   ]
                 },"price_tiers": {
                   Row: {
@@ -349,7 +363,7 @@ isOneToOne: false
                     "address"?: string | null,"created_at"?: string,"full_name"?: string | null,"id"?: string,"phone"?: string | null
                   }
                   Relationships: [
-                    
+
                   ]
                 },"reviews": {
                   Row: {
@@ -377,6 +391,46 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"role_permissions": {
+                  Row: {
+                    "permission_id": string,"role_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "permission_id": string,"role_id": string
+                  }
+                  Update: {
+                    "permission_id"?: string,"role_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "role_permissions_permission_id_fkey"
+      columns: ["permission_id"]
+isOneToOne: false
+      referencedRelation: "permissions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "role_permissions_role_id_fkey"
+      columns: ["role_id"]
+isOneToOne: false
+      referencedRelation: "roles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"roles": {
+                  Row: {
+                    "created_at": string,"description": string,"id": string,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description"?: string,"id"?: string,"name": string
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string,"id"?: string,"name"?: string
+                  }
+                  Relationships: [
+
+                  ]
                 },"shipping_methods": {
                   Row: {
                     "code": string,"estimate": string,"fee": number,"id": string,"is_active": boolean,"is_test": boolean,"name": string,"regions": (string)[]
@@ -389,7 +443,7 @@ isOneToOne: false
                     "code"?: string,"estimate"?: string,"fee"?: number,"id"?: string,"is_active"?: boolean,"is_test"?: boolean,"name"?: string,"regions"?: (string)[]
                   }
                   Relationships: [
-                    
+
                   ]
                 },"spec_definitions": {
                   Row: {
@@ -408,6 +462,26 @@ isOneToOne: false
       columns: ["category_id"]
 isOneToOne: false
       referencedRelation: "categories"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"user_roles": {
+                  Row: {
+                    "assigned_at": string,"assigned_by": string | null,"role_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assigned_at"?: string,"assigned_by"?: string | null,"role_id": string,"user_id": string
+                  }
+                  Update: {
+                    "assigned_at"?: string,"assigned_by"?: string | null,"role_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "user_roles_role_id_fkey"
+      columns: ["role_id"]
+isOneToOne: false
+      referencedRelation: "roles"
       referencedColumns: ["id"]
     }
                   ]
@@ -457,6 +531,12 @@ isOneToOne: false
                            },
 "get_order":
 { Args: { "p_actor_user": string,"p_code": string,"p_proof_hash": string,"p_session_hash": string }; Returns: Json
+                           },
+"has_permission":
+{ Args: { "p_permission": string }; Returns: boolean
+                           },
+"publish_product":
+{ Args: { "p_product_id": string }; Returns: undefined
                            },
 "recompute_product_stats":
 { Args: { "p_id": string }; Returns: undefined
@@ -579,7 +659,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            
+
           }
         }
 } as const

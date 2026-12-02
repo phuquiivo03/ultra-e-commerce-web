@@ -6,6 +6,7 @@ import {
   timingSafeEqual,
 } from "node:crypto";
 import { cookies } from "next/headers";
+import { AuthorizationError } from "@/lib/auth/authorization";
 import {
   createPrivilegedSupabase,
   deploymentEnvironment,
@@ -202,6 +203,11 @@ export const privateHeaders = {
   Vary: "Cookie, Origin",
 };
 export function publicError(error: unknown) {
+  if (error instanceof AuthorizationError)
+    return {
+      message: error.status === 401 ? "Vui lòng đăng nhập để tiếp tục." : "Bạn không có quyền thực hiện thao tác này.",
+      status: error.status,
+    };
   if (error instanceof Error && error.message === "FORBIDDEN")
     return {
       message: "Bạn không có quyền thực hiện thao tác này.",

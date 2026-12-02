@@ -1,0 +1,8 @@
+{
+  "project": "sumcrmxjwtsukqdsiaoy",
+  "migration": "20261202093616_rbac_foundation.sql",
+  "sha256": "5123c52eb3bd75c2149791456c5588c9f54f8e4697c4317fbec138fdf0f7f898",
+  "alreadyApplied": false,
+  "applied": false,
+  "rehearsedAndRolledBack": true
+}

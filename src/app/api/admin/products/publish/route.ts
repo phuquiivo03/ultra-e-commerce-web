@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireAdmin, createPrivilegedSupabase } from "@/lib/supabase/server";
+import { requireAdminAccess, requirePermission } from "@/lib/auth/authorization";
 import {
   checkOrigin,
   readJson,
@@ -11,7 +11,8 @@ import {
 export async function POST(request: Request) {
   try {
     checkOrigin(request);
-    const user = await requireAdmin();
+    await requireAdminAccess();
+    const { user, client } = await requirePermission("products.publish");
     await rateLimit(request, "admin-publish", 20, 60, user.id);
     const body = await readJson(request, 2048);
     if (
@@ -19,23 +20,13 @@ export async function POST(request: Request) {
       !/^[-a-f0-9]{36}$/i.test(body.productId)
     )
       throw new RequestError("Sản phẩm không hợp lệ.");
-    const client = createPrivilegedSupabase();
-    const { data: product, error } = await client
-      .from("products")
-      .select("id,data_verified")
-      .eq("id", body.productId)
-      .single();
-    if (error || !product)
+    // The user's session reaches SQL, which independently checks live permissions
+    // in the same transaction as the mutation. No privileged client writes here.
+    const result = await client.rpc("publish_product", { p_product_id: body.productId });
+    if (result.error?.code === "42501")
+      throw new RequestError("Bạn không có quyền thực hiện thao tác này.", 403);
+    if (result.error?.code === "P0002")
       throw new RequestError("Không tìm thấy sản phẩm.", 404);
-    if (!product.data_verified)
-      throw new RequestError(
-        "Cần xác minh dữ liệu và nguồn hàng trước khi xuất bản.",
-        409,
-      );
-    const result = await client
-      .from("products")
-      .update({ status: "active" })
-      .eq("id", product.id);
     if (result.error)
       throw new RequestError(
         "Chưa thỏa điều kiện xuất bản. Kiểm tra danh mục, phiên bản mặc định, thông số và bằng chứng nguồn hàng.",
