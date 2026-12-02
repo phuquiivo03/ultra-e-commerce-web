@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { requireAdminPage } from "@/lib/auth/authorization";
+import { AdminShell } from "@/components/admin/admin-shell";
+import "./admin.css";
 
 export const metadata: Metadata = {
   title: "Quản trị | MạchMở",
@@ -8,9 +9,8 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  await requireAdminPage();
-  return <main id="main-content" className="container section">
-    <Link href="/" className="text-link">← Về cửa hàng MạchMở</Link>
-    {children}
-  </main>;
+  const { user } = await requireAdminPage();
+  const metadata = user.user_metadata as Record<string, unknown>;
+  const name = typeof metadata.full_name === "string" ? metadata.full_name : typeof metadata.name === "string" ? metadata.name : user.email ?? "Quản trị viên";
+  return <AdminShell name={name} email={user.email ?? ""}>{children}</AdminShell>;
 }

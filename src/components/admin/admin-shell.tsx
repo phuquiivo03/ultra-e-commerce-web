@@ -1,0 +1,50 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Icon, type IconName } from "@/components/ui/icon";
+import { SignOut } from "@/components/auth/sign-out";
+
+const navigation: Array<{ href: string; label: string; icon: IconName }> = [
+  { href: "/admin/products", label: "Sản phẩm", icon: "box" },
+  { href: "/admin/categories", label: "Danh mục", icon: "grid" },
+  { href: "/admin/brands", label: "Thương hiệu", icon: "star" },
+  { href: "/admin/spec-definitions", label: "Thông số kỹ thuật", icon: "sliders" },
+];
+
+const future = ["Tồn kho", "Đơn hàng", "Khách hàng", "Khuyến mãi", "Bài viết", "Cài đặt"];
+
+export function AdminShell({ children, name, email }: { children: React.ReactNode; name: string; email: string }) {
+  const pathname = usePathname();
+  const [collapsed, setCollapsed] = useState(false);
+  const [drawer, setDrawer] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setCollapsed(window.localStorage.getItem("machmo-admin-sidebar") === "collapsed"), 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+  const toggle = () => setCollapsed((value) => {
+    const next = !value;
+    window.localStorage.setItem("machmo-admin-sidebar", next ? "collapsed" : "expanded");
+    return next;
+  });
+  const initials = name.trim().split(/\s+/).slice(-2).map((part) => part[0]).join("").toLocaleUpperCase("vi") || "A";
+  const current = navigation.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
+  return <div className={`admin-shell ${collapsed ? "admin-shell--collapsed" : ""}`}>
+    <aside className={`admin-sidebar ${drawer ? "admin-sidebar--open" : ""}`} aria-label="Điều hướng quản trị">
+      <div className="admin-sidebar__brand"><span className="admin-mark">M</span><span className="admin-sidebar__brand-text"><strong>MạchMở</strong><small>QUẢN TRỊ</small></span><button type="button" className="admin-sidebar__close" aria-label="Đóng menu" onClick={() => setDrawer(false)}><Icon name="close" size={18} /></button></div>
+      <nav className="admin-nav">
+        <p className="admin-nav__label">Danh mục</p>
+        {navigation.map((item) => <Link key={item.href} href={item.href} className={`admin-nav__item ${pathname === item.href || pathname.startsWith(`${item.href}/`) ? "is-active" : ""}`} title={collapsed ? item.label : undefined} onClick={() => setDrawer(false)}><Icon name={item.icon} size={18} /><span>{item.label}</span></Link>)}
+        <p className="admin-nav__label admin-nav__label--future">Sắp ra mắt</p>
+        {future.map((item) => <span key={item} className="admin-nav__item admin-nav__item--disabled" aria-disabled="true"><Icon name="chevron-right" size={16} /><span>{item}</span></span>)}
+      </nav>
+      <div className="admin-sidebar__bottom"><Link href="/" className="admin-nav__item" title={collapsed ? "Về cửa hàng" : undefined} onClick={() => setDrawer(false)}><Icon name="arrow-up-right" size={18} /><span>Về cửa hàng</span></Link><button type="button" className="admin-collapse" onClick={toggle}><Icon name="chevron-right" size={16} className={collapsed ? "" : "admin-collapse__icon"} /><span>{collapsed ? "Mở rộng" : "Thu gọn menu"}</span></button></div>
+    </aside>
+    {drawer ? <button className="admin-sidebar-backdrop" type="button" aria-label="Đóng menu" onClick={() => setDrawer(false)} /> : null}
+    <div className="admin-workspace">
+      <header className="admin-header"><button type="button" className="admin-menu-trigger" aria-label="Mở menu" onClick={() => setDrawer(true)}><Icon name="menu" size={21} /></button><div className="admin-breadcrumb"><span>Quản trị</span><Icon name="chevron-right" size={14} /><strong>{current?.label ?? "Tổng quan"}</strong></div><div className="admin-header__account"><span className="admin-avatar" aria-hidden="true">{initials}</span><span className="admin-account__copy"><strong>{name}</strong><small>{email}</small></span><details className="admin-account-menu"><summary aria-label="Mở menu tài khoản"><Icon name="chevron-down" size={15} /></summary><div className="admin-account-menu__panel"><strong>{name}</strong><span>{email}</span><SignOut /></div></details></div></header>
+      <main id="main-content" className="admin-main">{children}</main>
+    </div>
+  </div>;
+}

@@ -1,0 +1,181 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
+import { requirePermission } from "@/lib/auth/authorization";
+import { createPrivilegedSupabase } from "@/lib/supabase/server";
+import { checkOrigin, privateHeaders, publicError, readJson, RequestError } from "@/lib/server/security";
+import { slugify } from "@/lib/admin/types";
+
+function uuid(value: unknown) {
+  return typeof value === "string" && /^[-a-f0-9]{36}$/i.test(value) ? value : null;
+}
+
+function cleanText(value: unknown, max = 5000) {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
+function cleanProduct(value: any) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new RequestError("Thông tin sản phẩm không hợp lệ.");
+  const name = cleanText(value.name, 240);
+  const sku = cleanText(value.sku, 80).replace(/\s+/g, " ");
+  const slug = cleanText(value.slug, 140) || slugify(name);
+  if (!name || !sku || !slug) throw new RequestError("Tên, SKU và đường dẫn là bắt buộc.");
+  const specs = value.specs && typeof value.specs === "object" && !Array.isArray(value.specs) ? value.specs : {};
+  return {
+    name, sku, slug,
+    mpn: cleanText(value.mpn, 160),
+    category_id: uuid(value.category_id) ?? "",
+    brand_id: uuid(value.brand_id) ?? "",
+    selling_unit: ["cái", "bộ", "gói", "mét", "cuộn", "hộp", "chiếc"].includes(cleanText(value.selling_unit, 20)) ? cleanText(value.selling_unit, 20) : "cái",
+    short_spec: cleanText(value.short_spec, 500),
+    description: cleanText(value.description, 30000),
+    specs,
+    package_contents: Array.isArray(value.package_contents) ? value.package_contents.slice(0, 50) : [],
+    technical_warnings: Array.isArray(value.technical_warnings) ? value.technical_warnings.slice(0, 50) : [],
+    datasheet_url: cleanText(value.datasheet_url, 1000),
+    warranty_months: Math.max(0, Math.min(1200, Number(value.warranty_months) || 0)),
+    is_genuine: typeof value.is_genuine === "boolean" ? value.is_genuine : null,
+    data_verified: Boolean(value.data_verified),
+    genuineness_evidence: cleanText(value.genuineness_evidence, 2000),
+    is_featured: Boolean(value.is_featured), is_new: Boolean(value.is_new), is_bestseller: Boolean(value.is_bestseller),
+    catalog_content: value.catalog_content && typeof value.catalog_content === "object" ? value.catalog_content : {},
+    status: ["active", "draft", "hidden"].includes(value.status) ? value.status : "draft",
+  };
+}
+
+function cleanVariants(value: unknown) {
+  if (!Array.isArray(value) || value.length > 100) throw new RequestError("Danh sách biến thể không hợp lệ.");
+  return value.map((raw: any, index) => {
+    if (!raw || typeof raw !== "object") throw new RequestError(`Biến thể ${index + 1} không hợp lệ.`);
+    const sku = cleanText(raw.sku, 80).replace(/\s+/g, " ");
+    if (!sku) throw new RequestError(`Biến thể ${index + 1} cần có SKU.`);
+    const price = Math.round(Number(raw.price));
+    const compare = raw.compare_at_price === null || raw.compare_at_price === "" ? null : Math.round(Number(raw.compare_at_price));
+    const stock = Math.floor(Number(raw.stock));
+    if (!Number.isFinite(price) || price < 0 || (compare !== null && (!Number.isFinite(compare) || compare < price)) || !Number.isFinite(stock) || stock < 0)
+      throw new RequestError(`Giá hoặc tồn kho của biến thể ${index + 1} không hợp lệ.`);
+    const tiers = Array.isArray(raw.tiers) ? raw.tiers.slice(0, 30).map((tier: any) => ({ min_qty: Math.max(2, Math.floor(Number(tier.min_qty))), price: Math.max(0, Math.round(Number(tier.price))) })) : [];
+    const ids = tiers.map((tier: any) => tier.min_qty);
+    if (new Set(ids).size !== ids.length) throw new RequestError(`Biến thể ${index + 1} có bậc giá trùng nhau.`);
+    return {
+      id: uuid(raw.id) ?? undefined,
+      name: cleanText(raw.name, 200) || "Cấu hình mặc định", sku, mpn: cleanText(raw.mpn, 160), price,
+      compare_at_price: compare, stock, is_default: Boolean(raw.is_default), is_active: raw.is_active !== false,
+      min_order_qty: Math.max(1, Math.floor(Number(raw.min_order_qty) || 1)), quantity_step: Math.max(1, Math.floor(Number(raw.quantity_step) || 1)),
+      expected_stock: raw.expected_stock === undefined ? undefined : Math.max(0, Math.floor(Number(raw.expected_stock) || 0)),
+      low_stock_threshold: Math.max(0, Math.floor(Number(raw.low_stock_threshold) || 5)),
+      attributes: raw.attributes && typeof raw.attributes === "object" ? raw.attributes : {}, specs: raw.specs && typeof raw.specs === "object" ? raw.specs : {},
+      catalog_content: raw.catalog_content && typeof raw.catalog_content === "object" ? raw.catalog_content : {}, tiers,
+    };
+  });
+}
+
+async function audit(client: any, actorId: string, action: string, entityType: string, entityId: string, before: unknown, after: unknown) {
+  await client.from("admin_audit_logs").insert({ actor_id: actorId, action, entity_type: entityType, entity_id: entityId, before_data: before, after_data: after });
+}
+
+export async function POST(request: Request) {
+  try {
+    checkOrigin(request);
+    const body = await readJson(request, 750_000);
+    const action = typeof body.action === "string" ? body.action : "save";
+
+    if (action === "save") {
+      const id = uuid(body.id);
+      const context = await requirePermission(id ? "products.update" : "products.create");
+      const product = cleanProduct(body.product);
+      if (product.data_verified) await requirePermission("products.publish");
+      const variants = cleanVariants(body.variants ?? []);
+      const privileged = createPrivilegedSupabase();
+      const old = id ? await privileged.from("products").select("updated_at").eq("id", id).maybeSingle() : null;
+      if (old?.error) throw new RequestError("Không thể kiểm tra phiên bản sản phẩm.", 409);
+      const expected = typeof body.expectedUpdatedAt === "string" ? body.expectedUpdatedAt : old?.data?.updated_at ?? null;
+      // Content and price/inventory permissions are evaluated before handing the
+      // aggregate to SQL. The SQL function repeats identity and write checks.
+      if (id && variants.length) {
+        const existing = await privileged.from("product_variants").select("id,price,stock").eq("product_id", id);
+        if (existing.error) throw new RequestError("Không thể kiểm tra biến thể.", 409);
+        const existingById = new Map((existing.data ?? []).map((row: any) => [row.id, row]));
+        const changesPrice = variants.some((variant) => { const row = variant.id ? existingById.get(variant.id) : null; return !row || Number(row.price) !== variant.price; });
+        const changesStock = variants.some((variant) => { const row = variant.id ? existingById.get(variant.id) : null; return !row || Number(row.stock) !== variant.stock; });
+        if (changesPrice) await requirePermission("products.pricing.manage");
+        if (changesStock) await requirePermission("inventory.manage");
+      }
+      const result = await (context.client as any).rpc("admin_save_product", { p_product_id: id, p_expected_updated_at: expected, p_product: product, p_variants: variants });
+      if (result.error) {
+        if (result.error.code === "40001") throw new RequestError(result.error.message?.includes("INVENTORY_CONFLICT") ? "Tồn kho vừa thay đổi bởi một thao tác khác. Hãy tải lại trước khi lưu." : "Sản phẩm đã được cập nhật bởi người khác. Hãy tải lại bản mới trước khi lưu.", 409);
+        if (result.error.code === "23505") throw new RequestError("SKU hoặc đường dẫn đã tồn tại.", 409);
+        if (result.error.code === "42501") throw new RequestError("Bạn không có quyền thực hiện thao tác này.", 403);
+        throw new RequestError(result.error.message?.includes("PRODUCT_IDENTITY") ? "Tên, SKU và đường dẫn là bắt buộc." : "Không thể lưu sản phẩm.", 400);
+      }
+      revalidatePath("/admin/products"); revalidatePath(`/admin/products/${result.data}/edit`);
+      revalidatePath("/products", "layout");
+      return NextResponse.json({ id: result.data }, { headers: privateHeaders });
+    }
+
+    if (action === "hide") {
+      const id = uuid(body.id); if (!id) throw new RequestError("Sản phẩm không hợp lệ.");
+      const { user } = await requirePermission("products.hide"); const client = createPrivilegedSupabase();
+      const before = await client.from("products").select("status").eq("id", id).maybeSingle();
+      const result = await client.from("products").update({ status: "hidden" }).eq("id", id);
+      if (result.error) throw new RequestError("Không thể ẩn sản phẩm.", 409);
+      await audit(client, user.id, "product.hidden", "product", id, before.data, { status: "hidden" });
+      revalidatePath("/admin/products"); revalidatePath("/products", "layout");
+      return NextResponse.json({ ok: true }, { headers: privateHeaders });
+    }
+
+    if (action === "duplicate") {
+      const id = uuid(body.id); if (!id) throw new RequestError("Sản phẩm không hợp lệ.");
+      const context = await requirePermission("products.duplicate");
+      await requirePermission("products.create");
+      const source = await createPrivilegedSupabase().from("products").select("*").eq("id", id).maybeSingle();
+      if (source.error || !source.data) throw new RequestError("Không tìm thấy sản phẩm.", 404);
+      const privileged = createPrivilegedSupabase();
+      const [variants, documents] = await Promise.all([
+        privileged.from("product_variants").select("id,name,sku,mpn,price,compare_at_price,is_default,is_active,min_order_qty,quantity_step,low_stock_threshold,attributes,specs,catalog_content").eq("product_id", id),
+        privileged.from("product_documents").select("title,description,document_type,url,file_size,version,sort_order").eq("product_id", id),
+      ]);
+      if (variants.error) throw new RequestError("Không thể đọc biến thể sản phẩm.", 409);
+      const suffix = `COPY-${Date.now().toString(36).toUpperCase()}`;
+      const product = cleanProduct({ ...source.data, id: undefined, name: `${source.data.name} (bản sao)`, sku: `${source.data.sku}-${suffix}`.slice(0, 80), slug: `${source.data.slug}-${suffix.toLowerCase()}`.slice(0, 140), status: "draft", is_featured: false, is_new: false, is_bestseller: false });
+      const draftVariants = (variants.data ?? []).map((variant: any, index: number) => ({ ...variant, id: undefined, sku: `${variant.sku}-${suffix}-${index + 1}`.slice(0, 80), stock: 0, tiers: [] }));
+      const result = await (context.client as any).rpc("admin_save_product", { p_product_id: null, p_expected_updated_at: null, p_product: product, p_variants: draftVariants });
+      if (result.error) throw new RequestError("Không thể nhân bản sản phẩm.", 409);
+      if (!documents.error && documents.data?.length) {
+        await privileged.from("product_documents").insert(documents.data.map((document: any) => ({ ...document, product_id: result.data, variant_id: null })));
+      }
+      await audit(privileged, context.user.id, "product.duplicated", "product", result.data, { source_id: id }, { status: "draft" });
+      revalidatePath("/admin/products");
+      return NextResponse.json({ id: result.data }, { headers: privateHeaders });
+    }
+
+    if (action === "bulk-status") {
+      const ids = Array.isArray(body.ids) ? body.ids.map(uuid).filter(Boolean) as string[] : [];
+      if (!ids.length || ids.length > 100) throw new RequestError("Danh sách sản phẩm không hợp lệ.");
+      const status = body.status === "active" ? "active" : body.status === "hidden" ? "hidden" : null;
+      if (!status) throw new RequestError("Trạng thái không hợp lệ.");
+      const permission = status === "active" ? "products.publish" : "products.hide";
+      const context = await requirePermission(permission);
+      if (status === "active") {
+        const results: Array<{ id: string; ok: boolean; message?: string }> = [];
+        for (const id of ids) {
+          const result = await (context.client as any).rpc("publish_product", { p_product_id: id });
+          results.push(result.error ? { id, ok: false, message: "Chưa đủ điều kiện xuất bản" } : { id, ok: true });
+        }
+        revalidatePath("/admin/products"); revalidatePath("/products", "layout");
+        return NextResponse.json({ results }, { headers: privateHeaders });
+      }
+      const client = createPrivilegedSupabase();
+      const result = await client.from("products").update({ status }).in("id", ids);
+      if (result.error) throw new RequestError("Không thể cập nhật hàng loạt.", 409);
+      await client.from("admin_audit_logs").insert(ids.map((id) => ({ actor_id: context.user.id, action: "product.hidden", entity_type: "product", entity_id: id, after_data: { status } })));
+      revalidatePath("/admin/products"); revalidatePath("/products", "layout");
+      return NextResponse.json({ results: ids.map((id) => ({ id, ok: true })) }, { headers: privateHeaders });
+    }
+
+    throw new RequestError("Thao tác không được hỗ trợ.", 400);
+  } catch (error) {
+    const e = publicError(error);
+    return NextResponse.json({ error: e.message }, { status: e.status, headers: privateHeaders });
+  }
+}

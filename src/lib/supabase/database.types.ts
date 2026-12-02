@@ -5,7 +5,12 @@ export type Database = {
 
   "public": {
           Tables: {
-            "articles": {
+            "admin_audit_logs": {
+                  Row: { "id": string,"actor_id": string,"action": string,"entity_type": string,"entity_id": string | null,"before_data": Json | null,"after_data": Json | null,"created_at": string }
+                  Insert: { "id"?: string,"actor_id": string,"action": string,"entity_type": string,"entity_id"?: string | null,"before_data"?: Json | null,"after_data"?: Json | null,"created_at"?: string }
+                  Update: { "id"?: string,"actor_id"?: string,"action"?: string,"entity_type"?: string,"entity_id"?: string | null,"before_data"?: Json | null,"after_data"?: Json | null,"created_at"?: string }
+                  Relationships: []
+                },            "articles": {
                   Row: {
                     "content": string | null,"cover_url": string | null,"created_at": string,"excerpt": string | null,"id": string,"is_published": boolean,"published_at": string | null,"slug": string,"title": string,"type": string
                   }
@@ -301,14 +306,14 @@ isOneToOne: false
                   ]
                 },"product_variants": {
                   Row: {
-                    "attributes": NonNullable<Json>,"catalog_content": NonNullable<Json>,"compare_at_price": number | null,"created_at": string,"id": string,"is_active": boolean,"is_default": boolean,"min_order_qty": number,"mpn": string | null,"name": string,"price": number,"product_id": string,"quantity_step": number,"sku": string,"specs": NonNullable<Json>,"stock": number
+                    "attributes": NonNullable<Json>,"catalog_content": NonNullable<Json>,"compare_at_price": number | null,"created_at": string,"id": string,"is_active": boolean,"is_default": boolean,"low_stock_threshold": number,"min_order_qty": number,"mpn": string | null,"name": string,"price": number,"product_id": string,"quantity_step": number,"sku": string,"specs": NonNullable<Json>,"stock": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "attributes"?: NonNullable<Json>,"catalog_content"?: NonNullable<Json>,"compare_at_price"?: number | null,"created_at"?: string,"id"?: string,"is_active"?: boolean,"is_default"?: boolean,"min_order_qty"?: number,"mpn"?: string | null,"name": string,"price": number,"product_id": string,"quantity_step"?: number,"sku": string,"specs"?: NonNullable<Json>,"stock"?: number
+                    "attributes"?: NonNullable<Json>,"catalog_content"?: NonNullable<Json>,"compare_at_price"?: number | null,"created_at"?: string,"id"?: string,"is_active"?: boolean,"is_default"?: boolean,"low_stock_threshold"?: number,"min_order_qty"?: number,"mpn"?: string | null,"name": string,"price": number,"product_id": string,"quantity_step"?: number,"sku": string,"specs"?: NonNullable<Json>,"stock"?: number
                   }
                   Update: {
-                    "attributes"?: NonNullable<Json>,"catalog_content"?: NonNullable<Json>,"compare_at_price"?: number | null,"created_at"?: string,"id"?: string,"is_active"?: boolean,"is_default"?: boolean,"min_order_qty"?: number,"mpn"?: string | null,"name"?: string,"price"?: number,"product_id"?: string,"quantity_step"?: number,"sku"?: string,"specs"?: NonNullable<Json>,"stock"?: number
+                    "attributes"?: NonNullable<Json>,"catalog_content"?: NonNullable<Json>,"compare_at_price"?: number | null,"created_at"?: string,"id"?: string,"is_active"?: boolean,"is_default"?: boolean,"low_stock_threshold"?: number,"min_order_qty"?: number,"mpn"?: string | null,"name"?: string,"price"?: number,"product_id"?: string,"quantity_step"?: number,"sku"?: string,"specs"?: NonNullable<Json>,"stock"?: number
                   }
                   Relationships: [
                     {
@@ -447,14 +452,14 @@ isOneToOne: false
                   ]
                 },"spec_definitions": {
                   Row: {
-                    "category_id": string,"data_type": string,"group_name": string | null,"id": string,"is_filterable": boolean,"is_highlighted": boolean,"key": string,"label": string,"sort_order": number,"unit": string | null
+                    "category_id": string,"data_type": string,"group_name": string | null,"id": string,"is_filterable": boolean,"is_highlighted": boolean,"is_required": boolean,"allowed_values": NonNullable<Json>,"key": string,"label": string,"sort_order": number,"unit": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "category_id": string,"data_type"?: string,"group_name"?: string | null,"id"?: string,"is_filterable"?: boolean,"is_highlighted"?: boolean,"key": string,"label": string,"sort_order"?: number,"unit"?: string | null
+                    "category_id": string,"data_type"?: string,"group_name"?: string | null,"id"?: string,"is_filterable"?: boolean,"is_highlighted"?: boolean,"is_required"?: boolean,"allowed_values"?: NonNullable<Json>,"key": string,"label": string,"sort_order"?: number,"unit"?: string | null
                   }
                   Update: {
-                    "category_id"?: string,"data_type"?: string,"group_name"?: string | null,"id"?: string,"is_filterable"?: boolean,"is_highlighted"?: boolean,"key"?: string,"label"?: string,"sort_order"?: number,"unit"?: string | null
+                    "category_id"?: string,"data_type"?: string,"group_name"?: string | null,"id"?: string,"is_filterable"?: boolean,"is_highlighted"?: boolean,"is_required"?: boolean,"allowed_values"?: NonNullable<Json>,"key"?: string,"label"?: string,"sort_order"?: number,"unit"?: string | null
                   }
                   Relationships: [
                     {
@@ -534,6 +539,9 @@ isOneToOne: false
                            },
 "has_permission":
 { Args: { "p_permission": string }; Returns: boolean
+                           },
+"admin_save_product":
+{ Args: { "p_expected_updated_at"?: string | null,"p_product": Json,"p_product_id"?: string | null,"p_variants": Json }; Returns: string
                            },
 "publish_product":
 { Args: { "p_product_id": string }; Returns: undefined

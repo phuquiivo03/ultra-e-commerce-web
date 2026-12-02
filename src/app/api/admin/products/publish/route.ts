@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdminAccess, requirePermission } from "@/lib/auth/authorization";
+import { createPrivilegedSupabase } from "@/lib/supabase/server";
 import {
   checkOrigin,
   readJson,
@@ -32,6 +33,14 @@ export async function POST(request: Request) {
         "Chưa thỏa điều kiện xuất bản. Kiểm tra danh mục, phiên bản mặc định, thông số và bằng chứng nguồn hàng.",
         409,
       );
+    const privileged = createPrivilegedSupabase();
+    await privileged.from("admin_audit_logs").insert({
+      actor_id: user.id,
+      action: "product.published",
+      entity_type: "product",
+      entity_id: body.productId,
+      after_data: { status: "active" },
+    });
     return NextResponse.json({ published: true }, { headers: privateHeaders });
   } catch (error) {
     const e = publicError(error);

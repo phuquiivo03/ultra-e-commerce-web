@@ -38,7 +38,7 @@ export function digest(value: string) {
 function sign(value: string) {
   return createHmac("sha256", secretKey()).update(value).digest("base64url");
 }
-export function checkOrigin(request: Request) {
+export function checkOrigin(request: Request, options: { requireJson?: boolean } = {}) {
   const environment = deploymentEnvironment();
   const localDevelopment = isLocalStagingDevelopment(process.env);
   const expected =
@@ -66,7 +66,7 @@ export function checkOrigin(request: Request) {
     } catch {}
   }
   if (!accepted) throw new RequestError("Nguồn yêu cầu không hợp lệ.", 403);
-  if (!request.headers.get("content-type")?.startsWith("application/json"))
+  if (options.requireJson !== false && !request.headers.get("content-type")?.startsWith("application/json"))
     throw new RequestError("Yêu cầu JSON là bắt buộc.", 415);
 }
 export async function readJson(

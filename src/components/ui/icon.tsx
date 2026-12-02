@@ -5,6 +5,7 @@ import {
   Bot,
   Box,
   Check,
+  Copy,
   ChevronDown,
   ChevronRight,
   Cpu,
@@ -38,6 +39,7 @@ export type IconName =
   | "book-open"
   | "box"
   | "check"
+  | "copy"
   | "chevron-down"
   | "chevron-right"
   | "cpu"
@@ -70,6 +72,7 @@ const icons: Record<IconName, LucideIcon> = {
   "book-open": BookOpen,
   box: Box,
   check: Check,
+  copy: Copy,
   "chevron-down": ChevronDown,
   "chevron-right": ChevronRight,
   cpu: Cpu,
