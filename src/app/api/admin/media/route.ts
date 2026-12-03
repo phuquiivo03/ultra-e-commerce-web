@@ -2,11 +2,13 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { requirePermission } from "@/lib/auth/authorization";
 import { createPrivilegedSupabase } from "@/lib/supabase/server";
+import { convertImageToWebp } from "@/lib/admin/media-processing";
 import { checkOrigin, privateHeaders, publicError, RequestError } from "@/lib/server/security";
 
 function uuid(value: unknown) { return typeof value === "string" && /^[-a-f0-9]{36}$/i.test(value) ? value : null; }
 
 export async function POST(request: Request) {
+  let uploadedAsset: { bucket: "product-images" | "datasheets"; path: string } | null = null;
   try {
     checkOrigin(request, { requireJson: false });
     const { user } = await requirePermission("media.manage");
@@ -22,19 +24,27 @@ export async function POST(request: Request) {
         const path = `admin/${productId}/${crypto.randomUUID()}.pdf`;
         const upload = await client.storage.from("datasheets").upload(path, bytes, { contentType: file.type, cacheControl: "31536000", upsert: false });
         if (upload.error) throw new RequestError("Không thể lưu tài liệu vào Storage.", 502);
+        uploadedAsset = { bucket: "datasheets", path };
         url = client.storage.from("datasheets").getPublicUrl(path).data.publicUrl;
       } else {
         if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 10 * 1024 * 1024) throw new RequestError("Ảnh phải là JPEG, PNG hoặc WebP và nhỏ hơn 10 MB.");
-      const jpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-      const png = bytes.slice(0, 8).every((value, index) => value === [137, 80, 78, 71, 13, 10, 26, 10][index]);
-      const webp = new TextDecoder().decode(bytes.slice(0, 4)) === "RIFF" && new TextDecoder().decode(bytes.slice(8, 12)) === "WEBP";
-      if ((file.type === "image/jpeg" && !jpeg) || (file.type === "image/png" && !png) || (file.type === "image/webp" && !webp)) throw new RequestError("Nội dung tệp không khớp định dạng ảnh.");
-      // The object name is generated server-side; uploaded filenames are never trusted.
-      const safeExt = file.type === "image/jpeg" ? "jpg" : file.type === "image/png" ? "png" : "webp";
-      const path = `admin/${productId}/${crypto.randomUUID()}.${safeExt}`;
-      const upload = await client.storage.from("product-images").upload(path, bytes, { contentType: file.type, cacheControl: "31536000", upsert: false });
-      if (upload.error) throw new RequestError("Không thể lưu tệp vào Storage.", 502);
-      url = client.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+        const jpeg = bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+        const png = bytes.length >= 8 && bytes.slice(0, 8).every((value, index) => value === [137, 80, 78, 71, 13, 10, 26, 10][index]);
+        const webp = bytes.length >= 12 && new TextDecoder().decode(bytes.slice(0, 4)) === "RIFF" && new TextDecoder().decode(bytes.slice(8, 12)) === "WEBP";
+        if ((file.type === "image/jpeg" && !jpeg) || (file.type === "image/png" && !png) || (file.type === "image/webp" && !webp)) throw new RequestError("Nội dung tệp không khớp định dạng ảnh.");
+        let webpBytes: Buffer;
+        try {
+          webpBytes = await convertImageToWebp(bytes);
+        } catch {
+          throw new RequestError("Không thể đọc hoặc chuyển đổi ảnh sang WebP.");
+        }
+        if (webpBytes.byteLength > 10 * 1024 * 1024) throw new RequestError("Ảnh sau khi chuyển sang WebP phải nhỏ hơn 10 MB.");
+        // The object name is generated server-side; uploaded filenames are never trusted.
+        const path = `admin/${productId}/${crypto.randomUUID()}.webp`;
+        const upload = await client.storage.from("product-images").upload(path, webpBytes, { contentType: "image/webp", cacheControl: "31536000", upsert: false });
+        if (upload.error) throw new RequestError("Không thể lưu tệp vào Storage.", 502);
+        uploadedAsset = { bucket: "product-images", path };
+        url = client.storage.from("product-images").getPublicUrl(path).data.publicUrl;
       }
     } else {
       const body = await request.json(); productId = uuid(body.productId); url = typeof body.url === "string" ? body.url.trim() : "";
@@ -54,5 +64,16 @@ export async function POST(request: Request) {
     await client.from("admin_audit_logs").insert({ actor_id: user.id, action: "product.image_added", entity_type: "product", entity_id: productId, after_data: { image_id: result.data.id, url } });
     revalidatePath(`/admin/products/${productId}/edit`);
     return NextResponse.json({ image: result.data }, { headers: privateHeaders });
-  } catch (error) { const e = publicError(error); return NextResponse.json({ error: e.message }, { status: e.status, headers: privateHeaders }); }
+  } catch (error) {
+    if (uploadedAsset) {
+      try {
+        const cleanup = createPrivilegedSupabase();
+        await cleanup.storage.from(uploadedAsset.bucket).remove([uploadedAsset.path]);
+      } catch {
+        // Preserve the original API error. A later storage cleanup can remove
+        // an object only if the linking transaction itself failed.
+      }
+    }
+    const e = publicError(error); return NextResponse.json({ error: e.message }, { status: e.status, headers: privateHeaders });
+  }
 }

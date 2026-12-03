@@ -117,7 +117,15 @@ export async function getAdminProducts(filters: ProductFilters = {}) {
   else query = query.order("updated_at", { ascending: false });
   const from = (page - 1) * pageSize;
   const result = await query.range(from, from + pageSize - 1);
-  if (result.error) throw new Error("Không thể tải danh sách sản phẩm.");
+  if (result.error) {
+    console.error("Admin product list query failed", {
+      code: result.error.code,
+      message: result.error.message,
+      details: result.error.details,
+      hint: result.error.hint,
+    });
+    throw new Error("Không thể tải danh sách sản phẩm.");
+  }
   const products = (result.data ?? []).map(productFromRow);
   return { products, total: result.count ?? 0, page, pageSize, stats: await getAdminStats(client) };
 }

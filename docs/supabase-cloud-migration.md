@@ -48,6 +48,8 @@ The additive migration `20261202093616_rbac_foundation.sql` was applied to Cloud
 
 Staging results: 19 database security/integration checks passed in one transaction and were rolled back. Eight HTTP checks passed against Next.js and staging using temporary Auth users; all test users, role assignments and the temporary catalog product were removed. Checks covered anonymous and customer denial, forged metadata, direct REST role/permission write denial even for an admin, actual Storage HTTP upload denial, successful authorized product-manager publication, inventory-manager denial and immediate administrator revocation. Reports are in `artifacts/database/rbac-migration-plan.json`, `rbac-migration-apply.json`, `rbac-sql.json` and `rbac-http.json`. The SQL connection used verified TLS. Production and Vercel were not changed.
 
+The admin product page then exposed missing `service_role` reads for `brands`, `categories`, `spec_definitions` and `price_tiers` on Cloud. Migration `20261202141039_admin_portal_service_role_grants.sql` was applied to staging, bringing its history to 14 versions. It adds those reads and column-scoped writes for the reference-data APIs; it grants no order writes. The original product-list REST query now returns 20 rows (57 total), and reference queries return 12 categories, 13 brands and 25 specification definitions. A privilege check confirmed order inserts remain denied. Production and Vercel were not changed.
+
 ## Manual Vercel handoff
 
 The user chose to update Vercel manually. No Vercel variables, deployments, domains or project links were changed by the agent. The CLI was not authenticated.

@@ -108,9 +108,10 @@ export async function POST(request: Request) {
         if (result.error.code === "42501") throw new RequestError("Bạn không có quyền thực hiện thao tác này.", 403);
         throw new RequestError(result.error.message?.includes("PRODUCT_IDENTITY") ? "Tên, SKU và đường dẫn là bắt buộc." : "Không thể lưu sản phẩm.", 400);
       }
+      const savedProduct = await privileged.from("products").select("updated_at").eq("id", result.data).maybeSingle();
       revalidatePath("/admin/products"); revalidatePath(`/admin/products/${result.data}/edit`);
       revalidatePath("/products", "layout");
-      return NextResponse.json({ id: result.data }, { headers: privateHeaders });
+      return NextResponse.json({ id: result.data, updatedAt: savedProduct.data?.updated_at ?? null }, { headers: privateHeaders });
     }
 
     if (action === "hide") {

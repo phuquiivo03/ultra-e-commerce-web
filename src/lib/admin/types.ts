@@ -91,6 +91,22 @@ export const defaultVariant = (): AdminVariant => ({
   tiers: [],
 });
 
+export function normalizeDefaultVariant(variants: AdminVariant[]): AdminVariant[] {
+  const existingDefault = variants.findIndex((variant) => variant.is_active && variant.is_default);
+  const defaultIndex = existingDefault >= 0 ? existingDefault : variants.findIndex((variant) => variant.is_active);
+  return variants.map((variant, index) => ({ ...variant, is_default: index === defaultIndex }));
+}
+
+export function syncPrimaryVariantSku(
+  variants: AdminVariant[],
+  previousProductSku: string,
+  nextProductSku: string,
+): AdminVariant[] {
+  const primary = variants[0];
+  if (!primary || (primary.sku.trim() && primary.sku !== previousProductSku)) return variants;
+  return variants.map((variant, index) => index === 0 ? { ...variant, sku: nextProductSku } : variant);
+}
+
 export function slugify(value: string) {
   return value
     .normalize("NFD")

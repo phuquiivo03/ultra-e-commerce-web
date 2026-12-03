@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(30);
+select extensions.plan(35);
 select extensions.ok(current_setting('server_version_num')::int>=150000,'PostgreSQL 15+');
 select extensions.ok((select bool_and(relrowsecurity) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r'),'RLS enabled on every public table');
 select extensions.ok(not has_table_privilege('anon','public.orders','INSERT'),'anon cannot insert orders');
@@ -13,6 +13,10 @@ select extensions.ok(not has_function_privilege('anon','public.create_order(json
 select extensions.ok(not has_function_privilege('authenticated','public.create_order(jsonb,uuid,text,text,boolean)','EXECUTE'),'users cannot bypass checkout server');
 select extensions.ok(not has_function_privilege('anon','public.cancel_order(text,uuid,text,text)','EXECUTE'),'anon cannot call cancellation RPC');
 select extensions.ok(not has_function_privilege('authenticated','public.consume_rate_limit(text,int,int)','EXECUTE'),'rate-limit primitive is server-only');
+select extensions.ok(has_function_privilege('authenticated','public.admin_save_product(uuid,timestamptz,jsonb,jsonb)','EXECUTE'),'authenticated users can call the permission-checked product save wrapper');
+select extensions.ok(has_function_privilege('authenticated','private.admin_save_product(uuid,timestamptz,jsonb,jsonb)','EXECUTE'),'product save wrapper can execute its private helper');
+select extensions.ok(not has_function_privilege('anon','private.admin_save_product(uuid,timestamptz,jsonb,jsonb)','EXECUTE'),'anonymous users cannot call the private product save helper');
+select extensions.ok(not has_function_privilege('service_role','private.admin_save_product(uuid,timestamptz,jsonb,jsonb)','EXECUTE'),'service role cannot bypass the identity-checked product save helper');
 select extensions.ok(has_function_privilege('service_role','public.create_order(jsonb,uuid,text,text,boolean)','EXECUTE'),'trusted server can call checkout');
 select extensions.ok(to_regprocedure('public.lookup_order(text,text)') is null,'legacy phone lookup removed');
 select extensions.ok((select reloptions @> array['security_invoker=true'] from pg_class where oid='public.product_listings'::regclass),'listing view respects RLS');
@@ -21,6 +25,7 @@ select extensions.ok(has_table_privilege('service_role','public.products','SELEC
 select extensions.ok(has_table_privilege('service_role','public.product_variants','SELECT'),'trusted uploader can verify variant ownership');
 select extensions.ok(has_column_privilege('service_role','public.products','status','UPDATE'),'trusted publisher can update product status');
 select extensions.ok(has_column_privilege('service_role','public.product_images','url','INSERT'),'trusted uploader can create image relationships');
+select extensions.ok(has_column_privilege('service_role','public.product_images','sort_order','INSERT'),'trusted uploader can assign image ordering');
 select extensions.ok((select relrowsecurity from pg_class where oid='public.profiles'::regclass),'customer profiles require row-level security');
 select extensions.ok(not has_table_privilege('anon','public.profiles','SELECT'),'anonymous clients cannot read customer profiles');
 select extensions.ok((select count(*)=1 from pg_policies where schemaname='public' and tablename='profiles' and policyname='own_profile_fence' and permissive='RESTRICTIVE' and cmd='ALL' and qual like '%auth.uid%' and with_check like '%auth.uid%'),'customer profile fence restricts both row reads and writes');
