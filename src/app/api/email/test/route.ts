@@ -56,7 +56,6 @@ export async function POST(request: Request) {
     });
     return NextResponse.json({ id: result.id }, { headers: privateHeaders });
   } catch (error) {
-  console.log(error.message);
     const status =
       error instanceof RequestError
         ? error.status
