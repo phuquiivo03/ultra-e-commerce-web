@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import type { Json } from "@/lib/supabase/database.types";
 import {
   orderAccess,
@@ -11,6 +11,14 @@ import {
   RequestError,
 } from "@/lib/server/security";
 import { deploymentEnvironment } from "@/lib/supabase/server";
+import {
+  sendOrderConfirmation,
+  type OrderEmailRecipient,
+} from "@/lib/server/order-email";
+import type { OrderSummary } from "@/lib/checkout-client";
+
+export const maxDuration = 30;
+
 export async function POST(request: Request) {
   try {
     const { guest, user, client } = await orderAccess(request, "checkout");
@@ -36,6 +44,18 @@ export async function POST(request: Request) {
       p_allow_test: deploymentEnvironment() !== "production",
     });
     if (error) throw rpcError(error.message);
+    if (
+      data &&
+      typeof data === "object" &&
+      !Array.isArray(data) &&
+      typeof data.id === "string"
+    ) {
+      // The successful RPC validates these fields and binds them to the order
+      // through its request hash. Prices and items come only from its result.
+      const recipient = body as OrderEmailRecipient;
+      const order = data as unknown as OrderSummary;
+      after(() => sendOrderConfirmation(order, recipient));
+    }
     return NextResponse.json(
       { order: data, accessProof: proof },
       { headers: privateHeaders },
