@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useStorefront } from "@/components/storefront-interactions";
 import { Icon } from "@/components/ui/icon";
 import { currency } from "@/lib/format";
+import { orderStatusLabels as statusLabels } from "@/lib/orders";
+import { OrderItemImage } from "./order-item-image";
 import {
   lookupOrder,
   cancelOrder,
@@ -23,13 +24,6 @@ const DemoTracking = dynamic(() =>
   import("./fixture-order-pages").then((m) => m.TrackOrderPage),
 );
 
-const statusLabels: Record<string, string> = {
-  new: "Chờ xác nhận",
-  confirmed: "Đã xác nhận",
-  shipping: "Đang giao",
-  delivered: "Đã giao",
-  cancelled: "Đã hủy",
-};
 const statusDescriptions: Record<string, string> = {
   new: "Đơn hàng đã được ghi nhận và đang chờ cửa hàng xác nhận.",
   confirmed: "Cửa hàng đã xác nhận đơn hàng và đang chuẩn bị giao.",
@@ -82,25 +76,6 @@ function OrderReference({ code }: { code: string }) {
         {message}
       </span>
     </div>
-  );
-}
-
-function OrderItemImage({ src, alt }: { src?: string; alt: string }) {
-  const [failed, setFailed] = useState(false);
-  return src && !failed ? (
-    <span className="order-item-image">
-      <Image
-        src={src}
-        alt={alt}
-        fill
-        sizes="76px"
-        onError={() => setFailed(true)}
-      />
-    </span>
-  ) : (
-    <span className="order-item-image order-item-image--empty" aria-hidden="true">
-      <Icon name="box" size={24} />
-    </span>
   );
 }
 
@@ -405,10 +380,12 @@ function LiveOrder({
   id,
   payment = false,
   confirmation = false,
+  backToOrders = false,
 }: {
   id?: string;
   payment?: boolean;
   confirmation?: boolean;
+  backToOrders?: boolean;
 }) {
   const { orderProofs } = useStorefront();
   const [code, setCode] = useState(id ?? "");
@@ -580,6 +557,11 @@ function LiveOrder({
   const currentOrder = order;
   return (
     <main className="shopping-page order-page container" id="main-content">
+      {backToOrders ? (
+        <Link href="/account/orders" className="text-link order-back-link">
+          <span aria-hidden="true">←</span> Đơn hàng của tôi
+        </Link>
+      ) : null}
       {currentOrder && showDetails ? (
         <>
           <OrderPageHeader
@@ -730,7 +712,7 @@ export function PaymentPage({ id }: { id: string }) {
   return fixture ? <DemoPayment id={id} /> : <LiveOrder id={id} payment />;
 }
 
-export function TrackOrderPage({ id }: { id?: string }) {
+export function TrackOrderPage({ id, backToOrders = false }: { id?: string; backToOrders?: boolean }) {
   const { fixture } = useStorefront();
-  return fixture ? <DemoTracking id={id} /> : <LiveOrder id={id} />;
+  return fixture ? <DemoTracking id={id} /> : <LiveOrder id={id} backToOrders={backToOrders} />;
 }

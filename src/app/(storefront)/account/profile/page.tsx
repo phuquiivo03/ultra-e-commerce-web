@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { requireCustomer, customerDisplay } from "@/lib/auth/server";
 import { ProfileForm } from "@/components/auth/profile-form";
 import { CustomerIdentity } from "@/components/auth/customer-identity";
@@ -12,6 +13,7 @@ export default async function Profile() {
       <h1>Thông tin tài khoản</h1>
       <p>Quản lý thông tin liên hệ và địa chỉ nhận hàng mặc định.</p>
       <CustomerIdentity customer={customerDisplay(customer)} />
+      <p className="profile-orders-link"><Link className="text-link" href="/account/orders">Xem đơn hàng của tôi →</Link></p>
       <ProfileForm initialValues={{ full_name: customer.profile!.full_name!, phone: customer.profile!.phone!, address: customer.profile!.address! }} />
       <div className="auth-switch"><SignOut /></div>
     </section>

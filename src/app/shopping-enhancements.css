@@ -1247,6 +1247,7 @@
 .order-page {
   max-width: 1180px;
 }
+.order-back-link { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 22px; }
 .order-page-header {
   display: flex;
   align-items: flex-start;

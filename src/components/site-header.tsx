@@ -27,7 +27,7 @@ export async function SiteHeader() {
             </p>
             <div className="utility-bar__links">
               <a href="#footer">Trợ giúp</a>
-              <Link href="/track-order">Theo dõi đơn hàng</Link>
+              <Link href={customer ? "/account/orders" : "/track-order"}>{customer ? "Đơn hàng của tôi" : "Theo dõi đơn hàng"}</Link>
               {customer ? <Link href="/account/profile">Tài khoản của tôi</Link> : <LoginLink>Đăng nhập</LoginLink>}
             </div>
           </div>

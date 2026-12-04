@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { TrackOrderPage } from "@/components/shopping/order-pages";
+import { getCustomer } from "@/lib/auth/server";
 export const metadata: Metadata = {
   title: "Theo dõi đơn hàng | Mạch Mở",
   robots: { index: false },
@@ -9,6 +10,6 @@ export default async function Page({
 }: {
   params: Promise<{ orderId: string }>;
 }) {
-  const { orderId } = await params;
-  return <TrackOrderPage id={orderId} />;
+  const [{ orderId }, customer] = await Promise.all([params, getCustomer()]);
+  return <TrackOrderPage id={orderId} backToOrders={Boolean(customer)} />;
 }

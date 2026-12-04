@@ -1,0 +1,15 @@
+{
+  "checks": [
+    "Real Supabase queries isolate order owners A/B",
+    "Anonymous users return to their filtered orders after login",
+    "A different account sees an empty state and cannot open another owner's details",
+    "Newest orders display product snapshots, totals, statuses, counts and pagination",
+    "Responsive list fits desktop, tablet and phone viewports",
+    "Order list has no serious or critical accessibility violations",
+    "Status, product-name and full order-code searches return matching orders with all items intact",
+    "Search reset, pagination and reload preserve the expected URL state",
+    "Clicking an order opens its existing detail page with a return link",
+    "Signed-in account menu includes order history"
+  ],
+  "errors": []
+}

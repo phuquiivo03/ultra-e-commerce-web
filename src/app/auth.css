@@ -34,6 +34,7 @@
 .customer-identity .customer-avatar { width: 44px; height: 44px; }
 .account-page { padding-block: 40px 64px; }
 .account-page .auth-card { margin-inline: auto; }
+.auth-card > .profile-orders-link { margin: 18px 0 0; font-size: 13px; }
 .account-menu { position: relative; }
 .account-name { max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .account-menu__panel { position: absolute; z-index: 60; right: 0; top: calc(100% + 12px); width: 240px; padding: 8px; background: var(--background); border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 8px 24px color-mix(in srgb, var(--foreground) 8%, transparent); }

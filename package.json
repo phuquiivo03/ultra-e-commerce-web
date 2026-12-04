@@ -13,6 +13,7 @@
     "test:catalog:responsive": "node scripts/validate-catalog-responsive.mjs",
     "test:pdp:browser": "node scripts/validate-product-detail.mjs",
     "test:shopping:browser": "node scripts/validate-shopping.mjs",
+    "test:orders:browser": "node scripts/validate-account-orders.mjs",
     "db:audit": "node scripts/audit-database.mjs",
     "db:seed": "tsx scripts/seed-catalog.ts",
     "test:db": "node scripts/test-database.mjs",
