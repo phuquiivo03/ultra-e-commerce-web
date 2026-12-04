@@ -41,7 +41,7 @@ export async function sendEmail(
   const { idempotencyKey, ...message } = input;
   const payload = {
     ...message,
-    from: from || "Mạch Mở <onboarding@resend.dev>",
+    from: from || "Ultra Store <noreply@devqsaur.click>",
     replyTo:
       input.replyTo ?? (process.env.RESEND_REPLY_TO?.trim() || undefined),
   };

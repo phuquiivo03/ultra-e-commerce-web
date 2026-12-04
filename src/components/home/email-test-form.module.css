@@ -1,0 +1,73 @@
+.panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--muted);
+}
+
+.copy h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.copy p {
+  margin: 0;
+}
+
+.form {
+  flex: 0 1 480px;
+  min-width: 0;
+}
+
+.fields {
+  display: flex;
+  gap: 8px;
+}
+
+.fields input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--background);
+  font-size: 16px;
+}
+
+.fields button {
+  flex-shrink: 0;
+}
+
+.fields button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.hint,
+.notice {
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+
+.notice {
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .panel {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .form {
+    flex-basis: auto;
+  }
+}

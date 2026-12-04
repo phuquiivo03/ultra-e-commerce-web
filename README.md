@@ -29,6 +29,8 @@ Email gửi tới địa chỉ khách nhập ở checkout, dùng thông tin ngư
 
 `src/lib/email/send-email.ts` là module gửi mail dùng chung, nhận nội dung `subject`, `html`, `text`, người nhận `to`, cùng các tùy chọn `from`, `replyTo`, `tags`, `idempotencyKey`; module này chỉ được import từ server. Mẫu email thuần nằm ở `src/lib/email/templates/`, còn nghiệp vụ gửi xác nhận nằm ở `src/lib/server/order-email.ts`. Các use case mới có thể thêm template riêng rồi gọi `sendEmail()` mà không phụ thuộc checkout.
 
+Khi chạy `npm run dev`, trang chủ có form **Gửi thử email** bên dưới phần tiện ích. Nhập email và bấm **Gửi thử** để kiểm tra trực tiếp qua module gửi mail dùng chung; form báo thành công hoặc lỗi cấu hình ngay tại chỗ. API `/api/email/test` chỉ nhận yêu cầu từ cùng máy chủ local trong development và trả 404 khi chạy production hoặc trên Vercel.
+
 Email chạy qua Next.js `after()` với tối đa 3 lần gửi cho lỗi tạm thời và timeout 5 giây mỗi lần. Khóa `order-confirmation/<order-id>` ngăn email trùng khi checkout được gửi lại trong cửa sổ 24 giờ của Resend. Đây là tác vụ nền trong request, chưa có hàng đợi bền vững: nếu tiến trình bị dừng hoặc hết lượt thử, cần gọi lại nghiệp vụ gửi phía server; gửi lại sau 24 giờ có thể tạo email mới. Không có API gửi mail công khai.
 
 ## Cấu trúc chính

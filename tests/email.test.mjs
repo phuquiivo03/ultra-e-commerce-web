@@ -439,3 +439,144 @@ test("checkout schedules email only after successful order creation and returns 
     }
   }
 });
+
+const runtimePolicy = loadLocalTypeScript("src/lib/server/runtime-policy.ts");
+
+function emailTestEndpoint({ environment = {}, send } = {}) {
+  const deliveries = [];
+  class RequestError extends Error {
+    constructor(message, status = 400) {
+      super(message);
+      this.status = status;
+    }
+  }
+  const route = loadServerModule(
+    "src/app/api/email/test/route.ts",
+    {
+      "next/server": { NextResponse: { json: Response.json } },
+      "@/lib/server/runtime-policy": runtimePolicy,
+      "@/lib/server/security": {
+        RequestError,
+        readJson: (request) => request.json(),
+        privateHeaders: { "Cache-Control": "private, no-store, max-age=0" },
+      },
+      "@/lib/email/send-email": {
+        EmailDeliveryError,
+        sendEmail: async (input) => {
+          deliveries.push(input);
+          return send ? send(input) : { id: "test-email-1" };
+        },
+      },
+    },
+    { NODE_ENV: "development", ...environment },
+  );
+  return { ...route, deliveries };
+}
+
+function emailTestRequest({
+  url = "http://localhost:3000/api/email/test",
+  origin = "http://localhost:3000",
+  contentType = "application/json",
+  body = { email: " delivered@resend.dev " },
+} = {}) {
+  return new Request(url, {
+    method: "POST",
+    headers: {
+      ...(origin ? { Origin: origin } : {}),
+      "Content-Type": contentType,
+    },
+    body: JSON.stringify(body),
+  });
+}
+
+test("manual test endpoint sends through the shared transport with a fresh retry key", async () => {
+  const route = emailTestEndpoint();
+  const response = await route.POST(emailTestRequest());
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { id: "test-email-1" });
+  assert.equal(
+    response.headers.get("cache-control"),
+    "private, no-store, max-age=0",
+  );
+  assert.equal(route.deliveries[0].to, "delivered@resend.dev");
+  assert.match(route.deliveries[0].subject, /thử nghiệm/);
+  assert.match(
+    route.deliveries[0].idempotencyKey,
+    /^test-email\/[a-f0-9-]{36}$/,
+  );
+  await route.POST(emailTestRequest());
+  assert.notEqual(
+    route.deliveries[0].idempotencyKey,
+    route.deliveries[1].idempotencyKey,
+  );
+});
+
+test("manual test endpoint rejects hosted and production runtimes before sending", async () => {
+  for (const environment of [
+    { NODE_ENV: "production" },
+    { NODE_ENV: "test" },
+    { VERCEL: "1" },
+  ]) {
+    const route = emailTestEndpoint({ environment });
+    assert.equal((await route.POST(emailTestRequest())).status, 404);
+    assert.equal(route.deliveries.length, 0);
+  }
+  const route = emailTestEndpoint();
+  assert.equal(
+    (
+      await route.POST(
+        emailTestRequest({
+          url: "https://example.com/api/email/test",
+          origin: "https://example.com",
+        }),
+      )
+    ).status,
+    404,
+  );
+  assert.equal(route.deliveries.length, 0);
+});
+
+test("manual test endpoint rejects cross-origin, missing origin and malformed input", async () => {
+  for (const [input, status] of [
+    [{ origin: "https://attacker.example" }, 403],
+    [{ origin: "http://localhost:3001" }, 403],
+    [{ origin: "" }, 403],
+    [{ contentType: "text/plain" }, 415],
+    [{ body: { email: ["delivered@resend.dev"] } }, 400],
+  ]) {
+    const route = emailTestEndpoint();
+    assert.equal((await route.POST(emailTestRequest(input))).status, status);
+    assert.equal(route.deliveries.length, 0);
+  }
+});
+
+test("manual test endpoint reports actionable delivery errors without leaking private details", async () => {
+  for (const [error, expectedStatus, expectedMessage] of [
+    [new EmailDeliveryError("missing_api_key"), 502, /RESEND_API_KEY/],
+    [
+      new EmailDeliveryError("validation_error", 403),
+      502,
+      /onboarding@resend.dev/,
+    ],
+    [new EmailDeliveryError("invalid_recipient"), 400, /email hợp lệ/],
+    [
+      new Error("secret credential and private recipient"),
+      502,
+      /Vui lòng thử lại/,
+    ],
+  ]) {
+    const route = emailTestEndpoint({
+      send: async () => {
+        throw error;
+      },
+    });
+    const response = await route.POST(emailTestRequest());
+    assert.equal(response.status, expectedStatus);
+    const body = await response.json();
+    assert.match(body.error, expectedMessage);
+    assert.doesNotMatch(
+      JSON.stringify(body),
+      /secret credential|private recipient/,
+    );
+  }
+});

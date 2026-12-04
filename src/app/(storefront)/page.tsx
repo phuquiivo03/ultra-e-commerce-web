@@ -5,6 +5,7 @@ import { HeroSection } from "@/components/home/hero-section";
 import { LabFeature } from "@/components/home/lab-feature";
 import { ProductShelf } from "@/components/home/product-shelf";
 import { ServiceStrip } from "@/components/home/service-strip";
+import { EmailTestForm } from "@/components/home/email-test-form";
 import { ProductCard } from "@/components/product-card";
 import { Icon } from "@/components/ui/icon";
 import { categoryHref } from "@/data/storefront";
@@ -44,6 +45,9 @@ export default async function HomePage({
         categories={categoryTree(categories)}
       />
       <ServiceStrip />
+      {/* {process.env.NODE_ENV === "development" && process.env.VERCEL !== "1" ? (
+        <EmailTestForm />
+      ) : null} */}
       <ProductShelf
         products={products}
         query={single(params.q)}
