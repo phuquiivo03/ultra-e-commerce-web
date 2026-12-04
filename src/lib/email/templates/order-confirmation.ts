@@ -40,89 +40,1015 @@ const orderDate = new Intl.DateTimeFormat("vi-VN", {
   timeZone: "Asia/Ho_Chi_Minh",
 });
 
+
 export function orderConfirmationEmail(
   order: OrderConfirmationData,
 ): EmailContent {
-  const subject = `Mạch Mở — Xác nhận đơn hàng ${order.code}`;
+  const subject = `[Mạch Ultra] Xác nhận đơn hàng – ${order.code}`;
   const createdAt = orderDate.format(new Date(order.createdAt));
-  const payment =
-    order.paymentMethod === "cod"
-      ? "Thanh toán khi nhận hàng (COD)."
-      : "Chuyển khoản ngân hàng. Đơn hàng sẽ được xử lý sau khi xác nhận thanh toán.";
+
+  // Email design tokens
+  const colors = {
+    brand: "#172c42",
+    accent: "#c2410c",
+    accentLight: "#fff7ed",
+    background: "#f3f4f6",
+    surface: "#ffffff",
+    surfaceMuted: "#f8fafc",
+    text: "#1f2937",
+    muted: "#64748b",
+    border: "#e2e8f0",
+    success: "#15803d",
+    successLight: "#f0fdf4",
+    warning: "#92400e",
+    warningLight: "#fef3c7",
+  };
+
+  const isCOD = order.paymentMethod === "cod";
+
+  const payment = isCOD
+    ? "Thanh toán khi nhận hàng (COD)"
+    : "Chuyển khoản ngân hàng";
+
+  const paymentDescription = isCOD
+    ? `Bạn sẽ thanh toán ${currency.format(order.total)} khi nhận hàng.`
+    : "Đơn hàng sẽ được xử lý sau khi xác nhận thanh toán.";
+
+  const totalQuantity = order.items.reduce(
+    (sum, item) => sum + item.quantity,
+    0,
+  );
+
   const totals = [
-    ["Tạm tính", currency.format(order.subtotal)],
-    ["Phí vận chuyển", currency.format(order.shippingFee)],
-    ["Giảm giá", currency.format(order.discount)],
-    ["Tổng cộng", currency.format(order.total)],
+    {
+      label: "Tạm tính",
+      amount: currency.format(order.subtotal),
+    },
+    {
+      label: "Phí vận chuyển",
+      amount: currency.format(order.shippingFee),
+    },
+    ...(order.discount > 0
+      ? [
+          {
+            label: "Giảm giá",
+            amount: `-${currency.format(order.discount)}`,
+          },
+        ]
+      : []),
   ];
+
+  const hasMeaningfulVariant = (variant?: string | null) =>
+    Boolean(
+      variant?.trim() &&
+        !["mặc định", "default"].includes(
+          variant.trim().toLowerCase(),
+        ),
+    );
+
+  // Plain-text email
   const text = [
+    "ĐẶT HÀNG THÀNH CÔNG!",
+    "",
     `Xin chào ${order.customerName},`,
-    "Mạch Mở đã nhận được đơn hàng của bạn. Cảm ơn bạn đã mua sắm!",
+    "",
+    "Cảm ơn bạn đã lựa chọn Mạch Ultra.",
+    "Đơn hàng của bạn đã được ghi nhận và đang chờ xác nhận.",
+    "",
     `Mã đơn hàng: ${order.code}`,
     `Ngày đặt hàng: ${createdAt}`,
     "",
-    "Sản phẩm:",
+    "CHI TIẾT ĐƠN HÀNG",
+    `${order.items.length} mặt hàng · ${totalQuantity} sản phẩm`,
+    "",
     ...order.items.map((item) =>
       [
         item.name,
-        item.variant,
+        hasMeaningfulVariant(item.variant)
+          ? item.variant
+          : null,
         item.sku ? `SKU: ${item.sku}` : null,
-        `${item.quantity} × ${currency.format(item.unitPrice)} = ${currency.format(item.unitPrice * item.quantity)}`,
+        `${item.quantity} × ${currency.format(item.unitPrice)}`,
+        `Thành tiền: ${currency.format(item.unitPrice * item.quantity)}`,
       ]
         .filter(Boolean)
         .join(" · "),
     ),
     "",
-    ...totals.map(([label, amount]) => `${label}: ${amount}`),
+    ...totals.map(
+      ({ label, amount }) => `${label}: ${amount}`,
+    ),
+    `Tổng thanh toán: ${currency.format(order.total)}`,
     "",
+    "THÔNG TIN NHẬN HÀNG",
     `Người nhận: ${order.customerName}`,
     `Số điện thoại: ${order.phone}`,
-    `Địa chỉ giao hàng: ${order.address}`,
-    `Phương thức thanh toán: ${payment}`,
+    `Địa chỉ: ${order.address}`,
+    "",
+    "THÔNG TIN THANH TOÁN",
+    payment,
+    paymentDescription,
+    "",
+    "ĐIỀU GÌ SẼ XẢY RA TIẾP THEO?",
+    "1. Xác nhận đơn hàng.",
+    "2. Chuẩn bị và đóng gói sản phẩm.",
+    "3. Giao hàng đến bạn.",
     "",
     "Vui lòng giữ mã đơn hàng để liên hệ khi cần hỗ trợ.",
-    "Mạch Mở",
+    "",
+    "Cảm ơn bạn đã đồng hành cùng Mạch Ultra!",
+    "Mạch Ultra — Ý tưởng của bạn, bắt đầu từ đây.",
   ].join("\n");
 
+  // Product rows
   const rows = order.items
     .map(
       (item) => `
-    <tr>
-      <td style="padding:12px 8px;border-bottom:1px solid #e5e7eb">
-        <strong>${escapeHtml(item.name)}</strong>
-        ${item.variant ? `<br><span>${escapeHtml(item.variant)}</span>` : ""}
-        ${item.sku ? `<br><small>SKU: ${escapeHtml(item.sku)}</small>` : ""}
-      </td>
-      <td style="padding:12px 8px;border-bottom:1px solid #e5e7eb;text-align:center">${item.quantity}</td>
-      <td style="padding:12px 8px;border-bottom:1px solid #e5e7eb;text-align:right">${currency.format(item.unitPrice)}</td>
-      <td style="padding:12px 8px;border-bottom:1px solid #e5e7eb;text-align:right">${currency.format(item.unitPrice * item.quantity)}</td>
-    </tr>`,
+        <tr>
+          <td style="
+            padding:16px 0;
+            border-bottom:1px solid ${colors.border};
+          ">
+            <table
+              role="presentation"
+              width="100%"
+              cellpadding="0"
+              cellspacing="0"
+              border="0"
+            >
+              <tr>
+                <td style="
+                  vertical-align:top;
+                  padding-right:12px;
+                  word-break:break-word;
+                ">
+                  <p style="
+                    margin:0 0 4px;
+                    font-size:14px;
+                    font-weight:700;
+                    line-height:1.5;
+                    color:${colors.text};
+                  ">
+                    ${escapeHtml(item.name)}
+                  </p>
+
+                  ${
+                    hasMeaningfulVariant(item.variant)
+                      ? `
+                        <p style="
+                          margin:0 0 4px;
+                          font-size:12px;
+                          color:${colors.muted};
+                        ">
+                          ${escapeHtml(item.variant!)}
+                        </p>
+                      `
+                      : ""
+                  }
+
+                  ${
+                    item.sku
+                      ? `
+                        <p style="
+                          margin:0 0 4px;
+                          font-size:12px;
+                          color:${colors.muted};
+                        ">
+                          SKU: ${escapeHtml(item.sku)}
+                        </p>
+                      `
+                      : ""
+                  }
+
+                  <p style="
+                    margin:6px 0 0;
+                    font-size:13px;
+                    color:${colors.muted};
+                  ">
+                    ${item.quantity} ×
+                    ${currency.format(item.unitPrice)}
+                  </p>
+                </td>
+
+                <td
+                  width="112"
+                  align="right"
+                  valign="top"
+                  style="
+                    font-size:14px;
+                    font-weight:700;
+                    white-space:nowrap;
+                    color:${colors.text};
+                  "
+                >
+                  ${currency.format(
+                    item.unitPrice * item.quantity,
+                  )}
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      `,
     )
     .join("");
 
+  // Price breakdown
+  const totalRows = totals
+    .map(
+      ({ label, amount }) => `
+        <tr>
+          <td style="
+            padding:6px 0;
+            font-size:13px;
+            color:${colors.muted};
+          ">
+            ${label}
+          </td>
+          <td align="right" style="
+            padding:6px 0;
+            font-size:14px;
+            font-weight:600;
+            white-space:nowrap;
+            color:${colors.text};
+          ">
+            ${amount}
+          </td>
+        </tr>
+      `,
+    )
+    .join("");
+
+  // Reusable next-step row
+  const renderStep = (
+    number: number,
+    title: string,
+    description: string,
+  ) => `
+    <tr>
+      <td
+        width="42"
+        valign="top"
+        style="padding:8px 0;"
+      >
+        <table
+          role="presentation"
+          cellpadding="0"
+          cellspacing="0"
+          border="0"
+        >
+          <tr>
+            <td
+              width="30"
+              height="30"
+              align="center"
+              valign="middle"
+              bgcolor="${colors.accentLight}"
+              style="
+                border-radius:50%;
+                font-size:13px;
+                font-weight:700;
+                color:${colors.accent};
+              "
+            >
+              ${number}
+            </td>
+          </tr>
+        </table>
+      </td>
+
+      <td style="padding:8px 0;">
+        <p style="
+          margin:0 0 3px;
+          font-size:14px;
+          font-weight:700;
+          color:${colors.text};
+        ">
+          ${title}
+        </p>
+
+        <p style="
+          margin:0;
+          font-size:12px;
+          line-height:1.6;
+          color:${colors.muted};
+        ">
+          ${description}
+        </p>
+      </td>
+    </tr>
+  `;
+
   const html = `<!doctype html>
 <html lang="vi">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(subject)}</title></head>
-<body style="margin:0;padding:24px 12px;background:#f3f4f6;color:#1f2937;font-family:Arial,sans-serif;font-size:14px;line-height:1.6">
-  <table role="presentation" style="width:100%;max-width:640px;margin:auto;background:#ffffff;border-radius:12px"><tr><td style="padding:24px">
-    <p style="color:#c2410c;font-size:20px;font-weight:bold">MẠCH MỞ</p>
-    <h1 style="font-size:24px">Đặt hàng thành công</h1>
-    <p>Xin chào ${escapeHtml(order.customerName)},</p>
-    <p>Mạch Mở đã nhận được đơn hàng của bạn. Cảm ơn bạn đã mua sắm!</p>
-    <p><strong>Mã đơn hàng:</strong> <span style="overflow-wrap:anywhere">${escapeHtml(order.code)}</span><br><strong>Ngày đặt hàng:</strong> ${escapeHtml(createdAt)}</p>
-    <h2 style="font-size:18px">Chi tiết đơn hàng</h2>
-    <table aria-label="Sản phẩm đã đặt" style="width:100%;border-collapse:collapse;font-size:13px">
-      <thead><tr style="background:#fff7ed"><th scope="col" style="padding:8px;text-align:left">Sản phẩm</th><th scope="col" style="padding:8px">SL</th><th scope="col" style="padding:8px;text-align:right">Đơn giá</th><th scope="col" style="padding:8px;text-align:right">Thành tiền</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table>
-    <table role="presentation" style="width:100%;margin-top:16px">${totals.map(([label, amount]) => `<tr><td style="padding:4px 8px">${label}</td><td style="padding:4px 8px;text-align:right;font-weight:bold">${amount}</td></tr>`).join("")}</table>
-    <h2 style="font-size:18px">Thông tin giao hàng</h2>
-    <p>${escapeHtml(order.customerName)}<br>${escapeHtml(order.phone)}<br>${escapeHtml(order.address)}</p>
-    <p><strong>Phương thức thanh toán:</strong> ${payment}</p>
-    <p style="margin-top:24px;color:#6b7280">Vui lòng giữ mã đơn hàng để liên hệ khi cần hỗ trợ.</p>
-  </td></tr></table>
+<head>
+  <meta charset="utf-8">
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  >
+  <meta
+    name="x-apple-disable-message-reformatting"
+  >
+  <title>${escapeHtml(subject)}</title>
+
+  <style>
+    body, table, td, p, a {
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    table {
+      border-spacing: 0;
+    }
+
+    @media only screen and (max-width: 480px) {
+      .outer-padding {
+        padding: 12px 8px !important;
+      }
+
+      .content-padding {
+        padding: 20px 16px !important;
+      }
+
+      .email-heading {
+        font-size: 23px !important;
+      }
+
+      .order-code {
+        font-size: 12px !important;
+      }
+
+      .total-amount {
+        font-size: 21px !important;
+      }
+    }
+  </style>
+</head>
+
+<body style="
+  margin:0;
+  padding:0;
+  background:${colors.background};
+  color:${colors.text};
+  font-family:Arial,Helvetica,sans-serif;
+  font-size:14px;
+  line-height:1.6;
+  -webkit-text-size-adjust:100%;
+">
+
+  <!-- Hidden email preheader -->
+  <div style="
+    display:none;
+    max-height:0;
+    max-width:0;
+    overflow:hidden;
+    opacity:0;
+    color:transparent;
+    mso-hide:all;
+  ">
+    Đơn hàng của bạn đã được ghi nhận.
+    Cảm ơn bạn đã lựa chọn Mạch Ultra!
+  </div>
+
+  <table
+    role="presentation"
+    width="100%"
+    cellpadding="0"
+    cellspacing="0"
+    border="0"
+    bgcolor="${colors.background}"
+  >
+    <tr>
+      <td
+        align="center"
+        class="outer-padding"
+        style="padding:32px 12px;"
+      >
+
+        <!-- Main email container -->
+        <table
+          role="presentation"
+          width="100%"
+          cellpadding="0"
+          cellspacing="0"
+          border="0"
+          bgcolor="${colors.surface}"
+          style="
+            max-width:600px;
+            border-radius:12px;
+            border:1px solid ${colors.border};
+            overflow:hidden;
+          "
+        >
+
+          <!-- Brand header -->
+          <tr>
+            <td
+              align="center"
+              bgcolor="${colors.brand}"
+              style="
+                padding:26px 24px;
+                border-radius:12px 12px 0 0;
+              "
+            >
+              <p style="
+                margin:0;
+                font-size:26px;
+                font-weight:800;
+                letter-spacing:2px;
+                color:#ffffff;
+              ">
+                MẠCH<span style="color:#fdba74;">MỞ</span>
+              </p>
+
+              <p style="
+                margin:4px 0 0;
+                font-size:11px;
+                letter-spacing:1px;
+                color:#cbd5e1;
+              ">
+                LINH KIỆN ĐIỆN TỬ
+              </p>
+            </td>
+          </tr>
+
+          <!-- Accent line -->
+          <tr>
+            <td
+              height="4"
+              bgcolor="${colors.accent}"
+              style="font-size:0;line-height:0;"
+            >
+              &nbsp;
+            </td>
+          </tr>
+
+          <!-- Confirmation hero -->
+          <tr>
+            <td
+              align="center"
+              class="content-padding"
+              style="padding:32px 28px 20px;"
+            >
+              <table
+                role="presentation"
+                cellpadding="0"
+                cellspacing="0"
+                border="0"
+                align="center"
+              >
+                <tr>
+                  <td
+                    width="64"
+                    height="64"
+                    align="center"
+                    valign="middle"
+                    bgcolor="${colors.successLight}"
+                    style="
+                      border-radius:50%;
+                      color:${colors.success};
+                      font-size:32px;
+                      font-weight:700;
+                    "
+                  >
+                    &#10003;
+                  </td>
+                </tr>
+              </table>
+
+              <h1
+                class="email-heading"
+                style="
+                  margin:16px 0 6px;
+                  font-size:28px;
+                  font-weight:800;
+                  line-height:1.3;
+                  color:${colors.brand};
+                "
+              >
+                Đặt hàng thành công!
+              </h1>
+
+              <p style="
+                margin:0;
+                font-size:14px;
+                color:${colors.muted};
+              ">
+                Cảm ơn bạn đã lựa chọn Mạch Ultra.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Main content -->
+          <tr>
+            <td
+              class="content-padding"
+              style="padding:8px 28px 28px;"
+            >
+
+              <!-- Greeting -->
+              <p style="
+                margin:0 0 10px;
+                font-size:14px;
+              ">
+                Xin chào
+                <strong>${escapeHtml(order.customerName)}</strong>,
+              </p>
+
+              <p style="
+                margin:0 0 24px;
+                font-size:14px;
+                line-height:1.8;
+                color:${colors.muted};
+              ">
+                Mạch Ultra đã nhận được đơn hàng của bạn.
+                Chúng tôi sẽ kiểm tra và chuẩn bị các linh kiện
+                để gửi đến bạn sớm nhất.
+              </p>
+
+              <!-- Order reference card -->
+              <table
+                role="presentation"
+                width="100%"
+                cellpadding="0"
+                cellspacing="0"
+                border="0"
+                bgcolor="${colors.surfaceMuted}"
+                style="
+                  border:1px solid ${colors.border};
+                  border-radius:8px;
+                "
+              >
+                <tr>
+                  <td style="padding:16px;">
+                    <p style="
+                      margin:0 0 6px;
+                      font-size:11px;
+                      font-weight:700;
+                      letter-spacing:1px;
+                      color:${colors.muted};
+                    ">
+                      MÃ ĐƠN HÀNG
+                    </p>
+
+                    <p
+                      class="order-code"
+                      style="
+                        margin:0 0 14px;
+                        font-size:14px;
+                        font-weight:700;
+                        font-family:Consolas,monospace;
+                        word-break:break-all;
+                        overflow-wrap:anywhere;
+                        color:${colors.brand};
+                      "
+                    >
+                      ${escapeHtml(order.code)}
+                    </p>
+
+                    <table
+                      role="presentation"
+                      width="100%"
+                      cellpadding="0"
+                      cellspacing="0"
+                      border="0"
+                      style="
+                        border-top:1px solid ${colors.border};
+                      "
+                    >
+                      <tr>
+                        <td style="
+                          padding-top:12px;
+                          font-size:12px;
+                          color:${colors.muted};
+                        ">
+                          Ngày đặt hàng
+                        </td>
+
+                        <td align="right" style="
+                          padding-top:12px;
+                          font-size:12px;
+                          font-weight:600;
+                        ">
+                          ${escapeHtml(createdAt)}
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td style="
+                          padding-top:10px;
+                          font-size:12px;
+                          color:${colors.muted};
+                        ">
+                          Trạng thái
+                        </td>
+
+                        <td align="right" style="padding-top:10px;">
+                          <span style="
+                            display:inline-block;
+                            padding:4px 10px;
+                            background:${colors.warningLight};
+                            color:${colors.warning};
+                            font-size:11px;
+                            font-weight:700;
+                            border-radius:4px;
+                          ">
+                            Chờ xác nhận
+                          </span>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Product section -->
+              <h2 style="
+                margin:28px 0 4px;
+                font-size:18px;
+                font-weight:700;
+                color:${colors.brand};
+              ">
+                Chi tiết đơn hàng
+              </h2>
+
+              <p style="
+                margin:0 0 14px;
+                font-size:12px;
+                color:${colors.muted};
+              ">
+                ${order.items.length} mặt hàng
+                &middot;
+                ${totalQuantity} sản phẩm
+              </p>
+
+              <table
+                role="presentation"
+                width="100%"
+                cellpadding="0"
+                cellspacing="0"
+                border="0"
+              >
+                <tr>
+                  <td
+                    bgcolor="${colors.accentLight}"
+                    style="
+                      padding:10px 12px;
+                      border-radius:4px;
+                    "
+                  >
+                    <table
+                      role="presentation"
+                      width="100%"
+                      cellpadding="0"
+                      cellspacing="0"
+                      border="0"
+                    >
+                      <tr>
+                        <td style="
+                          font-size:12px;
+                          font-weight:700;
+                          color:${colors.accent};
+                        ">
+                          Sản phẩm
+                        </td>
+
+                        <td align="right" style="
+                          font-size:12px;
+                          font-weight:700;
+                          color:${colors.accent};
+                        ">
+                          Thành tiền
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                ${rows}
+              </table>
+
+              <!-- Price summary -->
+              <table
+                role="presentation"
+                width="100%"
+                cellpadding="0"
+                cellspacing="0"
+                border="0"
+                bgcolor="${colors.surfaceMuted}"
+                style="
+                  margin-top:20px;
+                  border:1px solid ${colors.border};
+                  border-radius:8px;
+                "
+              >
+                <tr>
+                  <td style="padding:16px;">
+                    <table
+                      role="presentation"
+                      width="100%"
+                      cellpadding="0"
+                      cellspacing="0"
+                      border="0"
+                    >
+                      ${totalRows}
+
+                      <tr>
+                        <td
+                          colspan="2"
+                          style="padding:10px 0;"
+                        >
+                          <div style="
+                            height:1px;
+                            background:${colors.border};
+                            font-size:0;
+                          ">
+                            &nbsp;
+                          </div>
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td style="
+                          font-size:14px;
+                          font-weight:700;
+                          color:${colors.brand};
+                        ">
+                          Tổng thanh toán
+                        </td>
+
+                        <td
+                          align="right"
+                          class="total-amount"
+                          style="
+                            font-size:25px;
+                            font-weight:800;
+                            color:${colors.accent};
+                            white-space:nowrap;
+                          "
+                        >
+                          ${currency.format(order.total)}
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Shipping information -->
+              <h2 style="
+                margin:28px 0 12px;
+                font-size:18px;
+                color:${colors.brand};
+              ">
+                Thông tin nhận hàng
+              </h2>
+
+              <table
+                role="presentation"
+                width="100%"
+                cellpadding="0"
+                cellspacing="0"
+                border="0"
+                style="
+                  border:1px solid ${colors.border};
+                  border-radius:8px;
+                "
+              >
+                <tr>
+                  <td style="padding:16px;">
+                    <p style="
+                      margin:0 0 3px;
+                      font-size:12px;
+                      color:${colors.muted};
+                    ">
+                      Người nhận
+                    </p>
+
+                    <p style="
+                      margin:0 0 12px;
+                      font-size:14px;
+                      font-weight:700;
+                    ">
+                      ${escapeHtml(order.customerName)}
+                    </p>
+
+                    <p style="
+                      margin:0 0 3px;
+                      font-size:12px;
+                      color:${colors.muted};
+                    ">
+                      Số điện thoại
+                    </p>
+
+                    <p style="
+                      margin:0 0 12px;
+                      font-size:14px;
+                    ">
+                      ${escapeHtml(order.phone)}
+                    </p>
+
+                    <p style="
+                      margin:0 0 3px;
+                      font-size:12px;
+                      color:${colors.muted};
+                    ">
+                      Địa chỉ giao hàng
+                    </p>
+
+                    <p style="
+                      margin:0;
+                      font-size:14px;
+                      line-height:1.7;
+                      word-break:break-word;
+                    ">
+                      ${escapeHtml(order.address)}
+                    </p>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Payment information -->
+              <h2 style="
+                margin:24px 0 12px;
+                font-size:18px;
+                color:${colors.brand};
+              ">
+                Thông tin thanh toán
+              </h2>
+
+              <table
+                role="presentation"
+                width="100%"
+                cellpadding="0"
+                cellspacing="0"
+                border="0"
+                style="
+                  border:1px solid ${colors.border};
+                  border-radius:8px;
+                "
+              >
+                <tr>
+                  <td style="padding:16px;">
+                    <p style="
+                      margin:0 0 4px;
+                      font-size:14px;
+                      font-weight:700;
+                      color:${colors.text};
+                    ">
+                      ${escapeHtml(payment)}
+                    </p>
+
+                    <p style="
+                      margin:0;
+                      font-size:13px;
+                      line-height:1.7;
+                      color:${colors.muted};
+                    ">
+                      ${escapeHtml(paymentDescription)}
+                    </p>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Next steps -->
+              <h2 style="
+                margin:28px 0 8px;
+                font-size:18px;
+                color:${colors.brand};
+              ">
+                Điều gì sẽ xảy ra tiếp theo?
+              </h2>
+
+              <table
+                role="presentation"
+                width="100%"
+                cellpadding="0"
+                cellspacing="0"
+                border="0"
+              >
+                ${renderStep(
+                  1,
+                  "Xác nhận đơn hàng",
+                  "Mạch Ultra kiểm tra thông tin đơn hàng và tình trạng sản phẩm.",
+                )}
+
+                ${renderStep(
+                  2,
+                  "Chuẩn bị và đóng gói",
+                  "Các linh kiện được chuẩn bị và đóng gói để vận chuyển.",
+                )}
+
+                ${renderStep(
+                  3,
+                  "Giao hàng đến bạn",
+                  "Đơn hàng được bàn giao cho đơn vị vận chuyển.",
+                )}
+              </table>
+
+              <!-- Support -->
+              <table
+                role="presentation"
+                width="100%"
+                cellpadding="0"
+                cellspacing="0"
+                border="0"
+                style="
+                  margin-top:24px;
+                  border-top:1px solid ${colors.border};
+                "
+              >
+                <tr>
+                  <td
+                    align="center"
+                    style="padding:24px 8px 4px;"
+                  >
+                    <p style="
+                      margin:0 0 6px;
+                      font-size:15px;
+                      font-weight:700;
+                      color:${colors.brand};
+                    ">
+                      Bạn cần hỗ trợ?
+                    </p>
+
+                    <p style="
+                      margin:0;
+                      font-size:12px;
+                      line-height:1.8;
+                      color:${colors.muted};
+                    ">
+                      Vui lòng cung cấp mã đơn hàng khi liên hệ
+                      với Mạch Ultra để được hỗ trợ nhanh hơn.
+                    </p>
+
+                    <p style="
+                      margin:16px 0 0;
+                      font-size:13px;
+                      font-weight:600;
+                    ">
+                      Cảm ơn bạn đã đồng hành cùng Mạch Ultra!
+                    </p>
+                  </td>
+                </tr>
+              </table>
+
+            </td>
+          </tr>
+
+          <!-- Brand footer -->
+          <tr>
+            <td
+              align="center"
+              bgcolor="${colors.brand}"
+              style="
+                padding:26px 20px;
+                border-radius:0 0 12px 12px;
+              "
+            >
+              <p style="
+                margin:0 0 4px;
+                font-size:19px;
+                font-weight:800;
+                letter-spacing:1px;
+                color:#ffffff;
+              ">
+                MẠCH MỞ
+              </p>
+
+              <p style="
+                margin:0 0 16px;
+                font-size:12px;
+                color:#cbd5e1;
+              ">
+                Ý tưởng của bạn, bắt đầu từ đây.
+              </p>
+
+              <p style="
+                margin:0 0 4px;
+                font-size:11px;
+                color:#94a3b8;
+              ">
+                Đây là email tự động xác nhận đơn hàng.
+              </p>
+
+              <p style="
+                margin:0;
+                font-size:11px;
+                color:#94a3b8;
+              ">
+                &copy; ${new Date().getFullYear()} Mạch Ultra.
+                All rights reserved.
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
 </body>
 </html>`;
 
   return { subject, html, text };
 }
+
