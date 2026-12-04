@@ -148,7 +148,15 @@ try {
   assert.ok(accepted.accessProof?.length >= 43);
   assert.ok(!("phone" in accepted.order));
   await page.waitForURL("**/checkout/success/*");
-  await page.getByRole("heading", { name: /MM-/ }).waitFor();
+  await page.getByRole("heading", { name: "Đặt hàng thành công!" }).waitFor();
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.getByRole("button", { name: "Sao chép mã đơn hàng" }).click();
+  await page.getByRole("status").getByText("Đã sao chép mã đơn hàng").waitFor();
+  assert.equal(
+    await page.evaluate(() => navigator.clipboard.readText()),
+    accepted.order.code,
+    "copy action must use the complete order reference",
+  );
   assert.equal(
     await page.evaluate(() => localStorage.getItem("machmo.cart.v1")),
     cartBefore,
@@ -181,6 +189,10 @@ try {
   const own = await post("/api/orders/lookup", { code: accepted.order.code });
   assert.equal(own.status(), 200);
   assert.match(own.headers()["cache-control"], /no-store/);
+  const ownOrder = (await own.json()).order;
+  assert.equal(ownOrder.recipientName, "Local browser integration");
+  assert.equal(ownOrder.phone, "0900000000");
+  assert.match(ownOrder.address, /Local test address only/);
   const other = await browser.newContext();
   const denied = await post(
     "/api/orders/lookup",
@@ -194,6 +206,7 @@ try {
     other,
   );
   assert.equal(authorized.status(), 200);
+  assert.equal((await authorized.json()).order.phone, "0900000000");
   await other.close();
   checks.push("guest cookie/proof authorization; phone is not a credential");
   const cross = await context.request.post(base + "/api/checkout", {
@@ -211,6 +224,8 @@ try {
     fullPage: true,
   });
   await page.getByRole("button", { name: "Hủy đơn hàng", exact: true }).click();
+  await page.getByRole("dialog").waitFor();
+  await page.getByRole("button", { name: "Xác nhận hủy" }).click();
   await page.getByText("Đã hủy", { exact: true }).waitFor();
   const repeatedCancel = await post("/api/orders/cancel", {
     code: accepted.order.code,

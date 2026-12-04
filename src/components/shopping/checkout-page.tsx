@@ -237,11 +237,15 @@ export function CheckoutPageClient({ defaults }: { defaults?: Pick<CheckoutField
           saveAccessProof(result.order.code, result.accessProof);
         completeOrder(
           session,
-          result.order.items.map((i) => ({
-            variantId: i.variantId,
-            quantity: i.quantity,
-          })),
+          result.order.items.flatMap((i) =>
+            i.variantId ? [{ variantId: i.variantId, quantity: i.quantity }] : [],
+          ),
         );
+        try {
+          sessionStorage.setItem("machmo.created-order.v1", result.order.code);
+        } catch {
+          // The order is already committed; storage is only a one-time UI hint.
+        }
         router.push(
           payment === "cod"
             ? `/checkout/success/${result.order.code}`

@@ -424,7 +424,13 @@ try {
         await lookup(first.code, null, null, hash("wrong-proof")),
         null,
       );
-      assert.equal((await lookup(first.code, null, null, proof)).id, first.id);
+      const authorized = await lookup(first.code, null, null, proof);
+      assert.equal(authorized.id, first.id);
+      assert.equal(authorized.recipientName, body.name);
+      assert.equal(authorized.phone, body.phone);
+      assert.equal(authorized.address, "Test only address, Test ward, test");
+      assert.equal(authorized.canCancel, true);
+      assert.equal(authorized.shippingIsTest, true);
     },
   );
   await check(
@@ -531,6 +537,9 @@ try {
       ]);
       assert.equal((await cancel(first.code)).status, "cancelled");
       await cancel(first.code);
+      const refreshed = await lookup(first.code, null, scope, proof);
+      assert.equal(refreshed.status, "cancelled");
+      assert.equal(refreshed.canCancel, false);
       assert.equal(
         (
           await query("select stock from public.product_variants where id=$1", [

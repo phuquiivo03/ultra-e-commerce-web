@@ -25,14 +25,15 @@ export async function orderRoute(request: Request, cancel = false) {
       typeof body.proof === "string" && /^[A-Za-z0-9_-]{43}$/.test(body.proof)
         ? digest(body.proof)
         : null;
+    const orderAccessArgs = {
+      p_code: body.code,
+      p_actor_user: (user?.id ?? null) as unknown as string,
+      p_session_hash: (guest?.hash ?? null) as unknown as string,
+      p_proof_hash: proof as unknown as string,
+    };
     const { data, error } = await client.rpc(
       cancel ? "cancel_order" : "get_order",
-      {
-        p_code: body.code,
-        p_actor_user: (user?.id ?? null) as unknown as string,
-        p_session_hash: (guest?.hash ?? null) as unknown as string,
-        p_proof_hash: proof as unknown as string,
-      },
+      orderAccessArgs,
     );
     if (error) throw rpcError(error.message);
     if (!data)
@@ -40,7 +41,26 @@ export async function orderRoute(request: Request, cancel = false) {
         "Không tìm thấy đơn hàng hoặc bạn không có quyền truy cập.",
         404,
       );
-    return NextResponse.json({ order: data }, { headers: privateHeaders });
+    if (!cancel)
+      return NextResponse.json({ order: data }, { headers: privateHeaders });
+
+    // Cancellation remains in the transactional RPC. Re-read through the
+    // independently authorized details RPC so the response reflects the
+    // committed status and its cancellation eligibility.
+    const { data: updatedOrder, error: lookupError } = await client.rpc(
+      "get_order",
+      orderAccessArgs,
+    );
+    if (lookupError) throw rpcError(lookupError.message);
+    if (!updatedOrder)
+      throw new RequestError(
+        "Không tìm thấy đơn hàng hoặc bạn không có quyền truy cập.",
+        404,
+      );
+    return NextResponse.json(
+      { order: updatedOrder },
+      { headers: privateHeaders },
+    );
   } catch (error) {
     const e = publicError(error);
     return NextResponse.json(

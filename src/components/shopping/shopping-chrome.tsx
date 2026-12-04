@@ -16,7 +16,9 @@ export function ShoppingChrome({
 }) {
   const {fixture}=useStorefront();
   const path = usePathname();
-  const focused = path.startsWith("/checkout");
+  const focused = path === "/checkout" || path.startsWith("/checkout/");
+  const checkoutFinished = path.startsWith("/checkout/success/");
+  const currentStep = checkoutFinished ? 2 : 1;
   return (
     <>
       {focused ? (
@@ -46,17 +48,31 @@ export function ShoppingChrome({
             className="checkout-progress container"
             aria-label="Tiến trình mua hàng"
           >
-            <Link href="/cart">✓ Giỏ hàng</Link>
-            <span aria-hidden="true">—</span>
-            <span aria-current={path === "/checkout" ? "step" : undefined}>
-              ② Thanh toán
-            </span>
-            <span aria-hidden="true">—</span>
-            <span
-              aria-current={path.includes("/success/") ? "step" : undefined}
-            >
-              ③ Hoàn tất
-            </span>
+            <ol className="checkout-progress__steps">
+              {[
+                { label: "Giỏ hàng", icon: "shopping-bag" as const },
+                { label: "Thanh toán", icon: "credit-card" as const },
+                { label: "Hoàn tất", icon: "check" as const },
+              ].map((step, index) => {
+                const complete = index < currentStep;
+                const current = index === currentStep;
+                return (
+                  <li
+                    className={`checkout-progress__step${complete ? " is-complete" : ""}${current ? " is-current" : ""}`}
+                    aria-current={current ? "step" : undefined}
+                    key={step.label}
+                  >
+                    <span className="checkout-progress__marker">
+                      <Icon
+                        name={complete ? "check" : step.icon}
+                        size={15}
+                      />
+                    </span>
+                    <span>{step.label}</span>
+                  </li>
+                );
+              })}
+            </ol>
           </nav>
         </>
       ) : (
