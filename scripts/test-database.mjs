@@ -689,7 +689,13 @@ try {
     "delete from private.checkout_requests where order_id in(select order_id from public.order_items where product_id=$1)",
     [product],
   );
+  await query(
+    "delete from public.order_item_packing_checks where order_item_id in (select id from public.order_items where product_id=$1)",
+    [product],
+  );
   for (const table of [
+    "order_email_outbox",
+    "order_shipments",
     "order_notes",
     "order_payment_confirmations",
     "order_activity_logs",

@@ -15,6 +15,7 @@ import {
   type OrderRow,
 } from "@/lib/admin/orders/model";
 import { copyOrderReference, orderPost } from "./shared";
+import { ShipmentFields, shipmentPayload } from "./shipment";
 
 const compactStepLabels: Record<string, string> = {
   confirm: "Xác nhận",
@@ -200,7 +201,13 @@ type ActionOrder = Pick<
   | "total"
   | "version"
   | "inventory_status"
->;
+> & {
+  packed_at?: string | null;
+  customer_name?: string;
+  phone?: string;
+  address?: string;
+  shipping_name?: string | null;
+};
 export function OrderActions({
   order,
   capabilities,
@@ -222,7 +229,11 @@ export function OrderActions({
   const [message, setMessage] = useState("");
   const ref = useRef<HTMLDialogElement>(null);
   const step = nextSteps[order.status];
-  const blocked = operationBlock(order);
+  const blocked =
+    operationBlock(order) ??
+    (!compact && order.status === "packing" && !order.packed_at
+      ? "Hoàn tất kiểm hàng và đóng gói trước khi bàn giao."
+      : null);
   const canCancel = Boolean(
     capabilities["orders.cancel"] && cancellationAllowed(order),
   );
@@ -259,7 +270,9 @@ export function OrderActions({
           }
         : dialog === "cancel"
           ? { reason: String(data.get("reason") ?? "").trim() }
-          : {};
+          : dialog === "ship"
+            ? shipmentPayload(data)
+            : {};
     submitting.current = true;
     setBusy(true);
     setError("");
@@ -311,7 +324,9 @@ export function OrderActions({
       className={compact ? "oms-actions oms-actions--compact" : "oms-actions"}
       onClick={compact ? (event) => event.stopPropagation() : undefined}
     >
-      {step && capabilities[step.permission] ? (
+      {step &&
+      capabilities[step.permission] &&
+      (step.action !== "ship" || capabilities["orders.shipments.manage"]) ? (
         <button
           className={
             compact ? "admin-button admin-button--quiet" : "admin-button"
@@ -319,10 +334,16 @@ export function OrderActions({
           type="button"
           disabled={busy || Boolean(blocked)}
           title={blocked ?? undefined}
-          onClick={() => open(step.action)}
+          onClick={() =>
+            compact && step.action === "ship"
+              ? router.push(detailHref ?? `/admin/orders/${order.id}`)
+              : open(step.action)
+          }
         >
           {compact
-            ? (compactStepLabels[step.action] ?? step.label)
+            ? step.action === "ship"
+              ? "Kiểm hàng"
+              : (compactStepLabels[step.action] ?? step.label)
             : step.label}
         </button>
       ) : null}
@@ -481,6 +502,22 @@ export function OrderActions({
                 </p>
               </>
             )}
+            {dialog === "ship" ? (
+              <>
+                <p>
+                  <strong>{order.lookup_code}</strong>
+                  <br />
+                  Đóng gói: {order.packed_at ? "Đã đóng gói" : "Chưa hoàn tất"}
+                  <br />
+                  {order.customer_name} · {order.phone}
+                  <br />
+                  {order.address}
+                  <br />
+                  Phương thức: {order.shipping_name ?? "Chưa ghi nhận"}
+                </p>
+                <ShipmentFields />
+              </>
+            ) : null}
             {error ? (
               <p role="alert" className="oms-error">
                 {error}

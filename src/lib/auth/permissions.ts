@@ -1,3 +1,4 @@
+import { p1Permissions } from "@/lib/admin/orders/operations";
 export const permissions = [
   "admin.access",
   "products.read",
@@ -24,6 +25,7 @@ export const permissions = [
   "orders.notes.manage",
   "orders.payment.manage",
   "orders.activity.read",
+  ...p1Permissions,
 ] as const;
 
 export type Permission = (typeof permissions)[number];

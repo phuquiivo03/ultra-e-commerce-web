@@ -127,6 +127,66 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"order_email_outbox": {
+                  Row: {
+                    "attempt_count": number,"created_at": string,"email_type": string,"event_id": string,"first_attempt_at": string | null,"id": string,"last_attempt_at": string | null,"last_error_code": string | null,"next_attempt_at": string,"order_id": string,"processing_started_at": string | null,"processing_token": string | null,"provider_message_id": string | null,"recipient": string,"retry_base_attempt_count": number,"retry_until_attempt": number,"sent_at": string | null,"status": string,"template_payload": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempt_count"?: number,"created_at"?: string,"email_type": string,"event_id": string,"first_attempt_at"?: string | null,"id"?: string,"last_attempt_at"?: string | null,"last_error_code"?: string | null,"next_attempt_at"?: string,"order_id": string,"processing_started_at"?: string | null,"processing_token"?: string | null,"provider_message_id"?: string | null,"recipient": string,"retry_base_attempt_count"?: number,"retry_until_attempt"?: number,"sent_at"?: string | null,"status"?: string,"template_payload": NonNullable<Json>
+                  }
+                  Update: {
+                    "attempt_count"?: number,"created_at"?: string,"email_type"?: string,"event_id"?: string,"first_attempt_at"?: string | null,"id"?: string,"last_attempt_at"?: string | null,"last_error_code"?: string | null,"next_attempt_at"?: string,"order_id"?: string,"processing_started_at"?: string | null,"processing_token"?: string | null,"provider_message_id"?: string | null,"recipient"?: string,"retry_base_attempt_count"?: number,"retry_until_attempt"?: number,"sent_at"?: string | null,"status"?: string,"template_payload"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "order_email_outbox_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: true
+      referencedRelation: "order_activity_logs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "order_email_outbox_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"order_export_logs": {
+                  Row: {
+                    "actor_id": string | null,"created_at": string,"id": string,"order_count": number,"scope": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string | null,"created_at"?: string,"id"?: string,"order_count": number,"scope": string
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"created_at"?: string,"id"?: string,"order_count"?: number,"scope"?: string
+                  }
+                  Relationships: [
+
+                  ]
+                },"order_item_packing_checks": {
+                  Row: {
+                    "checked_at": string | null,"checked_by": string | null,"checked_quantity": number,"discrepancy_note": string | null,"discrepancy_type": string | null,"id": string,"order_item_id": string,"updated_at": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "checked_at"?: string | null,"checked_by"?: string | null,"checked_quantity"?: number,"discrepancy_note"?: string | null,"discrepancy_type"?: string | null,"id"?: string,"order_item_id": string,"updated_at"?: string,"version"?: number
+                  }
+                  Update: {
+                    "checked_at"?: string | null,"checked_by"?: string | null,"checked_quantity"?: number,"discrepancy_note"?: string | null,"discrepancy_type"?: string | null,"id"?: string,"order_item_id"?: string,"updated_at"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "order_item_packing_checks_order_item_id_fkey"
+      columns: ["order_item_id"]
+isOneToOne: true
+      referencedRelation: "order_items"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"order_items": {
                   Row: {
                     "id": string,"image_snapshot": string | null,"order_id": string,"price": number,"product_id": string | null,"product_name": string,"quantity": number,"sku_snapshot": string | null,"variant_id": string | null,"variant_name": string | null
@@ -205,16 +265,36 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
-                },"orders": {
+                },"order_shipments": {
                   Row: {
-                    "address": string,"cancellation_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"confirmed_at": string | null,"created_at": string,"customer_name": string,"delivered_at": string | null,"discount": number,"email": string | null,"guest_proof_hash": string | null,"guest_session_hash": string | null,"id": string,"idempotency_key": string | null,"inventory_status": string,"lookup_code": string,"note": string | null,"packing_at": string | null,"payment_method": string,"payment_status": string,"phone": string,"request_hash": string | null,"shipped_at": string | null,"shipping_fee": number,"shipping_method_id": string | null,"status": string,"subtotal": number,"total": number,"updated_at": string | null,"user_id": string | null,"version": number
+                    "carrier_name": string,"created_at": string,"created_by": string | null,"delivered_at": string | null,"delivery_kind": string,"estimated_delivery_at": string | null,"handed_over_at": string,"id": string,"internal_note": string | null,"order_id": string,"tracking_number": string | null,"tracking_url": string | null,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address": string,"cancellation_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"confirmed_at"?: string | null,"created_at"?: string,"customer_name": string,"delivered_at"?: string | null,"discount"?: number,"email"?: string | null,"guest_proof_hash"?: string | null,"guest_session_hash"?: string | null,"id"?: string,"idempotency_key"?: string | null,"inventory_status"?: string,"lookup_code": string,"note"?: string | null,"packing_at"?: string | null,"payment_method": string,"payment_status"?: string,"phone": string,"request_hash"?: string | null,"shipped_at"?: string | null,"shipping_fee"?: number,"shipping_method_id"?: string | null,"status"?: string,"subtotal"?: number,"total"?: number,"updated_at"?: string | null,"user_id"?: string | null,"version"?: number
+                    "carrier_name": string,"created_at"?: string,"created_by"?: string | null,"delivered_at"?: string | null,"delivery_kind": string,"estimated_delivery_at"?: string | null,"handed_over_at"?: string,"id"?: string,"internal_note"?: string | null,"order_id": string,"tracking_number"?: string | null,"tracking_url"?: string | null,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "address"?: string,"cancellation_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"confirmed_at"?: string | null,"created_at"?: string,"customer_name"?: string,"delivered_at"?: string | null,"discount"?: number,"email"?: string | null,"guest_proof_hash"?: string | null,"guest_session_hash"?: string | null,"id"?: string,"idempotency_key"?: string | null,"inventory_status"?: string,"lookup_code"?: string,"note"?: string | null,"packing_at"?: string | null,"payment_method"?: string,"payment_status"?: string,"phone"?: string,"request_hash"?: string | null,"shipped_at"?: string | null,"shipping_fee"?: number,"shipping_method_id"?: string | null,"status"?: string,"subtotal"?: number,"total"?: number,"updated_at"?: string | null,"user_id"?: string | null,"version"?: number
+                    "carrier_name"?: string,"created_at"?: string,"created_by"?: string | null,"delivered_at"?: string | null,"delivery_kind"?: string,"estimated_delivery_at"?: string | null,"handed_over_at"?: string,"id"?: string,"internal_note"?: string | null,"order_id"?: string,"tracking_number"?: string | null,"tracking_url"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "order_shipments_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: true
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"orders": {
+                  Row: {
+                    "address": string,"cancellation_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"confirmed_at": string | null,"created_at": string,"customer_name": string,"delivered_at": string | null,"discount": number,"email": string | null,"guest_proof_hash": string | null,"guest_session_hash": string | null,"id": string,"idempotency_key": string | null,"inventory_status": string,"lookup_code": string,"note": string | null,"packed_at": string | null,"packed_by": string | null,"packing_at": string | null,"payment_method": string,"payment_status": string,"phone": string,"request_hash": string | null,"shipped_at": string | null,"shipping_fee": number,"shipping_method_id": string | null,"status": string,"subtotal": number,"total": number,"updated_at": string | null,"user_id": string | null,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address": string,"cancellation_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"confirmed_at"?: string | null,"created_at"?: string,"customer_name": string,"delivered_at"?: string | null,"discount"?: number,"email"?: string | null,"guest_proof_hash"?: string | null,"guest_session_hash"?: string | null,"id"?: string,"idempotency_key"?: string | null,"inventory_status"?: string,"lookup_code": string,"note"?: string | null,"packed_at"?: string | null,"packed_by"?: string | null,"packing_at"?: string | null,"payment_method": string,"payment_status"?: string,"phone": string,"request_hash"?: string | null,"shipped_at"?: string | null,"shipping_fee"?: number,"shipping_method_id"?: string | null,"status"?: string,"subtotal"?: number,"total"?: number,"updated_at"?: string | null,"user_id"?: string | null,"version"?: number
+                  }
+                  Update: {
+                    "address"?: string,"cancellation_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"confirmed_at"?: string | null,"created_at"?: string,"customer_name"?: string,"delivered_at"?: string | null,"discount"?: number,"email"?: string | null,"guest_proof_hash"?: string | null,"guest_session_hash"?: string | null,"id"?: string,"idempotency_key"?: string | null,"inventory_status"?: string,"lookup_code"?: string,"note"?: string | null,"packed_at"?: string | null,"packed_by"?: string | null,"packing_at"?: string | null,"payment_method"?: string,"payment_status"?: string,"phone"?: string,"request_hash"?: string | null,"shipped_at"?: string | null,"shipping_fee"?: number,"shipping_method_id"?: string | null,"status"?: string,"subtotal"?: number,"total"?: number,"updated_at"?: string | null,"user_id"?: string | null,"version"?: number
                   }
                   Relationships: [
                     {
@@ -585,17 +665,32 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "admin_mutate_order":
+            "admin_bulk_order_item":
+{ Args: { "p_action": string,"p_id": string,"p_version": number }; Returns: Json
+                           },
+"admin_mutate_order":
 { Args: { "p_action": string,"p_id": string,"p_payload": Json,"p_version": number }; Returns: Json
                            },
 "admin_order_detail":
 { Args: { "p_id": string }; Returns: Json
+                           },
+"admin_order_documents":
+{ Args: { "p_ids": (string)[],"p_kind": string }; Returns: Json
+                           },
+"admin_order_export":
+{ Args: { "p_filters": Json,"p_ids": (string)[],"p_max_items"?: number,"p_max_orders"?: number,"p_search": string }; Returns: Json
                            },
 "admin_order_history":
 { Args: { "p_id": string,"p_kind": string,"p_offset"?: number }; Returns: Json
                            },
 "admin_order_list":
 { Args: { "p_filters": Json,"p_search"?: string }; Returns: Json
+                           },
+"admin_order_operations":
+{ Args: { "p_action": string,"p_id": string,"p_payload": Json,"p_version": number }; Returns: Json
+                           },
+"admin_order_p1":
+{ Args: { "p_id": string,"p_offset"?: number }; Returns: Json
                            },
 "admin_save_product":
 { Args: { "p_expected_updated_at": string,"p_product": Json,"p_product_id": string,"p_variants": Json }; Returns: string
@@ -612,6 +707,12 @@ isOneToOne: false
 "category_is_visible":
 { Args: { "p_id": string }; Returns: boolean
                            },
+"claim_order_email_jobs":
+{ Args: { "p_limit"?: number,"p_max_attempts"?: number }; Returns: Json
+                           },
+"complete_order_email_job":
+{ Args: { "p_error": string,"p_id": string,"p_max_attempts"?: number,"p_provider_id": string,"p_retryable": boolean,"p_token": string }; Returns: boolean
+                           },
 "consume_rate_limit":
 { Args: { "p_bucket": string,"p_limit": number,"p_seconds": number }; Returns: boolean
                            },
@@ -623,6 +724,12 @@ isOneToOne: false
                            },
 "has_permission":
 { Args: { "p_permission": string }; Returns: boolean
+                           },
+"prepare_order_email_job":
+{ Args: { "p_content": Json,"p_id": string,"p_token": string }; Returns: Json
+                           },
+"prune_order_email_jobs":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "publish_product":
 { Args: { "p_product_id": string }; Returns: undefined

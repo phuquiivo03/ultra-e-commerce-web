@@ -1,8 +1,9 @@
-// This operator command may install only the reviewed OMS migration and its
+// This operator command installs only the reviewed P0/P1 order migrations and
 // customer-details prerequisite. Other history differences still fail closed.
 export const orderMigrationFiles = [
   "20261204120000_authorized_order_details.sql",
   "20261205064231_admin_order_management.sql",
+  "20261205110605_admin_order_operations_p1.sql",
 ];
 
 export function pendingOrderMigrations(history, localFiles) {

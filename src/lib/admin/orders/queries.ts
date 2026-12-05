@@ -6,6 +6,7 @@ import {
 } from "@/lib/auth/authorization";
 import type { Permission } from "@/lib/auth/permissions";
 import type { Json } from "@/lib/supabase/database.types";
+import { p1Permissions, type OrderOperations } from "./operations";
 import {
   type OrderFilters,
   type OrderListResult,
@@ -37,6 +38,7 @@ export async function orderCapabilities(
   context: Awaited<ReturnType<typeof orderContext>>,
 ) {
   const keys: Permission[] = [
+    ...p1Permissions,
     "orders.confirm",
     "orders.pack",
     "orders.ship",
@@ -83,4 +85,18 @@ export async function getOrderDetail(
   });
   if (error) throw new Error("Không thể tải đơn hàng. Vui lòng thử lại.");
   return data as unknown as OrderDetail | null;
+}
+
+export async function getOrderOperations(
+  context: Awaited<ReturnType<typeof orderContext>>,
+  id: string,
+) {
+  const { data, error } = await context.client.rpc("admin_order_p1", {
+    p_id: id,
+  });
+  if (error)
+    throw new Error(
+      "Không thể tải dữ liệu đóng gói và vận chuyển. Vui lòng thử lại.",
+    );
+  return data as unknown as OrderOperations;
 }

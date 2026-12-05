@@ -8,8 +8,8 @@ import {
   transactionBody,
 } from "./database/cloud.mjs";
 import { pendingOrderMigrations } from "./database/order-migrations.mjs";
-const version = "20261205064231",
-  filename = `${version}_admin_order_management.sql`;
+const version = "20261205110605",
+  filename = `${version}_admin_order_operations_p1.sql`;
 const sql = await readFile(`supabase/migrations/${filename}`, "utf8");
 const environment = await cloudEnvironment();
 const db = await connectCloud(environment);
@@ -60,7 +60,7 @@ try {
           "select count(*)::int n from public.permissions where name like 'orders.%'",
         )
       ).rows[0].n,
-      10,
+      23,
     );
     assert.equal(
       (
@@ -86,6 +86,19 @@ try {
     assert.deepEqual(
       adminPermissions,
       [
+        "orders.bulk.confirm",
+        "orders.bulk.pack",
+        "orders.picking.read",
+        "orders.packing.manage",
+        "orders.packing.reopen",
+        "orders.shipments.read",
+        "orders.shipments.manage",
+        "orders.print",
+        "orders.export",
+        "orders.export.pii",
+        "orders.email.read",
+        "orders.email.retry",
+        "orders.email.resend",
         "orders.activity.read",
         "orders.cancel",
         "orders.complete",
@@ -96,7 +109,7 @@ try {
         "orders.payment.manage",
         "orders.read",
         "orders.ship",
-      ],
+      ].sort(),
       "The administrator role must have all OMS permissions",
     );
     report.verifiedAdminOrderPermissions = adminPermissions.length;

@@ -21,7 +21,7 @@ test("OMS upgrade includes its missing customer-details prerequisite in order", 
 test("OMS upgrade preserves an already applied prerequisite", () => {
   const history = [...base, orderMigrationFiles[0].split("_")[0]];
   assert.deepEqual(pendingOrderMigrations(history, files), [
-    orderMigrationFiles[1],
+    ...orderMigrationFiles.slice(1),
   ]);
 });
 

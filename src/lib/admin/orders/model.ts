@@ -46,6 +46,14 @@ export const nextSteps: Partial<
   },
 };
 export const eventLabels: Record<string, string> = {
+  packing_checked: "Đã kiểm đủ sản phẩm",
+  packing_discrepancy: "Báo sai lệch kiểm hàng",
+  packing_resolved: "Giải quyết sai lệch",
+  packing_completed: "Hoàn tất đóng gói",
+  packing_reopened: "Mở lại đóng gói",
+  shipment_updated: "Sửa vận đơn",
+  email_retry: "Thử lại email thất bại",
+  email_resend: "Chủ động gửi lại email",
   created: "Đã đặt hàng",
   confirmed: "Đã xác nhận",
   packing: "Bắt đầu đóng gói",

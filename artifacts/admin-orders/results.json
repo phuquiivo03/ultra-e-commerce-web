@@ -1,13 +1,16 @@
 {
-  "passed": 10,
+  "passed": 13,
   "checks": [
     "production POST handler: anonymous/customer denial, origin, content type, private cache and action authorization",
     "list server pagination and supported page size changes",
+    "P1 selection is page-scoped, indeterminate and cleared by sorting; mixed-status action requires confirmation",
     "private search, empty results, filter removal and sorting update the interface and URL",
+    "P1 persistent packing checks, discrepancy resolution and completion gate",
     "detail fulfillment dialogs process COD through delivery and separate explicit collection",
     "escaped private notes, preserved return filters and bank amount-mismatch recovery",
     "cancellation dialog can keep the order or commit cancellation with reason",
     "status tabs, statistic shortcuts, private request errors and stale mutation recovery",
+    "P1 bulk result refreshes actual order state; picking allocations and packing-slip print controls are correct",
     "detail forms and processing controls pass axe WCAG A/AA checks",
     "desktop/tablet/mobile long content stays within the page; list passes axe WCAG A/AA checks",
     "read-only staff sees details without mutation, note or activity controls"

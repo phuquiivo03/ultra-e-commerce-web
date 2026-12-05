@@ -27,6 +27,12 @@ export type OrderSummary = {
   cancelledAt?: string | null;
   cancellationReason?: string | null;
   shippingIsTest?: boolean;
+  shipment?: {
+    carrier: string;
+    trackingNumber: string | null;
+    trackingUrl: string | null;
+    estimatedDeliveryAt: string | null;
+  } | null;
   subtotal: number;
   discount: number;
   shippingFee: number;

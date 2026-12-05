@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
+import { loadLocalTypeScript } from "../tests/load-typescript.mjs";
 import { cloudEnvironment, connectCloud } from "./database/cloud.mjs";
 
 const env = await cloudEnvironment();
 const db = await connectCloud(env);
 const checks = [];
 const ids = Object.fromEntries(["customer", "admin", "product_manager", "inventory_manager", "category", "product", "variant"].map(name => [name, randomUUID()]));
-const all = ["admin.access", "products.read", "products.create", "products.update", "products.publish", "products.hide", "products.duplicate", "products.delete", "products.pricing.manage", "inventory.manage", "categories.manage", "brands.manage", "specifications.manage", "media.manage", "roles.manage", "orders.read", "orders.confirm", "orders.pack", "orders.ship", "orders.complete", "orders.cancel", "orders.notes.read", "orders.notes.manage", "orders.payment.manage", "orders.activity.read"];
+const all = ["admin.access", "products.read", "products.create", "products.update", "products.publish", "products.hide", "products.duplicate", "products.delete", "products.pricing.manage", "inventory.manage", "categories.manage", "brands.manage", "specifications.manage", "media.manage", "roles.manage", "orders.read", "orders.confirm", "orders.pack", "orders.ship", "orders.complete", "orders.cancel", "orders.notes.read", "orders.notes.manage", "orders.payment.manage", "orders.activity.read", ...loadLocalTypeScript("src/lib/admin/orders/operations.ts").p1Permissions];
 const matrix = {
   admin: all,
   product_manager: all.filter(p => !p.startsWith("orders.") && !["products.delete", "products.pricing.manage", "inventory.manage", "roles.manage"].includes(p)),
@@ -52,7 +53,7 @@ try {
     assert.equal(functions.length, 3);
     assert.equal(functions.filter(f => f.prosecdef).length, 1);
     assert.ok(functions.every(f => f.proconfig.includes('search_path=""')));
-    const exposed = (await db.query("select p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private' and p.proname not in ('publish_product','admin_save_product','admin_mutate_order','admin_order_history','admin_order_detail','admin_order_list') and has_function_privilege('authenticated',p.oid,'EXECUTE')")).rows;
+    const exposed = (await db.query("select p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private' and p.proname not in ('publish_product','admin_save_product','admin_mutate_order','admin_order_history','admin_order_detail','admin_order_list','admin_order_operations','admin_bulk_order_item','admin_order_p1','admin_order_documents','admin_order_export') and has_function_privilege('authenticated',p.oid,'EXECUTE')")).rows;
     assert.deepEqual(exposed, []);
   });
   await check("anonymous cannot inspect RBAC or execute publisher", () => actor("anon", async () => {

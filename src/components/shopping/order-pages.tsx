@@ -218,8 +218,12 @@ function OrderSummaryCard({
 }
 
 function OrderShippingCard({ order }: { order: OrderSummary }) {
+  const [copyMessage, setCopyMessage] = useState("");
   return (
-    <section className="shopping-card order-panel" aria-labelledby="order-shipping-title">
+    <section
+      className="shopping-card order-panel"
+      aria-labelledby="order-shipping-title"
+    >
       <div className="order-panel__heading">
         <div>
           <p className="eyebrow">GIAO HÀNG</p>
@@ -229,27 +233,103 @@ function OrderShippingCard({ order }: { order: OrderSummary }) {
       </div>
       <dl className="order-information-list">
         {order.recipientName ? (
-          <div><dt>Người nhận</dt><dd>{order.recipientName}</dd></div>
+          <div>
+            <dt>Người nhận</dt>
+            <dd>{order.recipientName}</dd>
+          </div>
         ) : null}
         {order.phone ? (
-          <div><dt>Số điện thoại</dt><dd>{order.phone}</dd></div>
+          <div>
+            <dt>Số điện thoại</dt>
+            <dd>{order.phone}</dd>
+          </div>
         ) : null}
         {order.address ? (
-          <div><dt>Địa chỉ giao hàng</dt><dd>{order.address}</dd></div>
+          <div>
+            <dt>Địa chỉ giao hàng</dt>
+            <dd>{order.address}</dd>
+          </div>
         ) : null}
         {order.shippingName ? (
-          <div><dt>Phương thức</dt><dd>{order.shippingName}</dd></div>
+          <div>
+            <dt>Phương thức</dt>
+            <dd>{order.shippingName}</dd>
+          </div>
         ) : null}
         {order.estimate ? (
-          <div><dt>Thời gian dự kiến</dt><dd>{order.estimate}</dd></div>
+          <div>
+            <dt>Thời gian dự kiến</dt>
+            <dd>{order.estimate}</dd>
+          </div>
         ) : null}
         {order.note ? (
-          <div><dt>Ghi chú đơn hàng</dt><dd>{order.note}</dd></div>
+          <div>
+            <dt>Ghi chú đơn hàng</dt>
+            <dd>{order.note}</dd>
+          </div>
+        ) : null}
+        {order.shipment ? (
+          <>
+            <div>
+              <dt>Đơn vị vận chuyển</dt>
+              <dd>{order.shipment.carrier}</dd>
+            </div>
+            {order.shipment.trackingNumber ? (
+              <div>
+                <dt>Mã vận đơn</dt>
+                <dd>
+                  {order.shipment.trackingNumber}{" "}
+                  <button
+                    type="button"
+                    className="shopping-text-button"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(
+                          order.shipment!.trackingNumber!,
+                        );
+                        setCopyMessage("Đã sao chép mã vận đơn.");
+                      } catch {
+                        setCopyMessage(
+                          "Vui lòng chọn mã vận đơn và sao chép thủ công.",
+                        );
+                      }
+                    }}
+                  >
+                    Sao chép mã vận đơn
+                  </button>
+                </dd>
+              </div>
+            ) : null}
+            {order.shipment.trackingUrl ? (
+              <div>
+                <dt>Theo dõi vận chuyển</dt>
+                <dd>
+                  <a
+                    href={order.shipment.trackingUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Mở trang vận chuyển ↗
+                  </a>
+                </dd>
+              </div>
+            ) : null}
+            {order.shipment.estimatedDeliveryAt ? (
+              <div>
+                <dt>Dự kiến giao</dt>
+                <dd>{dateTime(order.shipment.estimatedDeliveryAt)}</dd>
+              </div>
+            ) : null}
+          </>
         ) : null}
       </dl>
+      <span role="status" className="visually-hidden">
+        {copyMessage}
+      </span>
       {order.shippingIsTest ? (
         <p className="order-information-note">
-          Phương thức giao hàng đang ở cấu hình thử nghiệm, chưa xác nhận hãng vận chuyển.
+          Phương thức giao hàng đang ở cấu hình thử nghiệm, chưa xác nhận hãng
+          vận chuyển.
         </p>
       ) : null}
     </section>

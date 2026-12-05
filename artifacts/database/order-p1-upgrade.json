@@ -1,0 +1,10 @@
+{
+  "passed": 4,
+  "checks": [
+    "clean P0-to-P1 upgrade preserves orders and inventory markers",
+    "existing packing orders initialize incomplete historical checklists",
+    "historical shipped/delivered orders retain null packing and no fabricated shipments",
+    "migration schedules no historical emails"
+  ],
+  "localOnly": true
+}

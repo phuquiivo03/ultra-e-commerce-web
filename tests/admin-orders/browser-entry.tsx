@@ -8,7 +8,13 @@ import type {
   OrderListResult,
 } from "@/lib/admin/orders/model";
 import type { Permission } from "@/lib/auth/permissions";
+import { OrderDocuments } from "@/components/admin/orders/order-documents";
+import type { DocumentOrder } from "@/lib/admin/orders/operations";
+import type { OrderOperations } from "@/lib/admin/orders/operations";
 type Seed = {
+  documentKind: "order" | "packing" | "picking" | null;
+  documents: DocumentOrder[] | null;
+  operations: OrderOperations | null;
   filters: OrderFilters;
   initial: OrderListResult;
   capabilities: Partial<Record<Permission, boolean>>;
@@ -45,8 +51,12 @@ function Harness() {
   }, []);
   if (error) return <p role="alert">{error}</p>;
   if (!seed) return <p>Đang tải…</p>;
+  if (seed.documentKind && seed.documents)
+    return <OrderDocuments orders={seed.documents} kind={seed.documentKind} />;
   return seed.order ? (
     <OrderDetailView
+      key={`${seed.order.id}-${seed.order.version}`}
+      operations={seed.operations ?? undefined}
       order={seed.order}
       capabilities={seed.capabilities}
       backQuery={seed.backQuery}

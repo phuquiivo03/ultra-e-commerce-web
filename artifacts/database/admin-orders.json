@@ -1,6 +1,6 @@
 {
   "postgres": "17.12 (Homebrew)",
-  "passed": 36,
+  "passed": 56,
   "checks": [
     "anonymous, customers, inventory staff and service role cannot invoke admin reads",
     "reader can read orders but receives neither notes nor activity; no privileged table grants",
@@ -37,7 +37,27 @@
     "concurrency: cancellation versus packing",
     "concurrency: two cancellations",
     "concurrency: customer cancellation versus confirmation",
-    "concurrency: duplicate bank reference"
+    "concurrency: duplicate bank reference",
+    "P1: new tables deny direct customer/staff/service table access and worker RPCs deny staff",
+    "P1: packing initializes once, uses purchased snapshots and preserves checked progress",
+    "P1: invalid, negative, excessive, fractional and missing packing quantities are rejected",
+    "P1: incomplete checks and unresolved discrepancies block packing completion",
+    "P1: packed checks lock; reopening requires permission and reason and records an audit event",
+    "P1: P0 and P1 shipping paths enforce packing and shipment requirements in the database",
+    "P1: unsafe tracking URLs and duplicate carrier tracking numbers roll back handover atomically",
+    "P1: unpaid bank prerequisite rolls back the shipment; local pickup needs no invented code",
+    "P1: shipment correction audits changes, preserves totals and address, and sends no automatic duplicate",
+    "P1: authorized customer DTO exposes only safe shipment fields; guest ownership remains required",
+    "P1: cancelled and delivered orders reject packing edits and cross-order item writes",
+    "P1: bulk RPC requires both permissions, rejects duplicate and concurrent stale transitions, and preserves inventory",
+    "P1: documents validate the entire selection, retain snapshots, omit internal notes and never change stock",
+    "P1: selected and filtered exports use historical prices, limits, restricted PII and audit counts",
+    "P1: only eligible transitions enqueue once; email content contains no private cancellation reason",
+    "P1: email retries back off, preserve rendered content, fence stale tokens and stop at the attempt limit",
+    "P1: abandoned email leases recover, permanent failures stop, expired idempotency cannot retry",
+    "P1: intentional resends require dedicated permission, current status and cooldown; failed retries reuse the job",
+    "P1: simultaneous checklist operations are fenced",
+    "P1: simultaneous email claim operations are fenced"
   ],
   "localOnly": true
 }

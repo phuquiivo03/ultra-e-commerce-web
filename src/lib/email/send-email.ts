@@ -17,6 +17,7 @@ export class EmailDeliveryError extends Error {
 /** Server-only transport, independent of checkout and email templates. */
 export async function sendEmail(
   input: SendEmailInput,
+  options: { attempts?: number; useConfiguredReplyTo?: boolean } = {},
 ): Promise<{ id: string }> {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   if (!apiKey) throw new EmailDeliveryError("missing_api_key");
@@ -43,7 +44,10 @@ export async function sendEmail(
     ...message,
     from: from || "Ultra Store <noreply@devqsaur.click>",
     replyTo:
-      input.replyTo ?? (process.env.RESEND_REPLY_TO?.trim() || undefined),
+      input.replyTo ??
+      (options.useConfiguredReplyTo === false
+        ? undefined
+        : process.env.RESEND_REPLY_TO?.trim() || undefined),
   };
   const resend = new Resend(apiKey);
 
@@ -70,7 +74,8 @@ export async function sendEmail(
       failure.code === "application_error" ||
       failure.code === "concurrent_idempotent_requests";
     // A stable key makes retries safe if the provider accepted a timed-out send.
-    if (!idempotencyKey || !retryable || attempt >= 2) throw failure;
+    if (!idempotencyKey || !retryable || attempt >= (options.attempts ?? 3) - 1)
+      throw failure;
     await delay(1_000 * 2 ** attempt);
   }
 }

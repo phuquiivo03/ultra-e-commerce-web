@@ -7,6 +7,7 @@ import {
 } from "@/lib/admin/orders/model";
 import {
   getOrderDetail,
+  getOrderOperations,
   orderCapabilities,
   orderPageContext,
 } from "@/lib/admin/orders/queries";
@@ -26,14 +27,16 @@ export default async function AdminOrderDetailPage({
   const context = await orderPageContext();
   const { id } = await params;
   if (!uuidPattern.test(id)) notFound();
-  const [order, capabilities] = await Promise.all([
+  const [order, capabilities, operations] = await Promise.all([
     getOrderDetail(context, id),
     orderCapabilities(context),
+    getOrderOperations(context, id),
   ]);
   if (!order) notFound();
   return (
     <OrderDetailView
       order={order}
+      operations={operations}
       capabilities={capabilities}
       backQuery={orderFilterQuery(parseOrderFilters(await searchParams))}
     />

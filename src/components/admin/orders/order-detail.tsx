@@ -9,6 +9,10 @@ import { OrderActions } from "./order-actions";
 import { OrderActivityHistory, OrderNotes } from "./order-history";
 import { OrderRefresh } from "./refresh";
 import { OrderItemImage } from "@/components/shopping/order-item-image";
+import type { OrderOperations } from "@/lib/admin/orders/operations";
+import { PackingChecklist } from "./packing-checklist";
+import { ShipmentInformation } from "./shipment";
+import { OrderEmailHistory } from "./email-history";
 const date = (value: string | null) =>
   value
     ? omsDate.format(new Date(value))
@@ -17,10 +21,12 @@ export function OrderDetailView({
   order,
   capabilities,
   backQuery,
+  operations,
 }: {
   order: OrderDetail;
   capabilities: Partial<Record<Permission, boolean>>;
   backQuery: string;
+  operations?: OrderOperations;
 }) {
   const milestones = [
     { status: "new", label: "Đã đặt hàng", at: order.created_at },
@@ -55,10 +61,52 @@ export function OrderDetailView({
         <OrderRefresh />
       </div>
       <div className="admin-card oms-panel oms-primary-actions">
-        <OrderActions order={order} capabilities={capabilities} />
+        <OrderActions
+          order={{ ...order, packed_at: operations?.packed_at }}
+          capabilities={capabilities}
+        />
+        <div className="oms-document-toolbar">
+          {capabilities["orders.print"] ? (
+            <>
+              <Link
+                prefetch={false}
+                href={`/admin/orders/${order.id}/print`}
+                className="oms-text-button"
+              >
+                In phiếu đơn hàng
+              </Link>
+              <Link
+                prefetch={false}
+                href={`/admin/orders/${order.id}/packing-slip`}
+                className="oms-text-button"
+              >
+                In phiếu đóng gói
+              </Link>
+            </>
+          ) : null}
+          {capabilities["orders.picking.read"] &&
+          ["confirmed", "packing"].includes(order.status) ? (
+            <Link
+              prefetch={false}
+              href={`/admin/orders/picking-list?ids=${order.id}`}
+              className="oms-text-button"
+            >
+              Tạo phiếu lấy hàng
+            </Link>
+          ) : null}
+        </div>
       </div>
       <div className="oms-detail-layout">
         <div className="oms-main-column">
+          {operations && operations.checks.length ? (
+            <PackingChecklist
+              key={`${order.id}-${order.version}`}
+              order={order}
+              operations={operations}
+              canManage={Boolean(capabilities["orders.packing.manage"])}
+              canReopen={Boolean(capabilities["orders.packing.reopen"])}
+            />
+          ) : null}
           <section className="admin-card oms-panel">
             <h2>Tiến trình đơn hàng</h2>
             {order.status === "cancelled" ? (
@@ -165,6 +213,25 @@ export function OrderDetailView({
           ) : null}
         </div>
         <aside className="oms-side-column">
+          {operations?.shipment ? (
+            <ShipmentInformation
+              key={order.version}
+              order={order}
+              shipment={operations.shipment}
+              canManage={Boolean(capabilities["orders.shipments.manage"])}
+            />
+          ) : null}
+          {operations?.emails ? (
+            <OrderEmailHistory
+              key={`email-${order.version}`}
+              id={order.id}
+              version={order.version}
+              status={order.status}
+              history={operations.emails}
+              canRetry={Boolean(capabilities["orders.email.retry"])}
+              canResend={Boolean(capabilities["orders.email.resend"])}
+            />
+          ) : null}
           <section className="admin-card oms-panel">
             <h2>Thông tin khách hàng</h2>
             <dl className="oms-definition">

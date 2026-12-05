@@ -4,6 +4,12 @@ import type { Json } from "@/lib/supabase/database.types";
 import { orderContext, getOrderList } from "@/lib/admin/orders/queries";
 import { parseOrderFilters, uuidPattern } from "@/lib/admin/orders/model";
 import {
+  p1Errors,
+  selectionIds,
+  safeOperationError,
+} from "@/lib/admin/orders/operations";
+import { runOrderBatch } from "@/lib/admin/orders/bulk";
+import {
   checkOrigin,
   privateHeaders,
   publicError,
@@ -12,6 +18,7 @@ import {
 } from "@/lib/server/security";
 
 const errors: Record<string, string> = {
+  ...p1Errors,
   ORDER_NOT_FOUND: "Không tìm thấy đơn hàng.",
   ORDER_CONFLICT:
     "Đơn hàng vừa thay đổi. Hãy tải lại dữ liệu trước khi tiếp tục.",
@@ -44,6 +51,53 @@ export async function POST(request: Request) {
     checkOrigin(request);
     const context = await orderContext();
     const body = await readJson(request, 16000);
+    if (body.action === "bulk") {
+      if (
+        !["confirm", "pack"].includes(String(body.operation)) ||
+        body.confirmed !== true ||
+        !Array.isArray(body.orders)
+      )
+        throw new RequestError(
+          "Xác nhận thao tác và lựa chọn đơn hàng hợp lệ.",
+        );
+      try {
+        selectionIds(body.orders.map((row) => row?.id));
+      } catch {
+        throw new RequestError("Chọn từ 1 đến 50 đơn hàng khác nhau.");
+      }
+      if (
+        body.orders.some(
+          (row) => !Number.isSafeInteger(row.version) || row.version < 0,
+        )
+      )
+        throw new RequestError("Phiên bản đơn hàng không hợp lệ.");
+      const operation = body.operation as "confirm" | "pack";
+      for (const permission of [
+        `orders.bulk.${operation}`,
+        `orders.${operation}`,
+      ]) {
+        const { data, error } = await context.client.rpc("has_permission", {
+          p_permission: permission,
+        });
+        if (error || !data)
+          throw new RequestError(
+            "Bạn không có quyền thực hiện thao tác hàng loạt.",
+            403,
+          );
+      }
+      const result = await runOrderBatch(body.orders, async (row) => {
+        const r = await context.client.rpc("admin_bulk_order_item", {
+          p_id: row.id,
+          p_version: row.version,
+          p_action: operation,
+        });
+        return { error: r.error };
+      });
+      revalidatePath("/admin/orders", "layout");
+      revalidatePath("/account/orders");
+      revalidatePath("/orders/[orderId]", "page");
+      return NextResponse.json(result, { headers: privateHeaders });
+    }
     if (body.action === "list") {
       if (typeof body.search !== "string" || body.search.length > 160)
         throw new RequestError("Từ khóa tối đa 160 ký tự.");
@@ -61,6 +115,63 @@ export async function POST(request: Request) {
     }
     if (typeof body.id !== "string" || !uuidPattern.test(body.id))
       throw new RequestError("Mã đơn hàng không hợp lệ.");
+    if (body.action === "email_history") {
+      if (
+        !Number.isSafeInteger(body.offset) ||
+        Number(body.offset) < 0 ||
+        Number(body.offset) > 100000
+      )
+        throw new RequestError("Trang lịch sử không hợp lệ.");
+      const { data, error } = await context.client.rpc("admin_order_p1", {
+        p_id: body.id,
+        p_offset: Number(body.offset),
+      });
+      if (error)
+        throw new RequestError(
+          safeOperationError(error),
+          error.code === "42501" ? 403 : 409,
+        );
+      return NextResponse.json(data, { headers: privateHeaders });
+    }
+    const p1Actions = [
+      "check",
+      "discrepancy",
+      "resolve",
+      "packed",
+      "reopen",
+      "handover",
+      "shipment",
+      "email_retry",
+      "email_resend",
+    ];
+    if (typeof body.action === "string" && p1Actions.includes(body.action)) {
+      if (
+        !Number.isSafeInteger(body.version) ||
+        Number(body.version) < 0 ||
+        !body.payload ||
+        typeof body.payload !== "object" ||
+        Array.isArray(body.payload)
+      )
+        throw new RequestError("Dữ liệu không hợp lệ.");
+      const { data, error } = await context.client.rpc(
+        "admin_order_operations",
+        {
+          p_id: body.id,
+          p_version: Number(body.version),
+          p_action: body.action,
+          p_payload: body.payload as Json,
+        },
+      );
+      if (error)
+        throw new RequestError(
+          safeOperationError(error),
+          error.code === "42501" ? 403 : 409,
+        );
+      revalidatePath("/admin/orders", "layout");
+      revalidatePath("/account/orders");
+      revalidatePath("/orders/[orderId]", "page");
+      return NextResponse.json(data, { headers: privateHeaders });
+    }
     if (body.action === "history") {
       if (
         !["notes", "activity"].includes(String(body.kind)) ||

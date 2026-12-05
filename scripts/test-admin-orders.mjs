@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID, createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import pg from "pg";
+import { runP1Checks } from "./database/test-order-operations.mjs";
 const url =
   process.env.MACHMO_TEST_DATABASE_URL ??
   "postgresql://postgres:postgres@127.0.0.1:56322/postgres";
@@ -130,8 +131,38 @@ const stock = async () =>
 const payment = { amount: 27000, reference: "TX-VALID-001", verified: true };
 async function advance(o, actions = ["confirm", "pack", "ship", "complete"]) {
   for (const action of actions) {
+    if (action === "ship") {
+      const i = (
+        await query(
+          "select id,quantity from public.order_items where order_id=$1",
+          [o.id],
+        )
+      ).rows[0];
+      for (const [operation, payload] of [
+        ["check", { itemId: i.id, checkVersion: 0, quantity: i.quantity }],
+        ["packed", {}],
+      ]) {
+        const v = (await state(o)).version;
+        await actor("admin", () =>
+          query("select public.admin_order_operations($1,$2,$3,$4::jsonb)", [
+            o.id,
+            v,
+            operation,
+            JSON.stringify(payload),
+          ]),
+        );
+      }
+    }
     const current = await state(o);
-    await actor("admin", () => mutate(current, action));
+    await actor("admin", () =>
+      mutate(
+        current,
+        action,
+        action === "ship"
+          ? { kind: "local", carrier: "Giao nội bộ kiểm thử" }
+          : {},
+      ),
+    );
   }
   return state(o);
 }
@@ -333,7 +364,7 @@ try {
       const before = await stock();
       const current = await advance(o);
       assert.equal(current.status, "delivered");
-      assert.equal(current.version, "4");
+      assert.equal(current.version, "6");
       assert.equal(current.payment_status, "pending");
       assert.ok(current.delivered_at);
       assert.equal(await stock(), before);
@@ -345,7 +376,7 @@ try {
         "delivered_at",
       ])
         assert.ok(d[field]);
-      assert.equal(d.activity.total, 5);
+      assert.equal(d.activity.total, 7);
     },
   );
   await check(
@@ -353,7 +384,7 @@ try {
     async () => {
       const o = await order();
       await actor("admin", () =>
-        denied(() => mutate(o, "ship"), /INVALID_TRANSITION/),
+        denied(() => mutate(o, "ship"), /PACKING_INCOMPLETE/),
       );
       await advance(o, ["confirm"]);
       await actor("admin", () =>
@@ -365,13 +396,13 @@ try {
       await advance(o, ["pack", "ship", "complete"]);
       await actor("admin", () =>
         denied(
-          () => mutate({ ...o, version: 4 }, "pack"),
+          () => mutate({ ...o, version: 6 }, "pack"),
           /INVALID_TRANSITION/,
         ),
       );
       await actor("admin", () =>
         denied(
-          () => mutate({ ...o, version: 4 }, "cancel", { reason: "Đã giao" }),
+          () => mutate({ ...o, version: 6 }, "cancel", { reason: "Đã giao" }),
           /ORDER_NOT_CANCELLABLE/,
         ),
       );
@@ -506,7 +537,7 @@ try {
       );
       await advance(o);
       await actor("admin", () =>
-        mutate({ ...o, version: 4 }, "payment", {
+        mutate({ ...o, version: 6 }, "payment", {
           amount: 27000,
           verified: true,
         }),
@@ -1044,6 +1075,20 @@ try {
       await Promise.all(clients.map((c) => c.end()));
     }
   }
+  await runP1Checks({
+    db,
+    url,
+    ids,
+    query,
+    order,
+    actor,
+    denied,
+    check,
+    state,
+    stock,
+    mutate,
+    advance,
+  });
   await mkdir("artifacts/database", { recursive: true });
   await writeFile(
     "artifacts/database/admin-orders.json",
@@ -1062,7 +1107,13 @@ try {
 } finally {
   await query("rollback").catch(() => {});
   await query("begin");
+  await query(
+    "delete from public.order_item_packing_checks where order_item_id in (select id from public.order_items where product_id=$1)",
+    [ids.product],
+  );
   for (const table of [
+    "order_email_outbox",
+    "order_shipments",
     "order_notes",
     "order_payment_confirmations",
     "order_activity_logs",

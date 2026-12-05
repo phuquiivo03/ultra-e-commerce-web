@@ -50,6 +50,22 @@ const rpcSQL = {
     "select public.admin_order_list($1::jsonb,$2) result",
     ["p_filters", "p_search"],
   ],
+  admin_order_operations: [
+    "select public.admin_order_operations($1,$2,$3,$4::jsonb) result",
+    ["p_id", "p_version", "p_action", "p_payload"],
+  ],
+  admin_order_p1: [
+    "select public.admin_order_p1($1,$2) result",
+    ["p_id", "p_offset"],
+  ],
+  admin_bulk_order_item: [
+    "select public.admin_bulk_order_item($1,$2,$3) result",
+    ["p_id", "p_version", "p_action"],
+  ],
+  admin_order_documents: [
+    "select public.admin_order_documents($1,$2) result",
+    ["p_ids", "p_kind"],
+  ],
   admin_order_detail: ["select public.admin_order_detail($1) result", ["p_id"]],
   admin_order_history: [
     "select public.admin_order_history($1,$2,$3) result",
@@ -78,7 +94,11 @@ const client = {
           await current.db.query(
             sql[0],
             sql[1].map((k) =>
-              typeof args[k] === "object" ? JSON.stringify(args[k]) : args[k],
+              k === "p_ids"
+                ? args[k]
+                : typeof args[k] === "object"
+                  ? JSON.stringify(args[k])
+                  : args[k],
             ),
           )
         ).rows[0].result,
@@ -129,6 +149,12 @@ const { POST } = loadServer("src/app/api/admin/orders/route.ts", {
   },
   "@/lib/admin/orders/model": loadLocalTypeScript(
     "src/lib/admin/orders/model.ts",
+  ),
+  "@/lib/admin/orders/operations": loadLocalTypeScript(
+    "src/lib/admin/orders/operations.ts",
+  ),
+  "@/lib/admin/orders/bulk": loadLocalTypeScript(
+    "src/lib/admin/orders/bulk.ts",
   ),
   "@/lib/server/security": security,
 });
@@ -283,6 +309,28 @@ try {
           const id = path.pathname.match(
             /^\/admin\/orders\/([a-f0-9-]+)$/,
           )?.[1];
+          const docMatch = path.pathname.match(
+            /^\/admin\/orders\/([a-f0-9-]+)\/(print|packing-slip)$/,
+          );
+          const documentKind = docMatch
+            ? docMatch[2] === "print"
+              ? "order"
+              : "packing"
+            : path.pathname.endsWith("/picking-list")
+              ? "picking"
+              : path.pathname.endsWith("/packing-slips")
+                ? "packing"
+                : null;
+          const documents = documentKind
+            ? (
+                await client.rpc("admin_order_documents", {
+                  p_ids: docMatch
+                    ? [docMatch[1]]
+                    : (path.searchParams.get("ids") ?? "").split(","),
+                  p_kind: documentKind,
+                })
+              ).data
+            : null;
           const order = id
             ? (await client.rpc("admin_order_detail", { p_id: id })).data
             : null;
@@ -299,8 +347,18 @@ try {
           res.end(
             JSON.stringify({
               filters,
+              documentKind,
+              documents,
               capabilities,
               order,
+              operations: id
+                ? (
+                    await client.rpc("admin_order_p1", {
+                      p_id: id,
+                      p_offset: 0,
+                    })
+                  ).data
+                : null,
               initial,
               backQuery: orderFilterQuery(filters),
             }),
@@ -423,6 +481,29 @@ try {
   await page.getByRole("combobox", { name: "Số dòng" }).selectOption("50");
   await expect(page.locator(".oms-table tbody tr")).toHaveCount(24);
   checked("list server pagination and supported page size changes");
+  const allSelection = page.getByRole("checkbox", {
+    name: "Chọn tất cả đơn hàng trên trang hiện tại",
+  });
+  await page.locator(".oms-selection-cell input").first().check();
+  await expect(allSelection).toHaveJSProperty("indeterminate", true);
+  await allSelection.check();
+  await expect(
+    page.getByRole("region", { name: "Thao tác đơn hàng đã chọn" }),
+  ).toContainText("24 đơn");
+  await page
+    .getByRole("button", { name: "Xác nhận đơn hàng", exact: true })
+    .click();
+  await expect(page.getByRole("dialog")).toContainText("23 đủ điều kiện");
+  await expect(page.getByRole("dialog")).toContainText("1 không đủ điều kiện");
+  await page.getByRole("button", { name: "Đóng", exact: true }).click();
+  await page.getByRole("combobox", { name: "Sắp xếp" }).selectOption("oldest");
+  await expect(
+    page.getByRole("region", { name: "Thao tác đơn hàng đã chọn" }),
+  ).toHaveCount(0);
+  await page.getByRole("combobox", { name: "Sắp xếp" }).selectOption("newest");
+  checked(
+    "P1 selection is page-scoped, indeterminate and cleared by sorting; mixed-status action requires confirmation",
+  );
   const search = page.getByRole("searchbox");
   await search.fill("0901234567");
   await expect(page.locator(".oms-table tbody tr")).toHaveCount(24);
@@ -470,11 +551,58 @@ try {
   await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Bàn giao vận chuyển", exact: true }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("heading", { name: "Kiểm hàng và đóng gói" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Đủ hàng", exact: true }).click();
+  await page.reload();
+  await expect(
+    page.getByText("Đã kiểm tra: 2 / 2", { exact: false }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Báo thiếu hàng", exact: true })
+    .click();
+  await page
+    .getByRole("textbox", { name: "Ghi chú giải thích" })
+    .fill("Cần kiểm tra linh kiện");
+  await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Hoàn tất đóng gói", exact: true }),
+  ).toBeDisabled();
+  await page
+    .getByRole("button", { name: "Giải quyết sai lệch", exact: true })
+    .click();
+  await page
+    .getByRole("textbox", { name: "Ghi chú giải thích" })
+    .fill("Đã kiểm lại đủ số lượng");
+  await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Hoàn tất đóng gói", exact: true }),
   ).toBeEnabled();
+  await page
+    .getByRole("button", { name: "Hoàn tất đóng gói", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Bàn giao vận chuyển", exact: true }),
+  ).toBeEnabled();
+  checked(
+    "P1 persistent packing checks, discrepancy resolution and completion gate",
+  );
   await page
     .getByRole("button", { name: "Bàn giao vận chuyển", exact: true })
     .click();
   await expect(page.getByRole("dialog")).toContainText("xác nhận thủ công");
+  await page
+    .getByLabel("Đơn vị vận chuyển", { exact: true })
+    .fill("Viettel Post");
+  await page
+    .getByRole("textbox", { name: "Mã vận đơn", exact: true })
+    .fill("UI-TRACK-001");
+  await page
+    .getByRole("textbox", { name: "Liên kết theo dõi HTTPS", exact: false })
+    .fill("https://viettelpost.vn/tra-cuu");
   await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Xác nhận đã giao", exact: true }),
@@ -608,6 +736,44 @@ try {
   checked(
     "status tabs, statistic shortcuts, private request errors and stale mutation recovery",
   );
+  await page.goto(`${origin}/admin/orders`);
+  const bulkRow = page
+    .locator(".oms-table tbody tr")
+    .filter({ has: page.locator(`a[href^="/admin/orders/${orders[4].id}?"]`) });
+  await bulkRow.getByRole("checkbox").check();
+  await page
+    .getByRole("button", { name: "Xác nhận đơn hàng", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Xác nhận 1 đơn", exact: true })
+    .click();
+  await expect(page.getByRole("dialog")).toContainText("1 thành công");
+  await page.getByRole("button", { name: "Đã hiểu", exact: true }).click();
+  await page.goto(`${origin}/admin/orders/${orders[4].id}`);
+  await expect(
+    page.getByRole("button", { name: "Bắt đầu đóng gói", exact: true }),
+  ).toBeEnabled();
+  await page.goto(`${origin}/admin/orders/picking-list?ids=${orders[4].id}`);
+  await expect(
+    page.getByRole("heading", { name: "Phiếu lấy hàng", exact: true }),
+  ).toBeVisible();
+  await expect(page.locator(".oms-document table")).toContainText(
+    orders[4].code,
+  );
+  await page.goto(`${origin}/admin/orders/${orders[4].id}/packing-slip`);
+  await expect(
+    page.getByRole("heading", { name: "Phiếu đóng gói", exact: true }),
+  ).toBeVisible();
+  await expect(page.locator(".oms-document")).not.toContainText(
+    "Tổng đơn hàng",
+  );
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByRole("button", { name: "In tài liệu" })).toBeHidden();
+  await page.emulateMedia({ media: "screen" });
+  await page.goto(`${origin}/admin/orders/${orders[3].id}`);
+  checked(
+    "P1 bulk result refreshes actual order state; picking allocations and packing-slip print controls are correct",
+  );
   const detailAccessibility = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa"])
     .analyze();
@@ -704,7 +870,13 @@ try {
   await browser?.close();
   if (server) await new Promise((resolve) => server.close(resolve));
   await db.query("rollback").catch(() => {});
+  await db.query(
+    "delete from public.order_item_packing_checks where order_item_id in (select id from public.order_items where product_id=$1)",
+    [ids.product],
+  );
   for (const table of [
+    "order_email_outbox",
+    "order_shipments",
     "order_notes",
     "order_payment_confirmations",
     "order_activity_logs",

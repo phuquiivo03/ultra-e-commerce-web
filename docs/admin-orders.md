@@ -1,5 +1,7 @@
 # P0 quản lý đơn hàng
 
+Phần P1 được mô tả tại [admin-orders-p1.md](admin-orders-p1.md): packing, picking, bulk, vận đơn thủ công, in/XLSX và email outbox. Báo cáo dưới đây giữ kết quả P0; dùng báo cáo P1 để xem trạng thái và lệnh kiểm chứng hiện tại.
+
 Ngày kiểm chứng: 05/12/2026. Đã triển khai migration chi tiết đơn hàng và OMS lên Supabase staging được cấu hình; role `admin` đã được xác minh có đủ quyền quản lý đơn hàng.
 
 ## Phạm vi và kiến trúc được tái sử dụng

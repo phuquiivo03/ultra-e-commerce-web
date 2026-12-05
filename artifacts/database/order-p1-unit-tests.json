@@ -1,0 +1,8 @@
+{
+  "tests": 83,
+  "pass": 82,
+  "fail": 1,
+  "exitCode": 1,
+  "knownBaselineFailure": "tests/email.test.mjs:266 expects Mạch Mở <onboarding@resend.dev>; existing transport fallback is Ultra Store <noreply@devqsaur.click>",
+  "newP1ChecksPassed": 8
+}

@@ -37,10 +37,12 @@
     "test:storage:sql": "node scripts/test-storage-policy.mjs",
     "db:orders:setup-test": "node scripts/setup-order-test-db.mjs",
     "test:orders:db": "node scripts/test-admin-orders.mjs",
+    "test:orders:p1:upgrade": "node scripts/test-order-p1-upgrade.mjs",
     "test:orders:admin:browser": "node scripts/validate-admin-orders.mjs",
     "db:orders:stop-test": "node scripts/stop-order-test-db.mjs",
     "db:orders:plan": "node scripts/apply-order-migration.mjs",
-    "db:orders:apply": "node scripts/apply-order-migration.mjs --apply"
+    "db:orders:apply": "node scripts/apply-order-migration.mjs --apply",
+    "jobs:order-emails": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/run-order-email-worker.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
@@ -50,7 +52,8 @@
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "resend": "6.41.0",
-    "server-only": "0.0.1"
+    "server-only": "0.0.1",
+    "write-excel-file": "^4.1.1"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

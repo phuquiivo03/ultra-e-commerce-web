@@ -23,6 +23,7 @@ import {
   StatusBadge,
 } from "./shared";
 import { OrderActions } from "./order-actions";
+import { OrderBulkActions, OrderExportButton } from "./bulk-actions";
 import { OrderTableHead, OrderTableSkeletonRows } from "./order-table";
 
 const compactMethodLabels: Record<string, string> = {
@@ -78,6 +79,13 @@ export function OrderList({
   const lastSearch = useRef("");
   const query = orderFilterQuery(filters);
   const key = `${query}|${search.trim()}`;
+  const [selection, setSelection] = useState<{ key: string; ids: string[] }>({
+    key,
+    ids: [],
+  });
+  if (selection.key !== key) setSelection({ key, ids: [] });
+  const selectedIds = selection.key === key ? selection.ids : [];
+  const selectAllRef = useRef<HTMLInputElement>(null);
   const change = (patch: Partial<OrderFilters>) => {
     router.replace(
       `/admin/orders?${orderFilterQuery({ ...filters, ...patch, page: patch.page ?? 1 })}`,
@@ -120,6 +128,13 @@ export function OrderList({
       : null
     : initial;
   const total = current?.total ?? 0;
+  const pageIds = current?.orders.map((o) => o.id) ?? [];
+  const selected = selectedIds.filter((id) => pageIds.includes(id));
+  useEffect(() => {
+    if (selectAllRef.current)
+      selectAllRef.current.indeterminate =
+        selected.length > 0 && selected.length < pageIds.length;
+  }, [selected.length, pageIds.length]);
   const pages = Math.max(1, Math.ceil(total / filters.pageSize));
   const refresh = () => {
     if (search.trim()) setRevision((v) => v + 1);
@@ -210,13 +225,22 @@ export function OrderList({
           <h1>Quản lý đơn hàng</h1>
           <p>Theo dõi và xử lý đơn hàng của khách hàng</p>
         </div>
-        <button
-          type="button"
-          className="admin-button admin-button--quiet"
-          onClick={refresh}
-        >
-          Làm mới
-        </button>
+        <div className="oms-heading-actions">
+          {capabilities["orders.export"] ? (
+            <OrderExportButton
+              filtered
+              filters={filters}
+              search={search.trim()}
+            />
+          ) : null}
+          <button
+            type="button"
+            className="admin-button admin-button--quiet"
+            onClick={refresh}
+          >
+            Làm mới
+          </button>
+        </div>
       </div>
       <div className="admin-stat-grid oms-stats">
         {statCards.map((card) => (
@@ -406,6 +430,16 @@ export function OrderList({
             </button>
           </p>
         ) : null}
+        {selected.length ? (
+          <OrderBulkActions
+            orders={current!.orders.filter((o) => selected.includes(o.id))}
+            capabilities={capabilities}
+            filters={filters}
+            search={search.trim()}
+            onClear={() => setSelection({ key, ids: [] })}
+            onSuccess={refresh}
+          />
+        ) : null}
         <div
           className="oms-table-scroll"
           aria-busy={loading || (Boolean(search.trim()) && !current && !error)}
@@ -415,19 +449,34 @@ export function OrderList({
         >
           <table className="oms-table">
             <caption className="visually-hidden">Danh sách đơn hàng</caption>
-            <OrderTableHead />
+            <OrderTableHead
+              selection={
+                <input
+                  ref={selectAllRef}
+                  type="checkbox"
+                  aria-label="Chọn tất cả đơn hàng trên trang hiện tại"
+                  checked={
+                    pageIds.length > 0 && selected.length === pageIds.length
+                  }
+                  disabled={!pageIds.length}
+                  onChange={(e) =>
+                    setSelection({ key, ids: e.target.checked ? pageIds : [] })
+                  }
+                />
+              }
+            />
             <tbody>
               {!current && !error ? (
-                <OrderTableSkeletonRows />
+                <OrderTableSkeletonRows selection />
               ) : !current ? (
                 <tr>
-                  <td colSpan={6} className="oms-empty">
+                  <td colSpan={7} className="oms-empty">
                     Không thể tải kết quả tìm kiếm.
                   </td>
                 </tr>
               ) : current.orders.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="oms-empty">
+                  <td colSpan={7} className="oms-empty">
                     {filters.page > 1 ? (
                       <>
                         <p>Trang này không có đơn hàng.</p>
@@ -456,6 +505,21 @@ export function OrderList({
               ) : (
                 current.orders.map((order) => (
                   <tr key={order.id}>
+                    <td className="oms-selection-cell">
+                      <input
+                        type="checkbox"
+                        aria-label={`Chọn đơn ${order.lookup_code}`}
+                        checked={selected.includes(order.id)}
+                        onChange={(e) =>
+                          setSelection({
+                            key,
+                            ids: e.target.checked
+                              ? [...selected, order.id]
+                              : selected.filter((id) => id !== order.id),
+                          })
+                        }
+                      />
+                    </td>
                     <td>
                       <div className="oms-cell-stack">
                         <div className="oms-reference-group">
