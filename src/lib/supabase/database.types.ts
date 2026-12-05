@@ -695,6 +695,9 @@ isOneToOne: false
 "admin_save_product":
 { Args: { "p_expected_updated_at": string,"p_product": Json,"p_product_id": string,"p_variants": Json }; Returns: string
                            },
+"admin_submit_order_packing":
+{ Args: { "p_checks": Json,"p_id": string,"p_version": number }; Returns: Json
+                           },
 "cancel_order":
 { Args: { "p_actor_user": string,"p_code": string,"p_proof_hash": string,"p_session_hash": string }; Returns: Json
                            },

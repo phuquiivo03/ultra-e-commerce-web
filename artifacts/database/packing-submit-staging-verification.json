@@ -1,0 +1,10 @@
+{
+  "environment": "staging",
+  "checkedAt": "2026-12-05T12:10:45.610Z",
+  "migration": "20261205120427_packing_submit_on_completion.sql",
+  "migrationApplied": true,
+  "authenticatedRpcValidated": true,
+  "postgrestFunctionResolved": true,
+  "anonymousDenied": true,
+  "existingOrdersModified": false
+}

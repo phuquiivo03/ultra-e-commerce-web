@@ -29,6 +29,14 @@ test("OMS upgrade is a no-op when both migrations are already applied", () => {
   assert.deepEqual(pendingOrderMigrations(versions, files), []);
 });
 
+test("P1 deployments install only the pending packing-submit follow-up", () => {
+  const followUp = orderMigrationFiles.at(-1);
+  const history = versions.filter(
+    (version) => version !== followUp.split("_")[0],
+  );
+  assert.deepEqual(pendingOrderMigrations(history, files), [followUp]);
+});
+
 test("missing RBAC or other foundation migrations cannot be installed implicitly", () => {
   const history = base.filter((version) => version !== "20261202093616");
   assert.throws(

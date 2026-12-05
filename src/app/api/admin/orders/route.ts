@@ -50,7 +50,7 @@ export async function POST(request: Request) {
   try {
     checkOrigin(request);
     const context = await orderContext();
-    const body = await readJson(request, 16000);
+    const body = await readJson(request, 160000);
     if (body.action === "bulk") {
       if (
         !["confirm", "pack"].includes(String(body.operation)) ||
@@ -115,6 +115,36 @@ export async function POST(request: Request) {
     }
     if (typeof body.id !== "string" || !uuidPattern.test(body.id))
       throw new RequestError("Mã đơn hàng không hợp lệ.");
+    if (body.action === "packing_submit") {
+      const payload = body.payload;
+      if (
+        !Number.isSafeInteger(body.version) ||
+        Number(body.version) < 0 ||
+        !payload ||
+        typeof payload !== "object" ||
+        Array.isArray(payload) ||
+        !Array.isArray((payload as Record<string, unknown>).checks)
+      )
+        throw new RequestError("Dữ liệu kiểm hàng không hợp lệ.");
+      const checks = (payload as { checks: unknown[] }).checks;
+      if (checks.length < 1 || checks.length > 50)
+        throw new RequestError("Danh sách kiểm hàng không hợp lệ.");
+      const { data, error } = await context.client.rpc(
+        "admin_submit_order_packing",
+        {
+          p_id: body.id,
+          p_version: Number(body.version),
+          p_checks: checks as Json,
+        },
+      );
+      if (error)
+        throw new RequestError(
+          safeOperationError(error),
+          error.code === "42501" ? 403 : 409,
+        );
+      revalidatePath("/admin/orders", "layout");
+      return NextResponse.json(data, { headers: privateHeaders });
+    }
     if (body.action === "email_history") {
       if (
         !Number.isSafeInteger(body.offset) ||

@@ -1,18 +1,15 @@
 {
-  "migration": "20261205064231_admin_order_management.sql",
-  "sha256": "d45019cedd1c3423f56f9165a08a7a1c1b86692552d0c49aa9082d0b91314d43",
+  "migration": "20261205120427_packing_submit_on_completion.sql",
+  "sha256": "e48c4a76d68591fd8b07fc3fa66be68539fd3fc73d4067310aeac2832dcdb860",
   "alreadyApplied": false,
   "applied": true,
   "rehearsedAndRolledBack": false,
   "migrations": [
     {
-      "migration": "20261204120000_authorized_order_details.sql",
-      "sha256": "7b7b75ec2c1fb63bcc67dcb25ebaa5edb50e6684800177ce0162e9e09ac439bd"
-    },
-    {
-      "migration": "20261205064231_admin_order_management.sql",
-      "sha256": "d45019cedd1c3423f56f9165a08a7a1c1b86692552d0c49aa9082d0b91314d43"
+      "migration": "20261205120427_packing_submit_on_completion.sql",
+      "sha256": "e48c4a76d68591fd8b07fc3fa66be68539fd3fc73d4067310aeac2832dcdb860"
     }
   ],
-  "verifiedAdminOrderPermissions": 10
+  "verifiedAdminOrderPermissions": 23,
+  "verifiedPackingSubmit": true
 }

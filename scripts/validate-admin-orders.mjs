@@ -50,6 +50,10 @@ const rpcSQL = {
     "select public.admin_order_list($1::jsonb,$2) result",
     ["p_filters", "p_search"],
   ],
+  admin_submit_order_packing: [
+    "select public.admin_submit_order_packing($1,$2,$3::jsonb) result",
+    ["p_id", "p_version", "p_checks"],
+  ],
   admin_order_operations: [
     "select public.admin_order_operations($1,$2,$3,$4::jsonb) result",
     ["p_id", "p_version", "p_action", "p_payload"],
@@ -555,11 +559,45 @@ try {
   await expect(
     page.getByRole("heading", { name: "Kiểm hàng và đóng gói" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Đủ hàng", exact: true }).click();
+  const packingWrites = [];
+  const recordPackingWrite = (request) => {
+    if (
+      request.method() === "POST" &&
+      new URL(request.url()).pathname === "/api/admin/orders"
+    ) {
+      const body = request.postDataJSON();
+      if (
+        [
+          "packing_submit",
+          "check",
+          "discrepancy",
+          "resolve",
+          "packed",
+        ].includes(body.action)
+      )
+        packingWrites.push(body.action);
+    }
+  };
+  page.on("request", recordPackingWrite);
+  const finishPacking = page.getByRole("button", {
+    name: "Hoàn tất đóng gói",
+    exact: true,
+  });
+  const quantity = page.getByRole("spinbutton", { name: /Số lượng kiểm tra/ });
+  await expect(finishPacking).toBeEnabled();
+  await quantity.fill("1");
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  assert.deepEqual(packingWrites, []);
+  await finishPacking.click();
+  await expect(page.getByRole("alert")).toContainText("thiếu 1 sản phẩm");
+  assert.deepEqual(packingWrites, ["packing_submit"]);
   await page.reload();
-  await expect(
-    page.getByText("Đã kiểm tra: 2 / 2", { exact: false }),
-  ).toBeVisible();
+  await expect(quantity).toHaveValue("1");
+  await page.getByRole("button", { name: "Đủ hàng", exact: true }).click();
+  await expect(quantity).toHaveValue("2");
+  await page.reload();
+  await expect(quantity).toHaveValue("1");
+  await page.getByRole("button", { name: "Đủ hàng", exact: true }).click();
   await page
     .getByRole("button", { name: "Báo thiếu hàng", exact: true })
     .click();
@@ -567,9 +605,11 @@ try {
     .getByRole("textbox", { name: "Ghi chú giải thích" })
     .fill("Cần kiểm tra linh kiện");
   await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
-  await expect(
-    page.getByRole("button", { name: "Hoàn tất đóng gói", exact: true }),
-  ).toBeDisabled();
+  assert.deepEqual(packingWrites, ["packing_submit"]);
+  await expect(finishPacking).toBeEnabled();
+  await finishPacking.click();
+  await expect(page.getByRole("alert")).toContainText("chưa giải quyết");
+  assert.deepEqual(packingWrites, ["packing_submit", "packing_submit"]);
   await page
     .getByRole("button", { name: "Giải quyết sai lệch", exact: true })
     .click();
@@ -577,18 +617,19 @@ try {
     .getByRole("textbox", { name: "Ghi chú giải thích" })
     .fill("Đã kiểm lại đủ số lượng");
   await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
-  await expect(
-    page.getByRole("button", { name: "Hoàn tất đóng gói", exact: true }),
-  ).toBeEnabled();
-  await page
-    .getByRole("button", { name: "Hoàn tất đóng gói", exact: true })
-    .click();
-  await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
+  assert.deepEqual(packingWrites, ["packing_submit", "packing_submit"]);
+  await finishPacking.click();
   await expect(
     page.getByRole("button", { name: "Bàn giao vận chuyển", exact: true }),
   ).toBeEnabled();
+  assert.deepEqual(packingWrites, [
+    "packing_submit",
+    "packing_submit",
+    "packing_submit",
+  ]);
+  page.off("request", recordPackingWrite);
   checked(
-    "P1 persistent packing checks, discrepancy resolution and completion gate",
+    "Packing edits make no requests; completion saves once, reports shortages/discrepancies and then unlocks handover",
   );
   await page
     .getByRole("button", { name: "Bàn giao vận chuyển", exact: true })

@@ -1,0 +1,20 @@
+{
+  "environment": "staging",
+  "checkedAt": "2026-12-05T11:53:17.492Z",
+  "readOnly": true,
+  "migrationApplied": true,
+  "p1FunctionPresent": true,
+  "existingAdminSqlReads": {
+    "detailSucceeded": true,
+    "p1Succeeded": true,
+    "itemCount": 3,
+    "packingCheckCount": 0,
+    "emailHistoryAvailable": true
+  },
+  "postgrest": {
+    "functionResolved": true,
+    "anonymousDenied": true,
+    "httpStatus": 401,
+    "errorCode": "42501"
+  }
+}

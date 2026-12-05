@@ -53,7 +53,7 @@ try {
     assert.equal(functions.length, 3);
     assert.equal(functions.filter(f => f.prosecdef).length, 1);
     assert.ok(functions.every(f => f.proconfig.includes('search_path=""')));
-    const exposed = (await db.query("select p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private' and p.proname not in ('publish_product','admin_save_product','admin_mutate_order','admin_order_history','admin_order_detail','admin_order_list','admin_order_operations','admin_bulk_order_item','admin_order_p1','admin_order_documents','admin_order_export') and has_function_privilege('authenticated',p.oid,'EXECUTE')")).rows;
+    const exposed = (await db.query("select p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private' and p.proname not in ('publish_product','admin_save_product','admin_mutate_order','admin_order_history','admin_order_detail','admin_order_list','admin_order_operations','admin_bulk_order_item','admin_order_p1','admin_order_documents','admin_order_export','admin_submit_order_packing') and has_function_privilege('authenticated',p.oid,'EXECUTE')")).rows;
     assert.deepEqual(exposed, []);
   });
   await check("anonymous cannot inspect RBAC or execute publisher", () => actor("anon", async () => {

@@ -4,7 +4,7 @@
 
 Đã triển khai trong repository: chọn đơn trên trang hiện tại; xác nhận/đóng gói hàng loạt; phiếu lấy hàng; kiểm hàng có lưu số lượng và sai lệch; hoàn tất/mở lại đóng gói; vận đơn thủ công; theo dõi vận đơn cho khách; in A4; xuất XLSX; email trạng thái qua transactional outbox; lịch sử, thử lại và chủ động gửi lại email; RBAC, RLS, RPC và kiểm thử.
 
-Migration mới: `supabase/migrations/20261205110605_admin_order_operations_p1.sql`. Migration đã áp dụng thành công trên PostgreSQL 17 cô lập. Đã chạy rehearsal trên Supabase **staging**, thực thi trong transaction rồi **rollback**; chưa commit P1 lên staging hoặc production. Không reset database, không tạo đơn giả hay sửa phân quyền người dùng trên staging. Chưa triển khai mã ứng dụng, chưa cấu hình scheduler thật và chưa gửi email cho khách hàng thật. Không tuyên bố sẵn sàng production từ các kiểm tra cục bộ này.
+Migration mới: `supabase/migrations/20261205110605_admin_order_operations_p1.sql`. Đã áp dụng thành công trên PostgreSQL 17 cô lập và **Supabase staging ngày 05/12/2026**, sau rehearsal rồi rollback để kiểm tra. Đã xác minh migration history, 23 quyền order của role admin, đọc chi tiết một đơn hiện có và dữ liệu P1 bằng role authenticated với danh tính admin hiện có qua SQL; PostgREST đã nhận hàm mới và vẫn từ chối anonymous. Không reset database, không tạo đơn giả hay thay user role assignments trên staging. **Chưa áp dụng production**; chưa deploy mã ứng dụng lên host, chưa cấu hình scheduler thật và chưa gửi email cho khách hàng thật. Kiểm tra SQL không thay thế kiểm thử hosted Auth/SSR bằng phiên người dùng thật.
 
 ## P0 được tái sử dụng
 
@@ -22,8 +22,8 @@ Private function P0 được đổi tên thành `admin_mutate_order_p0`, bị th
 
 1. Chọn tối đa các đơn đang hiển thị trên trang. Filter, tìm kiếm, sort hoặc đổi trang xóa lựa chọn. Không lưu lựa chọn trong localStorage.
 2. Xác nhận/bắt đầu packing yêu cầu quyền hàng loạt và quyền thao tác gốc. Dialog nêu số đủ/không đủ điều kiện và lý do; chỉ xử lý tập đủ điều kiện sau xác nhận rõ ràng. Tối đa 50 đơn/request, tối đa bốn RPC đồng thời, transaction riêng cho từng đơn. Kết quả gồm `successful`, `skipped`, `failed`; lỗi mạng không chắc kết quả yêu cầu làm mới để đối chiếu.
-3. Checklist lấy tên, SKU, biến thể và số lượng từ order item snapshot. Hình snapshot được ưu tiên; catalog chỉ cung cấp ảnh tham khảo khi thiếu. Có nút ±, nhập số trực tiếp, lưu, đủ hàng và báo sai lệch. Số lượng luôn là số nguyên trong `[0, quantity]`. Cả version đơn và version checklist được kiểm tra để không ghi đè thay đổi của nhân viên khác.
-4. Sai lệch cần loại và ghi chú; giải quyết cần ghi chú. Hoàn tất chỉ khi mọi sản phẩm đã kiểm đủ và không còn sai lệch. Sau hoàn tất, checklist khóa. Mở lại chỉ trước shipping, cần quyền riêng và lý do. Log số lượng chỉ ghi khi đi qua ranh giới đủ hàng; báo/giải quyết sai lệch và hoàn tất/mở lại luôn có log.
+3. Checklist lấy tên, SKU, biến thể và số lượng từ order item snapshot. Hình snapshot được ưu tiên; catalog chỉ cung cấp ảnh tham khảo khi thiếu. Có nút ±, nhập số trực tiếp, đủ hàng và báo sai lệch; tất cả thay đổi được giữ tạm trong React state, không gửi request hoặc lưu vào database sau từng thao tác. Chỉ khi nhấn **Hoàn tất đóng gói**, giao diện gửi toàn bộ checklist trong một request. Số lượng luôn là số nguyên trong `[0, quantity]`. Cả version đơn và version checklist được kiểm tra để không ghi đè thay đổi của nhân viên khác. Tải lại hoặc rời trang trước khi nhấn hoàn tất sẽ mất các thay đổi chưa gửi.
+4. Sai lệch cần loại và ghi chú; giải quyết cần ghi chú. Nút hoàn tất vẫn bấm được khi chưa kiểm đủ. RPC `admin_submit_order_packing` lưu tiến độ đã gửi và trả danh sách sản phẩm thiếu số lượng hoặc còn sai lệch; chỉ lúc đó mới hiển thị thông báo chưa thể hoàn tất. Hoàn tất chỉ khi mọi sản phẩm đã kiểm đủ và không còn sai lệch. Sau hoàn tất, checklist khóa. Mở lại chỉ trước shipping, cần quyền riêng và lý do. Log số lượng chỉ ghi khi đi qua ranh giới đủ hàng; báo/giải quyết sai lệch và hoàn tất/mở lại luôn có log.
 5. Bàn giao yêu cầu `orders.ship` và `orders.shipments.manage`, packing hoàn tất, điều kiện P0 và thông tin vận đơn. Ghi vận đơn và đổi trạng thái atomic; thất bại thanh toán/unique tracking không để lại vận đơn. Giao nội bộ/nhận tại cửa hàng không cần bịa mã vận đơn. Nhân viên phụ trách suy ra từ người xác thực tạo vận đơn.
 6. Chỉ sửa vận đơn khi đang shipping; có previous/current trong activity log và không tự gửi thêm email. Sau delivered, vận đơn chỉ đọc. Phí khách trả, địa chỉ, tiền và order item không bị sửa.
 
@@ -142,19 +142,20 @@ Scheduler khác phải gọi HTTPS POST tới `<MACHMO_SITE_ORIGIN>/api/internal
 | `npm run typecheck` | Đạt |
 | `npm run lint` | Đạt; ba warning đã có ở storefront/product UI |
 | `npm run build` | Đạt với Next.js 16.4.6 |
-| `npm test` | 82/83; tám P1 unit checks mới đều đạt; lỗi sender cũ vẫn tồn tại |
-| `npm run test:orders:db` | 56/56: 36 P0 + 20 P1, gồm tranh chấp checklist và claim job thật |
+| `npm test` | 83/84; tám P1 unit checks mới đều đạt; lỗi sender cũ vẫn tồn tại |
+| `npm run test:orders:db` | 62/62: 36 P0 + 26 P1, gồm batch packing, rollback toàn bộ khi stale, tranh chấp completion/checklist/claim job thật |
 | `npm run test:db` | 18/18 checkout/catalog/inventory/ownership/concurrency checks; pgTAP không chạy trên harness tối thiểu |
 | `npm run test:orders:admin:browser` | 13 nhóm UI/HTTP đạt, real local RPC, viewport 1440/900/375 và axe A/AA |
 | `npm run test:orders:p1:upgrade` | Bốn checks đạt trên DB local tạm dựng từ toàn bộ P0 migrations |
 | Supabase advisors local | Không có ERROR; bảy WARN auth_rls_initplan từ policy cũ, không có cảnh báo P1 mới |
 | `npm run db:orders:plan` | Rehearsal staging đạt, rollback, xác minh 23 quyền admin |
+| `npm run db:orders:apply` | Đã commit P1 lên staging ngày 05/12/2026; đọc detail/P1 bằng quyền admin qua SQL thành công, anonymous PostgREST bị chặn |
 
 Lỗi unit có sẵn: `tests/email.test.mjs:266` mong fallback `Mạch Mở <onboarding@resend.dev>`; transport ở HEAD sử dụng `Ultra Store <noreply@devqsaur.click>`. P1 giữ fallback hiện tại để không đổi hành vi P0; production/worker vẫn phải cấu hình sender thật. Không che lỗi bằng bỏ qua test.
 
 Harness browser thay transport session và Next navigation/image/link, giữ nguyên production components/POST handler và gọi PostgreSQL RPC thật. Đó không phải kiểm thử Google OAuth/SSR với phiên Supabase thật. Email provider được mock trong automated tests; không gửi email cho khách thật. File XLSX được mở ZIP/XML để kiểm tra cell types, formula nodes, timezone, hai sheet và freeze header.
 
-Artifacts: `artifacts/database/admin-orders.json`, `order-p1-upgrade.json`, `order-p1-unit-tests.json`, `order-p1-advisors.json`, `order-migration-plan.json`, `artifacts/admin-orders/results.json`, screenshots cùng thư mục. Generated types được tạo bằng Supabase CLI từ DB local có toàn bộ migrations. Cluster test đã được dừng sau kiểm chứng.
+Artifacts: `artifacts/database/admin-orders.json`, `order-p1-upgrade.json`, `order-p1-unit-tests.json`, `order-p1-advisors.json`, `order-migration-plan.json`, `order-migration-apply.json`, `order-p1-staging-read-verification.json`, `artifacts/admin-orders/results.json`, screenshots cùng thư mục. Generated types được tạo bằng Supabase CLI từ DB local có toàn bộ migrations. Cluster test đã được dừng sau kiểm chứng.
 
 ## Lệnh kiểm chứng và triển khai
 
@@ -184,7 +185,7 @@ supabase gen types --db-url 'postgresql://postgres@127.0.0.1:56332/postgres?sslm
 # Kiểm tra output rồi mới thay src/lib/supabase/database.types.ts.
 ```
 
-Staging deploy cần schema trước mã ứng dụng. Operator command hiện cho phép đúng ba order migrations có version, còn lịch sử lạ/hổng/dependency ngoài danh sách sẽ fail closed. Các lệnh apply dưới đây **chưa được thực hiện cho P1 trong phiên triển khai này**:
+Staging deploy cần schema trước mã ứng dụng. Operator command hiện cho phép đúng bốn order migrations có version, còn lịch sử lạ/hổng/dependency ngoài danh sách sẽ fail closed. Migration P1 đã được apply lên staging đang cấu hình; các lệnh dưới đây dành cho lần triển khai hoặc kiểm tra tiếp theo, script tự bỏ qua migration đã có trong history:
 
 ```sh
 npm run db:orders:plan
@@ -209,4 +210,18 @@ Helper `apply` chỉ chấp nhận staging đã khớp project và TLS CA. Produ
 - Tests: `tests/admin-order-operations.test.mjs`, mở rộng `scripts/test-admin-orders.mjs` và module `scripts/database/test-order-operations.mjs`, browser harness, `scripts/test-order-p1-upgrade.mjs`; cập nhật cleanup/table allowlist/permission matrix của test P0.
 - Migration operator/planner và regression tests; scheduler CLI `scripts/run-order-email-worker.mjs`; `package.json`, lockfile, `.env.example`, tài liệu này và liên kết từ `docs/admin-orders.md`.
 
-Giới hạn còn lại: chưa apply/deploy P1 remotely; chưa cấu hình schedule/provider domain thật; chưa kiểm thử hosted Auth/SSR; lỗi sender baseline; chưa benchmark dữ liệu production hoặc tải email lớn. Carrier API, partial fulfillment, nhiều kiện, quét barcode, VAT/refund/return và các mục P2 đều ngoài phạm vi.
+Giới hạn còn lại: schema P1 đã apply staging nhưng chưa deploy mã ứng dụng lên host hoặc apply production; chưa cấu hình schedule/provider domain thật; chưa kiểm thử hosted Auth/SSR; lỗi sender baseline; chưa benchmark dữ liệu production hoặc tải email lớn. Carrier API, partial fulfillment, nhiều kiện, quét barcode, VAT/refund/return và các mục P2 đều ngoài phạm vi.
+
+## Khắc phục lỗi trang chi tiết ngày 05/12/2026
+
+Nguyên nhân: ứng dụng gọi `admin_order_p1` trong trang `/admin/orders/[id]`, còn staging mới có P0. PostgREST trả `PGRST202` do thiếu hàm. Đã chạy plan rồi apply migration P1 bằng operator helper có kiểm tra staging/project/TLS, sau đó xác minh đọc `admin_order_detail` và `admin_order_p1` cho một đơn hiện có bằng quyền admin qua SQL. Không thay trạng thái, thanh toán hoặc tồn kho của đơn để kiểm thử. Nút “Thử lại” trong `src/app/admin/orders/error.tsx` cũng đổi sang `retry()` theo API Next.js hiện tại để tải lại server data. Typecheck, ESLint của tệp và 15 kiểm thử P1/migration planner đều đạt. Người dùng cần tải lại trang; chưa kiểm thử bằng phiên đăng nhập thực trong trình duyệt của người dùng.
+
+## Kiểm hàng chỉ gửi khi hoàn tất — 05/12/2026
+
+Migration bổ sung `20261205120427_packing_submit_on_completion.sql` tạo `admin_submit_order_packing` (public invoker/private definer), dùng quyền `orders.packing.manage` hiện có. Đã kiểm thử local, rehearsal và áp dụng staging; không thay đổi bảng hoặc quyền người dùng. Mỗi lần hoàn tất nhận đủ tối đa 50 item của đơn, khóa catalog → order → checklist theo thứ tự, kiểm tra tất cả version trước ghi và tái sử dụng validator/audit P1 trong cùng transaction.
+
+Nếu còn thiếu hàng hoặc sai lệch, RPC trả `completed:false`, version/checklist mới và `issues` từ snapshot order item; tiến độ đã gửi được lưu để tiếp tục và order vẫn packing. Nếu đủ, đánh dấu packed atomically và mở handover. Dữ liệu sai định dạng, số lượng ngoài giới hạn hoặc conflict sẽ rollback toàn bộ. Không reserve/trừ/hoàn kho. Các RPC thao tác đơn lẻ cũ vẫn giữ để bảo toàn tương thích, nhưng giao diện kiểm hàng không gọi chúng sau mỗi chỉnh sửa nữa. Mở lại đóng gói vẫn là thao tác riêng có quyền và lý do.
+
+Browser regression đã kiểm tra không có POST khi nhập/tăng/giảm/đủ hàng/báo hoặc giải quyết sai lệch; mỗi lần nhấn hoàn tất chỉ có một POST. Lần gửi thiếu số lượng báo rõ mặt hàng và số lượng thiếu; lần gửi còn sai lệch báo chưa giải quyết; lần gửi đủ mới bật handover. Tiến độ chưa gửi không tồn tại sau reload, tiến độ của lần submit thiếu hàng vẫn đọc lại được. Database suite đạt 62 checks; browser suite 13 nhóm; unit/migration planner liên quan 16/16; typecheck, lint và build đạt. Full unit 83/84 với lỗi sender baseline nêu trên. Advisors local không có ERROR, chỉ bảy warning RLS initplan cũ.
+
+Migration được áp dụng lên Supabase staging bằng `npm run db:orders:plan` rồi `npm run db:orders:apply`. Artifacts `order-migration-{plan,apply}.json` ghi version mới; `packing-submit-staging-verification.json` xác minh RPC có trong schema cache, kiểm tra quyền admin và anonymous vẫn bị chặn. Không thay đổi dữ liệu đơn thật để thử nghiệm. Chưa deploy ứng dụng lên host hoặc apply production.

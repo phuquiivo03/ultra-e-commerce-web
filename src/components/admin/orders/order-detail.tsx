@@ -100,7 +100,7 @@ export function OrderDetailView({
         <div className="oms-main-column">
           {operations && operations.checks.length ? (
             <PackingChecklist
-              key={`${order.id}-${order.version}`}
+              key={order.id}
               order={order}
               operations={operations}
               canManage={Boolean(capabilities["orders.packing.manage"])}

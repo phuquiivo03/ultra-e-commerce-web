@@ -680,14 +680,194 @@ export async function runP1Checks(h) {
       );
     },
   );
+  const submit = async (o, checks, version = 2, client = db) =>
+    (
+      await client.query(
+        "select public.admin_submit_order_packing($1,$2,$3::jsonb) result",
+        [o.id, version, JSON.stringify(checks)],
+      )
+    ).rows[0].result;
+  const draft = async (o, quantity) =>
+    (
+      await query(
+        "select i.id,c.version from public.order_items i join public.order_item_packing_checks c on c.order_item_id=i.id where i.order_id=$1 order by i.id",
+        [o.id],
+      )
+    ).rows.map((c) => ({
+      itemId: c.id,
+      checkVersion: Number(c.version),
+      quantity,
+      discrepancyType: null,
+      discrepancyNote: null,
+    }));
+  await check(
+    "Packing submit: incomplete quantities save once and report authoritative shortages; complete quantities pack atomically",
+    async () => {
+      const o = await pack(await order());
+      const before = await stock();
+      const rows = await draft(o, 1);
+      const first = await admin(() => submit(o, rows));
+      assert.equal(first.completed, false);
+      assert.equal(first.packedAt, null);
+      assert.equal(first.issues.length, 1);
+      assert.equal(first.issues[0].required_quantity, 2);
+      assert.equal(first.issues[0].checked_quantity, 1);
+      assert.equal((await admin(() => read(o))).checks[0].checked_quantity, 1);
+      const completed = await admin(() =>
+        submit(
+          o,
+          [{ ...rows[0], checkVersion: first.checks[0].version, quantity: 2 }],
+          first.version,
+        ),
+      );
+      assert.equal(completed.completed, true);
+      assert.ok(completed.packedAt);
+      assert.deepEqual(completed.issues, []);
+      assert.equal((await state(o)).status, "packing");
+      assert.equal(await stock(), before);
+      assert.equal(
+        (
+          await query(
+            "select count(*)::int n from public.order_activity_logs where order_id=$1 and event_type='packing_completed'",
+            [o.id],
+          )
+        ).rows[0].n,
+        1,
+      );
+      await admin(() =>
+        denied(
+          () => submit(o, [{ ...rows[0], quantity: 2 }], completed.version),
+          /PACKING_LOCKED/,
+        ),
+      );
+    },
+  );
+  await check(
+    "Packing submit: malformed, missing, excessive and stale checks cannot partially write",
+    async () => {
+      const o = await pack(await order());
+      const rows = await draft(o, 1);
+      for (const quantity of [-1, 3, 1.5, null, "1"])
+        await admin(() =>
+          denied(
+            () => submit(o, [{ ...rows[0], quantity }]),
+            /PACKING_QUANTITY/,
+          ),
+        );
+      for (const selection of [
+        null,
+        [],
+        [rows[0], rows[0]],
+        [{ ...rows[0], itemId: randomUUID() }],
+      ])
+        await admin(() =>
+          denied(() => submit(o, selection), /PACKING_SELECTION_INVALID/),
+        );
+      await admin(() =>
+        denied(
+          () => submit(o, [{ ...rows[0], checkVersion: 99 }]),
+          /ORDER_CONFLICT/,
+        ),
+      );
+      await admin(() => denied(() => submit(o, rows, 1), /ORDER_CONFLICT/));
+      assert.equal((await admin(() => read(o))).checks[0].checked_quantity, 0);
+      assert.equal((await state(o)).version, "2");
+    },
+  );
+  await check(
+    "Packing submit: unresolved discrepancy saves on completion attempt and needs an explanation to resolve",
+    async () => {
+      const o = await pack(await order());
+      const rows = await draft(o, 2);
+      const first = await admin(() =>
+        submit(o, [
+          {
+            ...rows[0],
+            discrepancyType: "damaged",
+            discrepancyNote: "Linh kiện bị hỏng",
+          },
+        ]),
+      );
+      assert.equal(first.completed, false);
+      assert.equal(first.issues[0].discrepancy_type, "damaged");
+      const next = { ...rows[0], checkVersion: first.checks[0].version };
+      await admin(() =>
+        denied(
+          () => submit(o, [next], first.version),
+          /DISCREPANCY_NOTE_REQUIRED/,
+        ),
+      );
+      assert.equal(
+        (await admin(() => read(o))).checks[0].discrepancy_type,
+        "damaged",
+      );
+      const final = await admin(() =>
+        submit(
+          o,
+          [{ ...next, resolutionNote: "Đã kiểm tra lại linh kiện" }],
+          first.version,
+        ),
+      );
+      assert.equal(final.completed, true);
+      assert.equal(final.checks[0].discrepancy_type, null);
+    },
+  );
+  await check(
+    "Packing submit: every line is checked before any update and forged item identities are rejected",
+    async () => {
+      const o = await pack(await order());
+      await query(
+        "insert into public.order_items(order_id,product_id,variant_id,product_name,variant_name,sku_snapshot,price,quantity) select order_id,product_id,variant_id,product_name,variant_name,sku_snapshot,price,quantity from public.order_items where order_id=$1 limit 1",
+        [o.id],
+      );
+      await query(
+        "insert into public.order_item_packing_checks(order_item_id) select id from public.order_items where order_id=$1 on conflict do nothing",
+        [o.id],
+      );
+      const rows = await draft(o, 2);
+      assert.equal(rows.length, 2);
+      await admin(() =>
+        denied(
+          () => submit(o, [rows[0], { ...rows[1], checkVersion: 99 }]),
+          /ORDER_CONFLICT/,
+        ),
+      );
+      assert.ok(
+        (await admin(() => read(o))).checks.every(
+          (c) => c.checked_quantity === 0,
+        ),
+      );
+      const result = await admin(() => submit(o, rows));
+      assert.equal(result.completed, true);
+      assert.equal(result.checks.length, 2);
+    },
+  );
+  await check(
+    "Packing submit: permission checks and terminal-state guards remain enforced",
+    async () => {
+      const o = await pack(await order());
+      const rows = await draft(o, 2);
+      for (const who of ["anon", "customer", "reader", "inventory", "service"])
+        await actor(who, () => denied(() => submit(o, rows)));
+      await admin(() =>
+        mutate({ ...o, version: 2 }, "cancel", { reason: "Hủy kiểm thử" }),
+      );
+      await admin(() =>
+        denied(() => submit(o, rows, 3), /PACKING_NOT_EDITABLE/),
+      );
+    },
+  );
   // Real simultaneous connections exercise lock/version fencing and SKIP LOCKED.
-  for (const race of ["checklist", "email claim"]) {
+  for (const race of ["checklist", "packing submit", "email claim"]) {
     await query("begin");
     await query(
       "update public.order_email_outbox set status='sent' where status in ('pending','processing')",
     );
     const o = await order();
-    await advance(o, race === "checklist" ? ["confirm", "pack"] : ["confirm"]);
+    await advance(
+      o,
+      race !== "email claim" ? ["confirm", "pack"] : ["confirm"],
+    );
     const s = await state(o);
     const i = await item(o);
     await query("commit");
@@ -716,7 +896,18 @@ export async function runP1Checks(h) {
                       ),
                     c,
                   )
-                : await claim(1, 5, c);
+                : race === "packing submit"
+                  ? await admin(
+                      () =>
+                        submit(
+                          o,
+                          [{ itemId: i.id, checkVersion: 0, quantity: 2 }],
+                          s.version,
+                          c,
+                        ),
+                      c,
+                    )
+                  : await claim(1, 5, c);
             await c.query("commit");
             return { ok: true, result };
           } catch (error) {
@@ -725,7 +916,7 @@ export async function runP1Checks(h) {
           }
         }),
       );
-      if (race === "checklist") {
+      if (race !== "email claim") {
         assert.equal(outcomes.filter((r) => r.ok).length, 1);
         assert.match(outcomes.find((r) => !r.ok).error, /ORDER_CONFLICT/);
       } else {

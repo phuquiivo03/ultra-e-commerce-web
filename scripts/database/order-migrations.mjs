@@ -4,6 +4,7 @@ export const orderMigrationFiles = [
   "20261204120000_authorized_order_details.sql",
   "20261205064231_admin_order_management.sql",
   "20261205110605_admin_order_operations_p1.sql",
+  "20261205120427_packing_submit_on_completion.sql",
 ];
 
 export function pendingOrderMigrations(history, localFiles) {

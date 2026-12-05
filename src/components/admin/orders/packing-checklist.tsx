@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import type { OrderDetail } from "@/lib/admin/orders/model";
 import type {
   OrderOperations,
-  PackingCheck,
+  PackingDraft,
+  PackingSubmission,
 } from "@/lib/admin/orders/operations";
 import { OrderItemImage } from "@/components/shopping/order-item-image";
 import { orderPost } from "./shared";
@@ -22,17 +23,16 @@ function PackingItem({
   check,
   disabled,
   readOnly,
-  onSave,
+  onQuantity,
   onIssue,
 }: {
   item: OrderDetail["items"][number];
-  check: PackingCheck;
+  check: PackingDraft;
   disabled: boolean;
   readOnly: boolean;
-  onSave: (quantity: number) => void;
+  onQuantity: (quantity: number) => void;
   onIssue: (resolve: boolean) => void;
 }) {
-  const [quantity, setQuantity] = useState(String(check.checked_quantity));
   const complete =
     check.checked_quantity === item.quantity && !check.discrepancy_type;
   return (
@@ -59,19 +59,13 @@ function PackingItem({
           </p>
         ) : null}
         {!readOnly ? (
-          <form
-            className="oms-quantity-controls"
-            onSubmit={(e) => {
-              e.preventDefault();
-              onSave(Number(quantity));
-            }}
-          >
+          <div className="oms-quantity-controls">
             <button
               className="admin-button admin-button--quiet"
               type="button"
               aria-label={`Giảm số lượng kiểm tra ${item.product_name}`}
               disabled={disabled || check.checked_quantity === 0}
-              onClick={() => onSave(check.checked_quantity - 1)}
+              onClick={() => onQuantity(check.checked_quantity - 1)}
             >
               −
             </button>
@@ -87,8 +81,18 @@ function PackingItem({
                 step={1}
                 required
                 disabled={disabled}
-                value={quantity}
-                onChange={(e) => setQuantity(e.target.value)}
+                value={check.checked_quantity}
+                onChange={(e) =>
+                  onQuantity(
+                    Math.max(
+                      0,
+                      Math.min(
+                        item.quantity,
+                        Math.trunc(Number(e.target.value) || 0),
+                      ),
+                    ),
+                  )
+                }
               />
             </label>
             <button
@@ -96,22 +100,15 @@ function PackingItem({
               type="button"
               aria-label={`Tăng số lượng kiểm tra ${item.product_name}`}
               disabled={disabled || check.checked_quantity === item.quantity}
-              onClick={() => onSave(check.checked_quantity + 1)}
+              onClick={() => onQuantity(check.checked_quantity + 1)}
             >
               +
-            </button>
-            <button
-              className="admin-button admin-button--quiet"
-              type="submit"
-              disabled={disabled || Number(quantity) === check.checked_quantity}
-            >
-              Lưu số lượng
             </button>
             <button
               className="oms-text-button"
               type="button"
               disabled={disabled || check.checked_quantity === item.quantity}
-              onClick={() => onSave(item.quantity)}
+              onClick={() => onQuantity(item.quantity)}
             >
               Đủ hàng
             </button>
@@ -125,7 +122,7 @@ function PackingItem({
                 ? "Giải quyết sai lệch"
                 : "Báo thiếu hàng"}
             </button>
-          </form>
+          </div>
         ) : null}
       </div>
     </li>
@@ -143,16 +140,31 @@ export function PackingChecklist({
   canReopen: boolean;
 }) {
   const router = useRouter();
-  const [checks, setChecks] = useState(operations.checks);
+  const [checks, setChecks] = useState<PackingDraft[]>(operations.checks);
   const [version, setVersion] = useState(order.version);
+  const [sourceVersion, setSourceVersion] = useState(order.version);
   const [packed, setPacked] = useState(operations.packed_at);
+  const [dirty, setDirty] = useState(false);
+  const [issues, setIssues] = useState<PackingSubmission["issues"]>([]);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const [dialog, setDialog] = useState<{
-    action: string;
-    check?: PackingCheck;
+    action: "reopen" | "discrepancy" | "resolve";
+    check?: PackingDraft;
   } | null>(null);
   const lock = useRef(false);
+  // A refresh after our own submission keeps its validation result visible.
+  // Unsubmitted drafts retain their original version and will conflict safely
+  // if another member of staff has changed the order in the meantime.
+  if (sourceVersion !== order.version) {
+    setSourceVersion(order.version);
+    if (!dirty && version !== order.version) {
+      setChecks(operations.checks);
+      setVersion(order.version);
+      setPacked(operations.packed_at);
+      setIssues([]);
+    }
+  }
   const completed = checks.filter(
     (c) =>
       c.checked_quantity ===
@@ -160,55 +172,68 @@ export function PackingChecklist({
       !c.discrepancy_type,
   ).length;
   const total = order.items.length;
-  async function mutate(
-    action: string,
-    payload: Record<string, unknown>,
-    check?: PackingCheck,
-  ) {
+  function updateDraft(id: string, patch: Partial<PackingDraft>) {
+    setChecks((prev) =>
+      prev.map((c) => (c.order_item_id === id ? { ...c, ...patch } : c)),
+    );
+    setDirty(true);
+    setIssues([]);
+    setError("");
+  }
+  async function submitPacking() {
+    if (lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    setError("");
+    setIssues([]);
+    try {
+      const result = await orderPost<PackingSubmission>({
+        id: order.id,
+        version,
+        action: "packing_submit",
+        payload: {
+          checks: checks.map((c) => ({
+            itemId: c.order_item_id,
+            checkVersion: c.version,
+            quantity: c.checked_quantity,
+            discrepancyType: c.discrepancy_type,
+            discrepancyNote: c.discrepancy_note,
+            resolutionNote: c.resolution_note ?? null,
+          })),
+        },
+      });
+      setChecks(result.checks);
+      setVersion(result.version);
+      setPacked(result.packedAt);
+      setDirty(false);
+      setIssues(result.issues);
+      router.refresh();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Không thể hoàn tất đóng gói.");
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+  async function reopen(reason: string) {
     if (lock.current) return;
     lock.current = true;
     setBusy(true);
     setError("");
     try {
-      const result = await orderPost<{ version: number; checkVersion: number }>(
-        {
-          id: order.id,
-          version,
-          action,
-          payload: {
-            ...payload,
-            ...(check
-              ? { itemId: check.order_item_id, checkVersion: check.version }
-              : {}),
-          },
-        },
-      );
+      const result = await orderPost<{ version: number }>({
+        id: order.id,
+        version,
+        action: "reopen",
+        payload: { reason },
+      });
       setVersion(result.version);
-      if (check)
-        setChecks((prev) =>
-          prev.map((c) =>
-            c.order_item_id === check.order_item_id
-              ? {
-                  ...c,
-                  version: result.checkVersion,
-                  ...(action === "check"
-                    ? { checked_quantity: Number(payload.quantity) }
-                    : action === "resolve"
-                      ? { discrepancy_type: null, discrepancy_note: null }
-                      : {
-                          discrepancy_type: String(payload.type),
-                          discrepancy_note: String(payload.note),
-                        }),
-                }
-              : c,
-          ),
-        );
-      if (action === "packed") setPacked(new Date().toISOString());
-      if (action === "reopen") setPacked(null);
+      setPacked(null);
       setDialog(null);
+      setIssues([]);
       router.refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Không thể lưu kiểm hàng.");
+      setError(e instanceof Error ? e.message : "Không thể mở lại đóng gói.");
     } finally {
       lock.current = false;
       setBusy(false);
@@ -240,7 +265,7 @@ export function PackingChecklist({
           const check = checks.find((c) => c.order_item_id === item.id);
           return check ? (
             <PackingItem
-              key={`${item.id}-${check.version}`}
+              key={item.id}
               item={item}
               check={check}
               readOnly={
@@ -252,7 +277,9 @@ export function PackingChecklist({
                 order.status !== "packing" ||
                 Boolean(packed)
               }
-              onSave={(q) => mutate("check", { quantity: q }, check)}
+              onQuantity={(q) =>
+                updateDraft(check.order_item_id, { checked_quantity: q })
+              }
               onIssue={(resolve) => {
                 setError("");
                 setDialog({
@@ -269,13 +296,10 @@ export function PackingChecklist({
           <button
             type="button"
             className="admin-button"
-            disabled={busy || completed !== total || !total}
-            onClick={() => {
-              setError("");
-              setDialog({ action: "packed" });
-            }}
+            disabled={busy}
+            onClick={submitPacking}
           >
-            Hoàn tất đóng gói
+            {busy ? "Đang kiểm tra…" : "Hoàn tất đóng gói"}
           </button>
         ) : null}
         {canReopen && order.status === "packing" && packed ? (
@@ -292,16 +316,50 @@ export function PackingChecklist({
           </button>
         ) : null}
         <span role="status">
-          {busy ? "Đang lưu…" : "Tiến độ đã lưu trong hệ thống."}
+          {busy
+            ? "Đang kiểm tra và lưu dữ liệu…"
+            : packed
+              ? "Tiến độ đã lưu trong hệ thống."
+              : dirty
+                ? "Có thay đổi chưa lưu. Nhấn Hoàn tất đóng gói để kiểm tra và lưu."
+                : "Chỉnh số lượng tại đây; hệ thống chỉ kiểm tra và lưu khi nhấn Hoàn tất đóng gói."}
         </span>
       </div>
+      {issues.length ? (
+        <div className="oms-notice" role="alert">
+          <strong>Chưa thể hoàn tất đóng gói</strong>
+          <p>Tiến độ đã lưu. Hãy kiểm tra các mặt hàng sau:</p>
+          <ul>
+            {issues.map((issue) => (
+              <li key={issue.order_item_id}>
+                {issue.product_name}: {issue.checked_quantity} /{" "}
+                {issue.required_quantity}
+                {issue.checked_quantity < issue.required_quantity
+                  ? ` — thiếu ${issue.required_quantity - issue.checked_quantity} sản phẩm`
+                  : ""}
+                {issue.discrepancy_type
+                  ? ` — chưa giải quyết: ${discrepancyLabels[issue.discrepancy_type] ?? "Sai lệch"}`
+                  : ""}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       {error && !dialog ? (
         <p className="oms-error" role="alert">
           {error}{" "}
           <button
             type="button"
             className="oms-text-button"
-            onClick={() => router.refresh()}
+            onClick={() => {
+              setChecks(operations.checks);
+              setVersion(order.version);
+              setPacked(operations.packed_at);
+              setDirty(false);
+              setIssues([]);
+              setError("");
+              router.refresh();
+            }}
           >
             Tải lại
           </button>
@@ -310,65 +368,68 @@ export function PackingChecklist({
       {dialog ? (
         <OperationDialog
           title={
-            dialog.action === "packed"
-              ? "Hoàn tất đóng gói"
-              : dialog.action === "reopen"
-                ? "Mở lại đóng gói"
-                : dialog.action === "resolve"
-                  ? "Giải quyết sai lệch"
-                  : "Báo sai lệch kiểm hàng"
+            dialog.action === "reopen"
+              ? "Mở lại đóng gói"
+              : dialog.action === "resolve"
+                ? "Giải quyết sai lệch"
+                : "Báo sai lệch kiểm hàng"
           }
           busy={busy}
           error={error}
           onClose={() => setDialog(null)}
-          onSubmit={(data) =>
-            mutate(
-              dialog.action,
-              dialog.action === "packed"
-                ? {}
-                : dialog.action === "reopen"
-                  ? { reason: String(data.get("note")) }
+          onSubmit={(data) => {
+            const note = String(data.get("note") ?? "").trim();
+            if (!note) {
+              setError("Nhập ghi chú giải thích.");
+              return;
+            }
+            if (dialog.action === "reopen") {
+              void reopen(note);
+              return;
+            }
+            if (dialog.check)
+              updateDraft(
+                dialog.check.order_item_id,
+                dialog.action === "resolve"
+                  ? {
+                      discrepancy_type: null,
+                      discrepancy_note: null,
+                      resolution_note: note,
+                    }
                   : {
-                      note: String(data.get("note")),
-                      type: String(data.get("type")),
+                      discrepancy_type: String(data.get("type")),
+                      discrepancy_note: note,
                     },
-              dialog.check,
-            )
-          }
+              );
+            setDialog(null);
+          }}
         >
-          {dialog.action === "packed" ? (
-            <p>
-              Xác nhận đã kiểm đủ sản phẩm thực tế. Sau khi hoàn tất, cần mở lại
-              với lý do để sửa kiểm hàng.
-            </p>
-          ) : (
-            <>
-              {dialog.action === "discrepancy" ? (
-                <label className="admin-field">
-                  Loại sai lệch
-                  <select name="type" required>
-                    {Object.entries(discrepancyLabels).map(([v, l]) => (
-                      <option value={v} key={v}>
-                        {l}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              ) : null}
+          <>
+            {dialog.action === "discrepancy" ? (
               <label className="admin-field">
-                {dialog.action === "reopen"
-                  ? "Lý do mở lại"
-                  : "Ghi chú giải thích"}
-                <textarea
-                  name="note"
-                  required
-                  minLength={1}
-                  maxLength={1000}
-                  rows={3}
-                />
+                Loại sai lệch
+                <select name="type" required>
+                  {Object.entries(discrepancyLabels).map(([v, l]) => (
+                    <option value={v} key={v}>
+                      {l}
+                    </option>
+                  ))}
+                </select>
               </label>
-            </>
-          )}
+            ) : null}
+            <label className="admin-field">
+              {dialog.action === "reopen"
+                ? "Lý do mở lại"
+                : "Ghi chú giải thích"}
+              <textarea
+                name="note"
+                required
+                minLength={1}
+                maxLength={1000}
+                rows={3}
+              />
+            </label>
+          </>
         </OperationDialog>
       ) : null}
     </section>

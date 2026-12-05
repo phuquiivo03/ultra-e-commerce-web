@@ -22,6 +22,20 @@ export type PackingCheck = {
   discrepancy_note: string | null;
   version: number;
 };
+export type PackingDraft = PackingCheck & { resolution_note?: string };
+export type PackingSubmission = {
+  completed: boolean;
+  version: number;
+  packedAt: string | null;
+  checks: PackingCheck[];
+  issues: {
+    order_item_id: string;
+    product_name: string;
+    required_quantity: number;
+    checked_quantity: number;
+    discrepancy_type: string | null;
+  }[];
+};
 export type Shipment = {
   responsible_name: string;
   delivery_kind: "carrier" | "local" | "pickup";
@@ -132,6 +146,8 @@ export type BulkResult = {
   failed: { id: string; reason: string }[];
 };
 export const p1Errors: Record<string, string> = {
+  PACKING_SELECTION_INVALID:
+    "Danh sách kiểm hàng không khớp với đơn hàng. Hãy tải lại dữ liệu.",
   ORDER_NOT_FOUND: "Không tìm thấy đơn hàng.",
   LEGACY_INVENTORY_REQUIRES_MANUAL_RECONCILIATION:
     "Đơn hàng cũ cần đối soát tồn kho trước khi xử lý.",

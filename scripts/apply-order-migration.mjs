@@ -8,8 +8,8 @@ import {
   transactionBody,
 } from "./database/cloud.mjs";
 import { pendingOrderMigrations } from "./database/order-migrations.mjs";
-const version = "20261205110605",
-  filename = `${version}_admin_order_operations_p1.sql`;
+const version = "20261205120427",
+  filename = `${version}_packing_submit_on_completion.sql`;
 const sql = await readFile(`supabase/migrations/${filename}`, "utf8");
 const environment = await cloudEnvironment();
 const db = await connectCloud(environment);
@@ -113,6 +113,15 @@ try {
       "The administrator role must have all OMS permissions",
     );
     report.verifiedAdminOrderPermissions = adminPermissions.length;
+    const packingSubmit = (
+      await db.query(
+        "select to_regprocedure('public.admin_submit_order_packing(uuid,bigint,jsonb)')::text name, has_function_privilege('authenticated','public.admin_submit_order_packing(uuid,bigint,jsonb)','EXECUTE') authenticated, has_function_privilege('anon','public.admin_submit_order_packing(uuid,bigint,jsonb)','EXECUTE') anonymous",
+      )
+    ).rows[0];
+    assert.ok(packingSubmit.name);
+    assert.equal(packingSubmit.authenticated, true);
+    assert.equal(packingSubmit.anonymous, false);
+    report.verifiedPackingSubmit = true;
   }
   if (pending.length) {
     if (process.argv.includes("--apply")) {

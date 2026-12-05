@@ -1,6 +1,6 @@
 {
   "postgres": "17.12 (Homebrew)",
-  "passed": 56,
+  "passed": 62,
   "checks": [
     "anonymous, customers, inventory staff and service role cannot invoke admin reads",
     "reader can read orders but receives neither notes nor activity; no privileged table grants",
@@ -56,7 +56,13 @@
     "P1: email retries back off, preserve rendered content, fence stale tokens and stop at the attempt limit",
     "P1: abandoned email leases recover, permanent failures stop, expired idempotency cannot retry",
     "P1: intentional resends require dedicated permission, current status and cooldown; failed retries reuse the job",
+    "Packing submit: incomplete quantities save once and report authoritative shortages; complete quantities pack atomically",
+    "Packing submit: malformed, missing, excessive and stale checks cannot partially write",
+    "Packing submit: unresolved discrepancy saves on completion attempt and needs an explanation to resolve",
+    "Packing submit: every line is checked before any update and forged item identities are rejected",
+    "Packing submit: permission checks and terminal-state guards remain enforced",
     "P1: simultaneous checklist operations are fenced",
+    "P1: simultaneous packing submit operations are fenced",
     "P1: simultaneous email claim operations are fenced"
   ],
   "localOnly": true

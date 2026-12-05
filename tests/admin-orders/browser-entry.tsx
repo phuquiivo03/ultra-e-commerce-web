@@ -55,7 +55,7 @@ function Harness() {
     return <OrderDocuments orders={seed.documents} kind={seed.documentKind} />;
   return seed.order ? (
     <OrderDetailView
-      key={`${seed.order.id}-${seed.order.version}`}
+      key={seed.order.id}
       operations={seed.operations ?? undefined}
       order={seed.order}
       capabilities={seed.capabilities}
