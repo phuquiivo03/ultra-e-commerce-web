@@ -170,6 +170,13 @@
 .oms-payment-status--pending .oms-payment-status__dot {
   background: var(--warning, var(--accent));
 }
+.oms-payment-status--pending {
+  color: color-mix(
+    in srgb,
+    var(--warning, var(--accent)) 55%,
+    var(--foreground)
+  );
+}
 .oms-payment-status--paid {
   color: var(--success, #166534);
 }
@@ -235,14 +242,52 @@
   font-size: 12px;
   font-weight: 500;
   line-height: 1.5;
+  gap: 5px;
+  color: color-mix(
+    in srgb,
+    var(--oms-status-color, var(--foreground)) 55%,
+    var(--foreground)
+  );
+  border-color: color-mix(
+    in srgb,
+    var(--oms-status-color, var(--foreground)) 25%,
+    var(--border)
+  );
+  background: color-mix(
+    in srgb,
+    var(--oms-status-color, var(--foreground)) 12%,
+    var(--background)
+  );
+}
+.oms-badge--compact::before {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--oms-status-color, var(--muted-foreground, #6b7280));
+  content: "";
 }
 .oms-badge--compact.oms-badge--new {
-  background: color-mix(in srgb, var(--primary) 10%, var(--background));
+  --oms-status-color: var(--warning, var(--accent));
 }
-.oms-badge--compact.oms-badge--confirmed,
-.oms-badge--compact.oms-badge--packing,
+.oms-badge--compact.oms-badge--confirmed {
+  --oms-status-color: var(--primary);
+}
+.oms-badge--compact.oms-badge--packing {
+  --oms-status-color: color-mix(
+    in srgb,
+    var(--primary) 60%,
+    var(--destructive, #b91c1c)
+  );
+}
 .oms-badge--compact.oms-badge--shipping {
-  background: color-mix(in srgb, var(--primary) 14%, var(--background));
+  --oms-status-color: color-mix(in srgb, var(--primary) 30%, var(--secondary));
+}
+.oms-badge--compact.oms-badge--delivered {
+  --oms-status-color: var(--success, #166534);
+}
+.oms-badge--compact.oms-badge--cancelled {
+  --oms-status-color: var(--destructive, #b91c1c);
 }
 .oms-error,
 .oms-success {
