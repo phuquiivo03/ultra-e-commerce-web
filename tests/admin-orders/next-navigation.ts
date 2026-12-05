@@ -5,3 +5,7 @@ export function useRouter() {
     refresh: () => window.omsNavigate(),
   };
 }
+
+export function usePathname() {
+  return window.location.pathname;
+}

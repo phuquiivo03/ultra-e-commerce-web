@@ -1,6 +1,6 @@
 # P0 quản lý đơn hàng
 
-Ngày kiểm chứng: 05/12/2026. Triển khai trong ứng dụng hiện có; chưa triển khai lên Supabase được cấu hình.
+Ngày kiểm chứng: 05/12/2026. Đã triển khai migration chi tiết đơn hàng và OMS lên Supabase staging được cấu hình; role `admin` đã được xác minh có đủ quyền quản lý đơn hàng.
 
 ## Phạm vi và kiến trúc được tái sử dụng
 
@@ -89,16 +89,16 @@ Migration seed idempotent các quyền và role mới, cấp quyền OMS cho rol
 | `npm run test:orders:db`                           | 36 checks đạt; có 6 tình huống đồng thời                                                   |
 | Bộ DB checkout/catalog hiện có                     | 18 checks đạt, gồm chống oversell, checkout idempotency, ownership, hoàn kho và deadlock   |
 | `npm run test:orders:admin:browser`                | 10 nhóm UI/HTTP đạt; dùng RPC Postgres thật                                                |
-| `npm test`                                         | 67/68 đạt; một lỗi email sender có sẵn ở HEAD                                              |
+| `npm test`                                         | 74/75 đạt; gồm 7 kiểm thử migration planner mới, còn một lỗi email sender có sẵn ở HEAD    |
 | Supabase advisors trên DB cô lập                   | Không có ERROR; 7 WARN RLS initplan từ policy cũ, không có vấn đề OMS mới                  |
 | EXPLAIN                                            | Đã lưu kế hoạch truy vấn chỉ mục trên DB cô lập sau cleanup; không đại diện tải production |
-| Rehearsal staging `npm run db:orders:plan`         | Không kết nối được: hostname DB cấu hình trả `ENOTFOUND`; chưa chạy DDL trên staging       |
+| Rehearsal staging `npm run db:orders:plan`         | Đạt; cả migration chi tiết đơn hàng và OMS được chạy thử rồi rollback trước khi áp dụng    |
 
 Lỗi email hiện có: `tests/email.test.mjs` mong fallback `Mạch Mở <onboarding@resend.dev>`, trong khi `src/lib/email/send-email.ts` ở HEAD dùng `Ultra Store <noreply@devqsaur.click>`. Luồng gửi, template và cấu hình email không bị đổi trong công việc này. Các bài email còn lại đạt, gồm snapshot/escaping/idempotency/lỗi nhà cung cấp.
 
-Harness DB dựng các schema/role Auth/Storage tối thiểu và dùng PostgreSQL 17 thật. Harness browser dùng component và POST handler thật, RPC thật nhưng thay transport phiên đăng nhập, Next navigation/link/image để chạy cô lập. Đã kiểm tra viewport 1440/900/375, tên/mã/địa chỉ dài, tab/thống kê/filter/search/sort/page, empty/error, conflict, thanh toán/hủy/note và quyền read-only; axe WCAG A/AA cho list và detail không có vi phạm. Không thay auth trong mã ứng dụng. Chưa kiểm chứng hosted Google OAuth, PostgREST HTTP hoặc toàn bộ Next SSR với phiên Supabase thật; kiểm tra SQL tương đương REST không thay thế việc đó. pgTAP không chạy trên harness tối thiểu.
+Harness DB dựng các schema/role Auth/Storage tối thiểu và dùng PostgreSQL 17 thật. Harness browser dùng component và POST handler thật, RPC thật nhưng thay transport phiên đăng nhập, Next navigation/link/image để chạy cô lập. Đã kiểm tra viewport 1440/900/375, tên/mã/địa chỉ dài, tab/thống kê/filter/search/sort/page, empty/error, conflict, thanh toán/hủy/note và quyền read-only; axe WCAG A/AA cho list và detail không có vi phạm. Không thay auth trong mã ứng dụng. Đã kiểm chứng RPC danh sách/chi tiết trên staging với role `authenticated` và danh tính admin hiện có qua SQL, cùng kiểm tra PostgREST thực tế từ chối anonymous đọc đơn, mutation và đọc bảng ghi chú. Chưa kiểm chứng hosted Google OAuth hoặc toàn bộ Next SSR với phiên Supabase thật; kiểm tra danh tính qua SQL không thay thế việc đó. pgTAP không chạy trên harness tối thiểu.
 
-Báo cáo: `artifacts/database/admin-orders.json`, `integration-pg17.json`, `order-advisors.json`, `order-explain.json`, `artifacts/admin-orders/results.json`; ảnh list/detail theo viewport trong `artifacts/admin-orders/`. Fixture chỉ tạo ở loopback DB cô lập và được dọn theo UUID cụ thể; không tạo đơn giả trên production.
+Báo cáo staging mới: `artifacts/database/order-migration-plan.json`, `order-migration-apply.json`, `order-staging-verification.json`, `order-staging-advisors.json`. Báo cáo kiểm thử cục bộ: `artifacts/database/admin-orders.json`, `integration-pg17.json`, `order-advisors.json`, `order-explain.json`, `artifacts/admin-orders/results.json`; ảnh list/detail theo viewport trong `artifacts/admin-orders/`. Fixture chỉ tạo ở loopback DB cô lập và được dọn theo UUID cụ thể; không tạo đơn giả trên production.
 
 ## Cách chạy và triển khai
 
@@ -135,7 +135,7 @@ npm run db:orders:stop-test
 
 Types trong repo được tạo bằng Supabase CLI từ DB Postgres cô lập chứa toàn bộ migrations. Không copy `/tmp/order-types.ts` nếu lệnh generation thất bại. CLI v2.121.0 đã dùng trong phiên này. `esbuild` là devDependency được pin để bundle harness; không nằm trong runtime ứng dụng.
 
-Staging dùng `.env`/`.env.local` và helper TLS/project guard có sẵn. Khôi phục DNS/kết nối trước, xác minh dependency history và chạy rehearsal rồi mới apply:
+Staging dùng `.env`/`.env.local` và helper TLS/project guard có sẵn; `.env.local` ghi đè `.env`, còn `process.env` được ưu tiên cao nhất. Kết nối hiện đã hoạt động qua cấu hình mới. Xác minh dependency history và chạy rehearsal rồi mới apply:
 
 ```sh
 npm run db:orders:plan
@@ -146,11 +146,11 @@ npm run build
 npm run dev
 ```
 
-`plan` chạy DDL trong transaction và rollback; `apply` áp dụng đúng migration OMS và ghi migration history sau khi kiểm tra. Script chỉ chấp nhận staging đã cấu hình đúng; không áp dụng production. Không có remote reset hoặc migration xóa dữ liệu. Nên triển khai schema trước mã ứng dụng vì RPC mới bắt buộc; thiếu schema sẽ fail closed và hiển thị lỗi tiếng Việt.
+`plan` chạy DDL và ghi history trong transaction rồi rollback; `apply` commit cả schema và history sau khi kiểm tra. Script tự chạy `20261204120000_authorized_order_details.sql` trước OMS nếu chưa được áp dụng, theo thứ tự trong cùng transaction. Chỉ hai migration đã duyệt này được phép tự áp dụng; thiếu migration nền tảng khác, version lạ, history bị hổng hoặc trùng version đều bị chặn với thông báo chỉ rõ nguyên nhân. Migration đã có trong history được bỏ qua. Script xác minh role `admin` có đủ 10 quyền OMS cả khi chạy lại. Script chỉ chấp nhận staging đã cấu hình đúng; không áp dụng production. Không có remote reset hoặc migration xóa dữ liệu. Nên triển khai schema trước mã ứng dụng vì RPC mới bắt buộc; thiếu schema sẽ fail closed và hiển thị lỗi tiếng Việt.
 
 ## Trạng thái áp dụng và giới hạn còn lại
 
-Migration đã áp dụng **chỉ vào PostgreSQL 17 cô lập**. **Chưa áp dụng vào Supabase staging/production**, chưa thay user role assignments; remote schema/RBAC chưa thể xác nhận do lỗi DNS. Cần apply dependency và OMS migration, chạy hosted Auth/REST/SSR smoke test trước khi tuyên bố sẵn sàng production.
+**Đã áp dụng lên Supabase staging** cả `20261204120000_authorized_order_details.sql` và `20261205064231_admin_order_management.sql` sau khi rehearsal thành công. Migration history, 10 quyền OMS của role `admin`, và truy vấn list/detail bằng quyền của một admin hiện có đều đã được xác minh. Kiểm tra PostgREST anonymous bị từ chối đã đạt. Không reset database, không tạo tài khoản/đơn giả trên staging và không thay user role assignments. **Chưa áp dụng production**; vẫn cần smoke test Google OAuth/Next SSR bằng phiên đăng nhập thật trước khi tuyên bố sẵn sàng production. Người đang đăng nhập chỉ cần tải lại `/admin/orders` vì quyền được đọc trực tiếp từ database.
 
 Tìm chuỗi literal đang sử dụng scan server có giới hạn độ dài; không thêm trgm khi chưa có số liệu production. Các chỉ mục phục vụ order/date/payment và kế hoạch được lưu, nhưng chưa benchmark dữ liệu thật. Giao diện chi tiết tải snapshot items của một đơn; note/activity chỉ tải 50 lần đầu và có tải thêm.
 
@@ -164,6 +164,6 @@ Không thực hiện hoàn tiền, hủy đơn đã trả tiền, đối soát t
 - Tạo migration `supabase/migrations/20261205064231_admin_order_management.sql`; cập nhật types `src/lib/supabase/database.types.ts` và permission identifiers `src/lib/auth/permissions.ts`.
 - Sửa navigation/layout: `src/components/admin/admin-shell.tsx`, `src/app/admin/{layout,page}.tsx`.
 - Sửa consumer khách: `src/lib/orders.ts`, `src/lib/checkout-client.ts`, `src/components/shopping/order-pages.tsx`, `src/app/shopping-enhancements.css`, `src/app/(storefront)/account/orders/orders.css`.
-- Tạo scripts: `scripts/{apply-order-migration,setup-order-test-db,stop-order-test-db,test-admin-orders,validate-admin-orders}.mjs`.
+- Tạo scripts: `scripts/{apply-order-migration,setup-order-test-db,stop-order-test-db,test-admin-orders,validate-admin-orders}.mjs`; thêm planner whitelist `scripts/database/order-migrations.mjs` và regression tests `tests/order-migrations.test.mjs` cho migration phụ thuộc.
 - Tạo test: `tests/admin-orders.test.mjs`, `tests/admin-orders/{browser-entry.tsx,next-navigation.ts,next-link.tsx,next-image.tsx,load-server.mjs}`; cập nhật `tests/auth.test.mjs`, cleanup DB fixture `scripts/test-database.mjs` và whitelist/matrix `scripts/test-rbac-sql.mjs`.
 - Cập nhật `package.json`, `package-lock.json`; thêm tài liệu này và các artifacts kiểm chứng nêu trên. Không sửa checkout, cart hoặc email transport/template.

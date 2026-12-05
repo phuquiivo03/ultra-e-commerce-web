@@ -1,9 +1,8 @@
 {
   "businessDate": "2026-12-05",
   "migration": "20261205064231_admin_order_management.sql",
-  "migrationStatus": "applied to isolated PostgreSQL 17.12 only",
-  "hostedMigrationApplied": false,
-  "hostedBlocker": "ENOTFOUND for configured staging database hostname",
+  "migrationStatus": "customer-details prerequisite and OMS applied to configured Supabase staging after successful rollback rehearsal",
+  "hostedMigrationApplied": true,
   "typecheck": "passed",
   "lint": {
     "errors": 0,
@@ -11,7 +10,7 @@
   },
   "build": "passed",
   "unitTests": {
-    "passed": 67,
+    "passed": 74,
     "failed": 1,
     "existingFailure": "Development email fallback sender mismatch"
   },
@@ -19,5 +18,15 @@
   "existingDatabaseChecks": 18,
   "uiHttpCheckGroups": 10,
   "browserTransport": "Adapted verified-session transport and Next navigation; real PostgreSQL RPCs",
-  "testDatabaseStopped": true
+  "testDatabaseStopped": true,
+  "hostedVerification": {
+    "assignedAdminsChecked": 1,
+    "adminOrderPermissions": 10,
+    "adminListQueriesPassed": 1,
+    "adminDetailQueriesPassed": 1,
+    "anonymousListDenied": true,
+    "anonymousMutationDenied": true,
+    "notesDirectReadDenied": true
+  },
+  "migrationPlannerTestsPassed": 7
 }

@@ -1,6 +1,8 @@
 "use client";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Icon } from "@/components/ui/icon";
 import type { Permission } from "@/lib/auth/permissions";
 import { orderStatusLabels } from "@/lib/orders";
 import { currency } from "@/lib/format";
@@ -12,7 +14,181 @@ import {
   paymentLabels,
   type OrderRow,
 } from "@/lib/admin/orders/model";
-import { orderPost } from "./shared";
+import { copyOrderReference, orderPost } from "./shared";
+
+const compactStepLabels: Record<string, string> = {
+  confirm: "Xác nhận",
+  pack: "Đóng gói",
+  ship: "Bàn giao",
+  complete: "Hoàn thành",
+};
+
+function OrderOverflowMenu({
+  code,
+  detailHref,
+  busy,
+  canPay,
+  canCancel,
+  onAction,
+  onCopy,
+}: {
+  code: string;
+  detailHref: string;
+  busy: boolean;
+  canPay: boolean;
+  canCancel: boolean;
+  onAction: (action: string) => void;
+  onCopy: () => void;
+}) {
+  const id = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const focusLast = useRef(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const dismiss = () => {
+    menu.current?.hidePopover();
+    trigger.current?.focus();
+  };
+  useEffect(() => {
+    if (!isOpen) return;
+    const dismissOnMove = (event: Event) => {
+      if (event.target instanceof Node && menu.current?.contains(event.target))
+        return;
+      menu.current?.hidePopover();
+    };
+    window.addEventListener("resize", dismissOnMove);
+    window.addEventListener("scroll", dismissOnMove, true);
+    return () => {
+      window.removeEventListener("resize", dismissOnMove);
+      window.removeEventListener("scroll", dismissOnMove, true);
+    };
+  }, [isOpen]);
+  return (
+    <>
+      <button
+        ref={trigger}
+        type="button"
+        className="admin-button admin-button--quiet oms-overflow-trigger"
+        aria-label={`Thao tác cho đơn ${code}`}
+        aria-haspopup="menu"
+        aria-expanded={isOpen}
+        aria-controls={id}
+        popoverTarget={id}
+        disabled={busy}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            focusLast.current = event.key === "ArrowUp";
+            menu.current?.showPopover();
+          }
+        }}
+      >
+        <Icon name="ellipsis" size={16} />
+      </button>
+      <div
+        ref={menu}
+        id={id}
+        popover="auto"
+        role="menu"
+        className="oms-order-menu"
+        aria-label={`Thao tác cho đơn ${code}`}
+        onBeforeToggle={(event) => {
+          if (event.newState !== "open" || !trigger.current || !menu.current)
+            return;
+          const bounds = trigger.current.getBoundingClientRect();
+          const panel = menu.current;
+          // Measure while closed so the first painted frame fits the viewport.
+          panel.style.display = "block";
+          panel.style.left = `${Math.max(8, Math.min(bounds.right - panel.offsetWidth, window.innerWidth - panel.offsetWidth - 8))}px`;
+          panel.style.top = `${Math.max(8, bounds.bottom + panel.offsetHeight + 8 > window.innerHeight ? bounds.top - panel.offsetHeight - 4 : bounds.bottom + 4)}px`;
+          panel.style.removeProperty("display");
+        }}
+        onToggle={(event) => {
+          const opened = event.newState === "open";
+          setIsOpen(opened);
+          if (!opened || !menu.current) return;
+          const items =
+            menu.current.querySelectorAll<HTMLElement>("[role=menuitem]");
+          items[focusLast.current ? items.length - 1 : 0]?.focus();
+          focusLast.current = false;
+        }}
+        onKeyDown={(event) => {
+          const items = Array.from(
+            event.currentTarget.querySelectorAll<HTMLElement>(
+              "[role=menuitem]",
+            ),
+          );
+          const current = items.indexOf(document.activeElement as HTMLElement);
+          if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+            event.preventDefault();
+            const next =
+              event.key === "Home"
+                ? 0
+                : event.key === "End"
+                  ? items.length - 1
+                  : (current +
+                      (event.key === "ArrowDown" ? 1 : -1) +
+                      items.length) %
+                    items.length;
+            items[next]?.focus();
+          } else if (event.key === "Escape") {
+            event.preventDefault();
+            dismiss();
+          } else if (event.key === "Tab") {
+            requestAnimationFrame(() => menu.current?.hidePopover());
+          }
+        }}
+      >
+        <Link
+          prefetch={false}
+          role="menuitem"
+          href={detailHref}
+          onClick={dismiss}
+        >
+          Xem chi tiết
+        </Link>
+        <button
+          type="button"
+          role="menuitem"
+          onClick={() => {
+            dismiss();
+            onCopy();
+          }}
+        >
+          Sao chép mã đơn hàng
+        </button>
+        {canPay ? (
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              dismiss();
+              onAction("payment");
+            }}
+          >
+            Xác nhận thanh toán
+          </button>
+        ) : null}
+        {canCancel ? (
+          <>
+            <div role="separator" />
+            <button
+              type="button"
+              role="menuitem"
+              className="oms-danger"
+              onClick={() => {
+                dismiss();
+                onAction("cancel");
+              }}
+            >
+              Hủy đơn hàng
+            </button>
+          </>
+        ) : null}
+      </div>
+    </>
+  );
+}
 
 type ActionOrder = Pick<
   OrderRow,
@@ -29,11 +205,13 @@ export function OrderActions({
   order,
   capabilities,
   compact = false,
+  detailHref,
   onSuccess,
 }: {
   order: ActionOrder;
   capabilities: Partial<Record<Permission, boolean>>;
   compact?: boolean;
+  detailHref?: string;
   onSuccess?: () => void;
 }) {
   const router = useRouter();
@@ -121,6 +299,7 @@ export function OrderActions({
     order.payment_status === "paid" &&
     ["new", "confirmed", "packing"].includes(order.status);
   if (
+    !compact &&
     !(step && capabilities[step.permission]) &&
     !(!compact && (canPay || canCancel)) &&
     !paidCancellationBlocked &&
@@ -130,17 +309,35 @@ export function OrderActions({
   return (
     <div
       className={compact ? "oms-actions oms-actions--compact" : "oms-actions"}
+      onClick={compact ? (event) => event.stopPropagation() : undefined}
     >
       {step && capabilities[step.permission] ? (
         <button
-          className="admin-button"
+          className={
+            compact ? "admin-button admin-button--quiet" : "admin-button"
+          }
           type="button"
           disabled={busy || Boolean(blocked)}
           title={blocked ?? undefined}
           onClick={() => open(step.action)}
         >
-          {step.label}
+          {compact
+            ? (compactStepLabels[step.action] ?? step.label)
+            : step.label}
         </button>
+      ) : null}
+      {compact ? (
+        <OrderOverflowMenu
+          code={order.lookup_code}
+          detailHref={detailHref ?? `/admin/orders/${order.id}`}
+          busy={busy}
+          canPay={canPay}
+          canCancel={canCancel}
+          onAction={open}
+          onCopy={async () =>
+            setMessage(await copyOrderReference(order.lookup_code))
+          }
+        />
       ) : null}
       {!compact && canPay ? (
         <button
@@ -173,7 +370,10 @@ export function OrderActions({
         </p>
       ) : null}
       {message ? (
-        <p role="status" className="oms-success">
+        <p
+          role="status"
+          className={compact ? "visually-hidden" : "oms-success"}
+        >
           {message}
         </p>
       ) : null}

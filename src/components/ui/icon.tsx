@@ -6,6 +6,7 @@ import {
   Box,
   Check,
   Copy,
+  Ellipsis,
   ChevronDown,
   ChevronRight,
   Cpu,
@@ -40,6 +41,7 @@ export type IconName =
   | "box"
   | "check"
   | "copy"
+  | "ellipsis"
   | "chevron-down"
   | "chevron-right"
   | "cpu"
@@ -73,6 +75,7 @@ const icons: Record<IconName, LucideIcon> = {
   box: Box,
   check: Check,
   copy: Copy,
+  ellipsis: Ellipsis,
   "chevron-down": ChevronDown,
   "chevron-right": ChevronRight,
   cpu: Cpu,

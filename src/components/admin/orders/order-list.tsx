@@ -15,8 +15,47 @@ import {
   type OrderFilters,
   type OrderListResult,
 } from "@/lib/admin/orders/model";
-import { CopyReference, orderPost, StatusBadge } from "./shared";
+import {
+  CopyReference,
+  orderPost,
+  PaymentStatusIndicator,
+  shortOrderReference,
+  StatusBadge,
+} from "./shared";
 import { OrderActions } from "./order-actions";
+import { OrderTableHead, OrderTableSkeletonRows } from "./order-table";
+
+const compactMethodLabels: Record<string, string> = {
+  cod: "COD",
+  bank_transfer: "Chuyển khoản",
+  store: "Tại cửa hàng",
+};
+
+function OrderPaymentCell({
+  method,
+  status,
+}: {
+  method: string;
+  status: string;
+}) {
+  const fullLabel = Object.hasOwn(methodLabels, method)
+    ? methodLabels[method]
+    : "Phương thức chưa xác định";
+  return (
+    <div className="oms-cell-stack">
+      <span
+        className="oms-payment-method"
+        title={fullLabel}
+        aria-label={fullLabel}
+      >
+        {Object.hasOwn(compactMethodLabels, method)
+          ? compactMethodLabels[method]
+          : "Chưa xác định"}
+      </span>
+      <PaymentStatusIndicator value={status} />
+    </div>
+  );
+}
 
 export function OrderList({
   initial,
@@ -165,7 +204,7 @@ export function OrderList({
   ];
   return (
     <>
-      <div className="admin-page-heading">
+      <div className="admin-page-heading oms-list-heading">
         <div>
           <span className="admin-eyebrow">QUẢN TRỊ / ĐƠN HÀNG</span>
           <h1>Quản lý đơn hàng</h1>
@@ -203,7 +242,7 @@ export function OrderList({
           </button>
         ))}
       </div>
-      <section className="admin-card" aria-label="Danh sách đơn hàng">
+      <section className="admin-card oms-list" aria-label="Danh sách đơn hàng">
         <div
           className="admin-tabs"
           role="navigation"
@@ -369,40 +408,26 @@ export function OrderList({
         ) : null}
         <div
           className="oms-table-scroll"
-          aria-busy={loading || (Boolean(search.trim()) && !current)}
+          aria-busy={loading || (Boolean(search.trim()) && !current && !error)}
+          role="region"
+          aria-label="Bảng đơn hàng, cuộn ngang để xem thêm"
+          tabIndex={0}
         >
           <table className="oms-table">
-            <thead>
-              <tr>
-                {[
-                  "Mã đơn hàng",
-                  "Ngày đặt",
-                  "Khách hàng",
-                  "Sản phẩm",
-                  "Tổng tiền",
-                  "Thanh toán",
-                  "Trạng thái",
-                  "Vận chuyển",
-                  "Thao tác",
-                ].map((label) => (
-                  <th key={label} scope="col">
-                    {label}
-                  </th>
-                ))}
-              </tr>
-            </thead>
+            <caption className="visually-hidden">Danh sách đơn hàng</caption>
+            <OrderTableHead />
             <tbody>
-              {!current ? (
+              {!current && !error ? (
+                <OrderTableSkeletonRows />
+              ) : !current ? (
                 <tr>
-                  <td colSpan={9} className="oms-empty">
-                    {error
-                      ? "Không thể tải kết quả tìm kiếm."
-                      : "Đang tìm kiếm đơn hàng…"}
+                  <td colSpan={6} className="oms-empty">
+                    Không thể tải kết quả tìm kiếm.
                   </td>
                 </tr>
               ) : current.orders.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="oms-empty">
+                  <td colSpan={6} className="oms-empty">
                     {filters.page > 1 ? (
                       <>
                         <p>Trang này không có đơn hàng.</p>
@@ -432,60 +457,91 @@ export function OrderList({
                 current.orders.map((order) => (
                   <tr key={order.id}>
                     <td>
-                      <Link
-                        prefetch={false}
-                        className="oms-reference"
-                        title={order.lookup_code}
-                        href={`/admin/orders/${order.id}?${query}`}
-                      >
-                        {order.lookup_code.length > 20
-                          ? `${order.lookup_code.slice(0, 10)}…${order.lookup_code.slice(-6)}`
-                          : order.lookup_code}
-                      </Link>
-                      <CopyReference code={order.lookup_code} />
+                      <div className="oms-cell-stack">
+                        <div className="oms-reference-group">
+                          <Link
+                            prefetch={false}
+                            className="oms-reference"
+                            title={order.lookup_code}
+                            aria-label={order.lookup_code}
+                            href={`/admin/orders/${order.id}?${query}`}
+                          >
+                            {shortOrderReference(order.lookup_code)}
+                          </Link>
+                          <CopyReference code={order.lookup_code} />
+                        </div>
+                        <time
+                          className="oms-cell-secondary"
+                          dateTime={order.created_at}
+                        >
+                          {omsDate.format(new Date(order.created_at))}
+                        </time>
+                      </div>
                     </td>
                     <td>
-                      <time dateTime={order.created_at}>
-                        {omsDate.format(new Date(order.created_at))}
-                      </time>
+                      <div className="oms-cell-stack">
+                        <strong
+                          className="oms-cell-name"
+                          title={order.customer_name}
+                        >
+                          {order.customer_name}
+                        </strong>
+                        <span className="oms-cell-secondary">
+                          {order.phone || "Chưa có số điện thoại"}
+                        </span>
+                        <small className="oms-customer-type">
+                          {order.is_guest ? "Khách vãng lai" : "Đã đăng ký"}
+                        </small>
+                      </div>
                     </td>
                     <td>
-                      <strong className="oms-cell-name">
-                        {order.customer_name}
-                      </strong>
-                      <span>{order.phone}</span>
-                      {order.is_guest ? <small>Khách vãng lai</small> : null}
+                      <div className="oms-cell-stack">
+                        <span className="oms-money">
+                          {currency.format(order.total)}
+                        </span>
+                        <span className="oms-cell-secondary oms-item-count">
+                          {order.item_count} mặt hàng · {order.quantity} SP
+                        </span>
+                      </div>
                     </td>
                     <td>
-                      {order.item_count} mặt hàng
-                      <small>{order.quantity} sản phẩm</small>
-                    </td>
-                    <td className="oms-money">
-                      {currency.format(order.total)}
-                    </td>
-                    <td>
-                      <span>
-                        {methodLabels[order.payment_method] ??
-                          "Phương thức chưa xác định"}
-                      </span>
-                      <StatusBadge value={order.payment_status} payment />
+                      <OrderPaymentCell
+                        method={order.payment_method}
+                        status={order.payment_status}
+                      />
                     </td>
                     <td>
-                      <StatusBadge value={order.status} />
+                      <div className="oms-cell-stack">
+                        <StatusBadge value={order.status} compact />
+                        {order.shipping_name ? (
+                          <span
+                            className="oms-shipping oms-cell-secondary"
+                            title={order.shipping_name}
+                            aria-label={order.shipping_name}
+                          >
+                            <span className="oms-shipping__name">
+                              {order.shipping_name.replace(
+                                /^Giao hàng\s+/iu,
+                                "Giao ",
+                              )}
+                            </span>
+                            {/thử nghiệm|\btest\b|experimental/iu.test(
+                              order.shipping_name,
+                            ) ? (
+                              <small className="oms-shipping__test">
+                                Thử nghiệm
+                              </small>
+                            ) : null}
+                          </span>
+                        ) : null}
+                      </div>
                     </td>
-                    <td>{order.shipping_name ?? "Chưa có thông tin"}</td>
-                    <td>
-                      <Link
-                        prefetch={false}
-                        className="oms-text-button"
-                        href={`/admin/orders/${order.id}?${query}`}
-                      >
-                        Xem chi tiết
-                      </Link>
+                    <td className="oms-actions-cell">
                       <OrderActions
                         compact
                         order={order}
                         capabilities={capabilities}
+                        detailHref={`/admin/orders/${order.id}?${query}`}
                         onSuccess={refresh}
                       />
                     </td>

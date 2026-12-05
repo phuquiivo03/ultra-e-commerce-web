@@ -4,6 +4,14 @@
 .oms-stats .admin-stat {
   padding: 14px;
 }
+.oms-list-heading .admin-eyebrow,
+.oms-list-heading p {
+  color: color-mix(
+    in srgb,
+    var(--foreground) 15%,
+    var(--muted-foreground, #6b7280)
+  );
+}
 .oms-scope {
   margin: 0;
   padding: 10px 14px;
@@ -12,43 +20,105 @@
 }
 .oms-table-scroll {
   width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.oms-table-scroll:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
 }
 .oms-table {
   width: 100%;
-  min-width: 1150px;
+  min-width: 1080px;
+  table-layout: fixed;
   border-collapse: collapse;
   text-align: left;
-  font-size: 12px;
+  font-size: 14px;
 }
 .oms-table th {
-  padding: 12px 14px;
+  padding: 11px 16px;
+  color: color-mix(
+    in srgb,
+    var(--foreground) 15%,
+    var(--muted-foreground, #6b7280)
+  );
   background: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 500;
   white-space: nowrap;
 }
+.oms-column--reference {
+  width: 20%;
+}
+.oms-column--customer {
+  width: 18%;
+}
+.oms-column--amount {
+  width: 17%;
+}
+.oms-column--payment,
+.oms-column--fulfillment,
+.oms-column--actions {
+  width: 15%;
+}
+.oms-column--actions {
+  text-align: right;
+}
 .oms-table td {
-  padding: 15px 14px;
+  padding: 12px 16px;
   border-top: 1px solid var(--border);
-  vertical-align: top;
+  vertical-align: middle;
 }
-.oms-table td > span:not(.oms-badge),
-.oms-table td > small {
-  display: block;
-  margin-top: 4px;
+.oms-table tbody tr:hover {
+  background: color-mix(in srgb, var(--muted) 55%, var(--background));
 }
-.oms-table small,
+.oms-cell-stack {
+  display: flex;
+  min-height: 64px;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+.oms-cell-secondary {
+  color: var(--muted-foreground, #6b7280);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.oms-item-count,
+.oms-payment-method,
+.oms-cell-secondary time,
+.oms-cell-stack > time {
+  white-space: nowrap;
+}
+.oms-customer-type {
+  color: var(--muted-foreground, #6b7280);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.oms-reference-group {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 3px;
+}
 .oms-muted {
   color: var(--muted-foreground, #6b7280);
   font-size: 11px;
 }
 .oms-cell-name {
   display: block;
-  max-width: 180px;
-  overflow-wrap: anywhere;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .oms-reference {
-  font-weight: 700;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
   font-family: var(--font-geist-mono), monospace;
   white-space: nowrap;
 }
@@ -58,6 +128,11 @@
   color: inherit;
   background: transparent;
   vertical-align: middle;
+  flex: 0 0 auto;
+  border-radius: 4px;
+}
+.oms-copy:hover {
+  background: var(--muted);
 }
 .oms-reference:hover,
 .oms-text-button:hover {
@@ -73,7 +148,51 @@
 }
 .oms-money {
   white-space: nowrap;
-  font-weight: 700;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.oms-payment-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted-foreground, #6b7280);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.oms-payment-status__dot {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: currentColor;
+}
+.oms-payment-status--pending .oms-payment-status__dot {
+  background: var(--warning, var(--accent));
+}
+.oms-payment-status--paid {
+  color: var(--success, #166534);
+}
+.oms-payment-status--failed {
+  color: var(--destructive, #b91c1c);
+}
+.oms-shipping {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+}
+.oms-shipping__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.oms-shipping__test {
+  flex: 0 0 auto;
+  font-size: 10px;
+}
+.oms-shipping__test::before {
+  content: "· ";
 }
 .oms-badge {
   display: inline-flex;
@@ -109,6 +228,21 @@
 .oms-danger,
 .oms-error {
   color: var(--destructive, #b91c1c);
+}
+.oms-badge--compact {
+  margin: 0;
+  padding: 3px 7px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.oms-badge--compact.oms-badge--new {
+  background: color-mix(in srgb, var(--primary) 10%, var(--background));
+}
+.oms-badge--compact.oms-badge--confirmed,
+.oms-badge--compact.oms-badge--packing,
+.oms-badge--compact.oms-badge--shipping {
+  background: color-mix(in srgb, var(--primary) 14%, var(--background));
 }
 .oms-error,
 .oms-success {
@@ -210,12 +344,72 @@
   margin: 0;
 }
 .oms-actions--compact {
-  margin-top: 8px;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: 6px;
+  min-height: 64px;
 }
 .oms-actions--compact .admin-button {
-  min-height: 30px;
-  padding: 6px 9px;
-  font-size: 10px;
+  min-height: 32px;
+  flex: 0 0 auto;
+  padding: 0 9px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.oms-actions--compact .oms-overflow-trigger {
+  width: 32px;
+  padding: 0;
+}
+.oms-order-menu {
+  position: fixed;
+  inset: auto;
+  width: 220px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--foreground);
+  background: var(--background);
+  overflow-y: auto;
+}
+.oms-order-menu [role="menuitem"] {
+  display: flex;
+  width: 100%;
+  min-height: 34px;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 3px;
+  background: transparent;
+  font-size: 12px;
+  text-align: left;
+}
+.oms-order-menu [role="menuitem"]:hover,
+.oms-order-menu [role="menuitem"]:focus-visible {
+  background: var(--muted);
+}
+.oms-order-menu [role="menuitem"]:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+.oms-order-menu [role="separator"] {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--border);
+}
+.oms-skeleton {
+  display: block;
+  width: 80%;
+  height: 16px;
+  border-radius: 3px;
+  background: var(--border);
+}
+.oms-skeleton--secondary {
+  width: 60%;
+  height: 12px;
+  background: var(--muted);
 }
 .oms-notice {
   padding: 10px 12px;
@@ -470,6 +664,10 @@
   }
 }
 @media (max-width: 600px) {
+  .oms-list .admin-toolbar > .admin-select {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
   .oms-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -499,8 +697,11 @@
     padding: 18px;
   }
   .oms-date-filter {
-    flex: 1;
+    flex: 1 1 calc(50% - 5px);
     min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
   }
   .oms-date-filter input {
     min-width: 0;

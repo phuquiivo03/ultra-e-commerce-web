@@ -24,16 +24,45 @@ export async function orderPost<T>(
 export function StatusBadge({
   value,
   payment = false,
+  compact = false,
 }: {
   value: string;
   payment?: boolean;
+  compact?: boolean;
 }) {
+  const labels = payment ? paymentLabels : orderStatusLabels;
   return (
-    <span className={`oms-badge oms-badge--${value}`}>
-      {(payment ? paymentLabels : orderStatusLabels)[value] ?? "Chưa xác định"}
+    <span
+      className={`oms-badge oms-badge--${value}${compact ? " oms-badge--compact" : ""}`}
+    >
+      {Object.hasOwn(labels, value) ? labels[value] : "Chưa xác định"}
     </span>
   );
 }
+export function PaymentStatusIndicator({ value }: { value: string }) {
+  const known = Object.hasOwn(paymentLabels, value);
+  const tone = known ? value : "unknown";
+  return (
+    <span className={`oms-payment-status oms-payment-status--${tone}`}>
+      <span className="oms-payment-status__dot" aria-hidden="true" />
+      {known ? paymentLabels[value] : "Chưa xác định"}
+    </span>
+  );
+}
+
+export async function copyOrderReference(code: string) {
+  try {
+    await navigator.clipboard.writeText(code);
+    return "Đã sao chép mã đơn hàng.";
+  } catch {
+    return "Không thể sao chép. Vui lòng chọn mã và sao chép thủ công.";
+  }
+}
+
+export function shortOrderReference(code: string) {
+  return code.length > 20 ? `${code.slice(0, 9)}…${code.slice(-6)}` : code;
+}
+
 export function CopyReference({ code }: { code: string }) {
   const [message, setMessage] = useState("");
   return (
@@ -43,15 +72,9 @@ export function CopyReference({ code }: { code: string }) {
         className="oms-copy"
         title="Sao chép mã đầy đủ"
         aria-label="Sao chép mã đơn hàng đầy đủ"
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(code);
-            setMessage("Đã sao chép mã đơn hàng.");
-          } catch {
-            setMessage(
-              "Không thể sao chép. Vui lòng chọn mã và sao chép thủ công.",
-            );
-          }
+        onClick={async (event) => {
+          event.stopPropagation();
+          setMessage(await copyOrderReference(code));
         }}
       >
         <Icon name="copy" size={14} />

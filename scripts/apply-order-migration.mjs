@@ -7,6 +7,7 @@ import {
   connectCloud,
   transactionBody,
 } from "./database/cloud.mjs";
+import { pendingOrderMigrations } from "./database/order-migrations.mjs";
 const version = "20261205064231",
   filename = `${version}_admin_order_management.sql`;
 const sql = await readFile(`supabase/migrations/${filename}`, "utf8");
@@ -25,24 +26,34 @@ try {
       "select version from supabase_migrations.schema_migrations order by version",
     )
   ).rows.map((r) => r.version);
-  const local = (await readdir("supabase/migrations"))
-    .filter((f) => f.endsWith(".sql"))
-    .map((f) => f.split("_")[0])
-    .sort();
-  assert.deepEqual(
-    history.filter((v) => v !== version),
-    local.filter((v) => v !== version),
-    "Migration dependencies differ; inspect before applying",
+  const local = (await readdir("supabase/migrations")).filter((f) =>
+    f.endsWith(".sql"),
   );
+  const pending = pendingOrderMigrations(history, local);
   const report = {
     migration: filename,
     sha256: createHash("sha256").update(sql).digest("hex"),
     alreadyApplied: history.includes(version),
     applied: false,
     rehearsedAndRolledBack: false,
+    migrations: [],
   };
-  if (!report.alreadyApplied) {
-    await db.query(transactionBody(sql));
+  for (const file of pending) {
+    const migrationSQL = await readFile(`supabase/migrations/${file}`, "utf8");
+    await db.query(transactionBody(migrationSQL));
+    const migrationVersion = file.split("_")[0];
+    const migrationName = file.slice(migrationVersion.length + 1, -4);
+    await db.query(
+      "insert into supabase_migrations.schema_migrations(version,name,statements) values($1,$2,$3)",
+      [migrationVersion, migrationName, [migrationSQL]],
+    );
+    report.migrations.push({
+      migration: file,
+      sha256: createHash("sha256").update(migrationSQL).digest("hex"),
+    });
+  }
+  // Verify the live schema even for a repeated invocation after deployment.
+  {
     assert.equal(
       (
         await db.query(
@@ -67,11 +78,31 @@ try {
       ).rows[0].allowed,
       false,
     );
-    if (process.argv.includes("--apply")) {
+    const adminPermissions = (
       await db.query(
-        "insert into supabase_migrations.schema_migrations(version,name,statements) values($1,$2,$3)",
-        [version, "admin_order_management", [sql]],
-      );
+        "select p.name from public.role_permissions rp join public.roles r on r.id=rp.role_id join public.permissions p on p.id=rp.permission_id where r.name='admin' and p.name like 'orders.%' order by p.name",
+      )
+    ).rows.map((row) => row.name);
+    assert.deepEqual(
+      adminPermissions,
+      [
+        "orders.activity.read",
+        "orders.cancel",
+        "orders.complete",
+        "orders.confirm",
+        "orders.notes.manage",
+        "orders.notes.read",
+        "orders.pack",
+        "orders.payment.manage",
+        "orders.read",
+        "orders.ship",
+      ],
+      "The administrator role must have all OMS permissions",
+    );
+    report.verifiedAdminOrderPermissions = adminPermissions.length;
+  }
+  if (pending.length) {
+    if (process.argv.includes("--apply")) {
       await db.query("commit");
       report.applied = true;
     } else {

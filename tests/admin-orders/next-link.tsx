@@ -11,7 +11,13 @@ export default function Link({
       {...props}
       href={href}
       onClick={(event: MouseEvent<HTMLAnchorElement>) => {
-        if (!event.metaKey && !event.ctrlKey && href?.startsWith("/")) {
+        props.onClick?.(event);
+        if (
+          !event.defaultPrevented &&
+          !event.metaKey &&
+          !event.ctrlKey &&
+          href?.startsWith("/")
+        ) {
           event.preventDefault();
           window.omsNavigate(href);
         }
