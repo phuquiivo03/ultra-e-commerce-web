@@ -1,0 +1,24 @@
+{
+  "postgres": "17.12 (Homebrew)",
+  "checks": [
+    "same-variant AND filters and active-variant exclusion",
+    "typed numeric arrays filter correctly and reject mixed elements",
+    "exact variant SKU search precedes trigram name search",
+    "hidden ancestors fence unexpected permissive policies",
+    "catalog validation rejects unknown keys, invalid tiers, defaults, and unsupported units",
+    "category cycle is rejected",
+    "authenticated review grants prevent impersonation and self-approval",
+    "checkout normalizes duplicate lines and snapshots product/SKU atomically",
+    "identical retries return the same order; changed payload rejected",
+    "idempotency is scoped to authorized guest/user context",
+    "authenticated A/B ownership, limited columns, and direct RPC/write denial",
+    "tampered expected total, insufficient stock, and production test shipping all roll back",
+    "tier boundaries use integer authoritative prices",
+    "cancellation restores once, including after category deactivation",
+    "distributed rate limit fails closed after the allowed count",
+    "concurrent purchases cannot oversell or deadlock",
+    "concurrent same-key retries deduct inventory exactly once",
+    "concurrent hierarchy edits cannot create cycles (read committed and repeatable read)"
+  ],
+  "passed": 18
+}

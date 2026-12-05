@@ -689,6 +689,16 @@ try {
     "delete from private.checkout_requests where order_id in(select order_id from public.order_items where product_id=$1)",
     [product],
   );
+  for (const table of [
+    "order_notes",
+    "order_payment_confirmations",
+    "order_activity_logs",
+  ]) {
+    await query(
+      `delete from public.${table} where order_id in(select order_id from public.order_items where product_id=$1)`,
+      [product],
+    );
+  }
   await query(
     "delete from public.orders where id in(select order_id from public.order_items where product_id=$1)",
     [product],
@@ -702,7 +712,11 @@ try {
   await mkdir("artifacts/database", { recursive: true });
   await writeFile(
     host.port === "56332"
-      ? "artifacts/database/integration-pg15.json"
+      ? Number(
+          (await query("show server_version_num")).rows[0].server_version_num,
+        ) >= 170000
+        ? "artifacts/database/integration-pg17.json"
+        : "artifacts/database/integration-pg15.json"
       : "artifacts/database/integration.json",
     JSON.stringify(
       {

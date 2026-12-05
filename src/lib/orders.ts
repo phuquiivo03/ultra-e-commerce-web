@@ -1,6 +1,7 @@
 export const orderStatuses = [
   "new",
   "confirmed",
+  "packing",
   "shipping",
   "delivered",
   "cancelled",
@@ -10,6 +11,7 @@ export type OrderStatus = (typeof orderStatuses)[number];
 export const orderStatusLabels: Record<string, string> = {
   new: "Chờ xác nhận",
   confirmed: "Đã xác nhận",
+  packing: "Đang đóng gói",
   shipping: "Đang giao",
   delivered: "Đã giao",
   cancelled: "Đã hủy",

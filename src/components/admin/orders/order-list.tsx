@@ -1,0 +1,540 @@
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import type { Permission } from "@/lib/auth/permissions";
+import { currency } from "@/lib/format";
+import { orderStatuses, orderStatusLabels } from "@/lib/orders";
+import {
+  methodLabels,
+  metricLabels,
+  omsDate,
+  orderFilterQuery,
+  paymentLabels,
+  sortLabels,
+  type OrderFilters,
+  type OrderListResult,
+} from "@/lib/admin/orders/model";
+import { CopyReference, orderPost, StatusBadge } from "./shared";
+import { OrderActions } from "./order-actions";
+
+export function OrderList({
+  initial,
+  filters,
+  capabilities,
+}: {
+  initial: OrderListResult;
+  filters: OrderFilters;
+  capabilities: Partial<Record<Permission, boolean>>;
+}) {
+  const router = useRouter();
+  const [search, setSearch] = useState("");
+  const [privateResult, setPrivateResult] = useState<{
+    key: string;
+    data: OrderListResult;
+  } | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [revision, setRevision] = useState(0);
+  const lastSearch = useRef("");
+  const query = orderFilterQuery(filters);
+  const key = `${query}|${search.trim()}`;
+  const change = (patch: Partial<OrderFilters>) => {
+    router.replace(
+      `/admin/orders?${orderFilterQuery({ ...filters, ...patch, page: patch.page ?? 1 })}`,
+      { scroll: false },
+    );
+  };
+  useEffect(() => {
+    if (!search.trim()) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      setLoading(true);
+      setError("");
+      try {
+        const result = await orderPost<OrderListResult>(
+          {
+            action: "list",
+            filters: JSON.parse(JSON.stringify(filters)),
+            search: search.trim(),
+          },
+          controller.signal,
+        );
+        setPrivateResult({ key, data: result });
+      } catch (e) {
+        if (!controller.signal.aborted)
+          setError(e instanceof Error ? e.message : "Không thể tìm kiếm.");
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }, 350);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+    // query is the canonical serialized filter dependency.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, search, revision]);
+  const current = search.trim()
+    ? privateResult?.key === key
+      ? privateResult.data
+      : null
+    : initial;
+  const total = current?.total ?? 0;
+  const pages = Math.max(1, Math.ceil(total / filters.pageSize));
+  const refresh = () => {
+    if (search.trim()) setRevision((v) => v + 1);
+    router.refresh();
+  };
+  const clear = () => {
+    setSearch("");
+    setError("");
+    router.replace("/admin/orders", { scroll: false });
+  };
+  const chips: Array<{ key: keyof OrderFilters; label: string }> = [
+    ...(filters.status
+      ? [{ key: "status" as const, label: orderStatusLabels[filters.status] }]
+      : []),
+    ...(filters.paymentStatus
+      ? [
+          {
+            key: "paymentStatus" as const,
+            label: paymentLabels[filters.paymentStatus],
+          },
+        ]
+      : []),
+    ...(filters.paymentMethod
+      ? [
+          {
+            key: "paymentMethod" as const,
+            label: methodLabels[filters.paymentMethod],
+          },
+        ]
+      : []),
+    ...(filters.shippingMethod
+      ? [
+          {
+            key: "shippingMethod" as const,
+            label:
+              initial.shippingMethods.find(
+                (s) => s.id === filters.shippingMethod,
+              )?.name ?? "Vận chuyển",
+          },
+        ]
+      : []),
+    ...(filters.from
+      ? [{ key: "from" as const, label: `Từ ${filters.from}` }]
+      : []),
+    ...(filters.to ? [{ key: "to" as const, label: `Đến ${filters.to}` }] : []),
+    ...(filters.metric
+      ? [{ key: "metric" as const, label: metricLabels[filters.metric] }]
+      : []),
+  ];
+  const stats = current?.stats ?? initial.stats;
+  const statCards: Array<{
+    label: string;
+    count: number | null;
+    patch: Partial<OrderFilters>;
+  }> = [
+    {
+      label: "Đơn hàng hôm nay",
+      count: stats.created_today,
+      patch: { metric: "created_today" },
+    },
+    { label: "Chờ xác nhận", count: stats.new, patch: { status: "new" } },
+    {
+      label: "Chờ đóng gói",
+      count: stats.confirmed,
+      patch: { status: "confirmed" },
+    },
+    {
+      label: "Đang đóng gói",
+      count: stats.packing,
+      patch: { status: "packing" },
+    },
+    {
+      label: "Đang giao hàng",
+      count: stats.shipping,
+      patch: { status: "shipping" },
+    },
+    {
+      label: "Đã giao hôm nay",
+      count: stats.delivered_unknown > 0 ? null : stats.delivered_today,
+      patch: { metric: "delivered_today" },
+    },
+  ];
+  return (
+    <>
+      <div className="admin-page-heading">
+        <div>
+          <span className="admin-eyebrow">QUẢN TRỊ / ĐƠN HÀNG</span>
+          <h1>Quản lý đơn hàng</h1>
+          <p>Theo dõi và xử lý đơn hàng của khách hàng</p>
+        </div>
+        <button
+          type="button"
+          className="admin-button admin-button--quiet"
+          onClick={refresh}
+        >
+          Làm mới
+        </button>
+      </div>
+      <div className="admin-stat-grid oms-stats">
+        {statCards.map((card) => (
+          <button
+            type="button"
+            className="admin-stat"
+            key={card.label}
+            onClick={() => {
+              setSearch("");
+              router.replace(
+                `/admin/orders?${orderFilterQuery({ sort: "newest", page: 1, pageSize: filters.pageSize, ...card.patch })}`,
+                { scroll: false },
+              );
+            }}
+          >
+            <span className="admin-stat__label">{card.label}</span>
+            <strong className="admin-stat__value">{card.count ?? "—"}</strong>
+            <small className="admin-stat__hint">
+              {card.count === null
+                ? "Thiếu mốc giao của đơn lịch sử"
+                : "Toàn bộ đơn hàng"}
+            </small>
+          </button>
+        ))}
+      </div>
+      <section className="admin-card" aria-label="Danh sách đơn hàng">
+        <div
+          className="admin-tabs"
+          role="navigation"
+          aria-label="Trạng thái đơn hàng"
+        >
+          {[undefined, ...orderStatuses].map((status) => (
+            <button
+              type="button"
+              className={`admin-tab ${filters.status === status ? "is-active" : ""}`}
+              key={status ?? "all"}
+              aria-current={filters.status === status ? "page" : undefined}
+              onClick={() => change({ status })}
+            >
+              {status ? orderStatusLabels[status] : "Tất cả"}{" "}
+              <span>
+                (
+                {current
+                  ? status
+                    ? (current.counts[status] ?? 0)
+                    : Object.values(current.counts).reduce(
+                        (s, n) => s + (n ?? 0),
+                        0,
+                      )
+                  : "…"}
+                )
+              </span>
+            </button>
+          ))}
+        </div>
+        <p className="oms-scope">
+          Số lượng trên thẻ trạng thái áp dụng theo tìm kiếm và bộ lọc hiện tại,
+          không giới hạn theo trang. Thống kê phía trên tính trên toàn bộ đơn
+          hàng theo giờ Việt Nam.
+        </p>
+        <div className="admin-toolbar">
+          <label className="admin-search">
+            <span className="visually-hidden">
+              Tìm theo mã, tên, điện thoại hoặc email
+            </span>
+            <input
+              type="search"
+              maxLength={160}
+              autoComplete="off"
+              placeholder="Mã đơn, tên, điện thoại hoặc email…"
+              value={search}
+              onChange={(event) => {
+                const value = event.target.value;
+                setSearch(value);
+                setError("");
+                if (value !== lastSearch.current && filters.page !== 1)
+                  change({ page: 1 });
+                lastSearch.current = value;
+              }}
+            />
+          </label>
+          <select
+            className="admin-select"
+            aria-label="Trạng thái thanh toán"
+            value={filters.paymentStatus ?? ""}
+            onChange={(e) =>
+              change({ paymentStatus: e.target.value || undefined })
+            }
+          >
+            <option value="">Mọi trạng thái thanh toán</option>
+            {Object.entries(paymentLabels).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v}
+              </option>
+            ))}
+          </select>
+          <select
+            className="admin-select"
+            aria-label="Phương thức thanh toán"
+            value={filters.paymentMethod ?? ""}
+            onChange={(e) =>
+              change({ paymentMethod: e.target.value || undefined })
+            }
+          >
+            <option value="">Mọi phương thức thanh toán</option>
+            {Object.entries(methodLabels).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v}
+              </option>
+            ))}
+          </select>
+          <select
+            className="admin-select"
+            aria-label="Phương thức vận chuyển"
+            value={filters.shippingMethod ?? ""}
+            onChange={(e) =>
+              change({ shippingMethod: e.target.value || undefined })
+            }
+          >
+            <option value="">Mọi phương thức vận chuyển</option>
+            {initial.shippingMethods.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+          <label className="oms-date-filter">
+            Từ ngày
+            <input
+              className="admin-select"
+              type="date"
+              value={filters.from ?? ""}
+              onChange={(e) => change({ from: e.target.value || undefined })}
+            />
+          </label>
+          <label className="oms-date-filter">
+            Đến ngày
+            <input
+              className="admin-select"
+              type="date"
+              value={filters.to ?? ""}
+              onChange={(e) => change({ to: e.target.value || undefined })}
+            />
+          </label>
+          <select
+            className="admin-select"
+            aria-label="Sắp xếp"
+            value={filters.sort}
+            onChange={(e) =>
+              change({ sort: e.target.value as OrderFilters["sort"] })
+            }
+          >
+            {Object.entries(sortLabels).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="oms-chips">
+          {chips.map((chip) => (
+            <button
+              type="button"
+              key={chip.key}
+              onClick={() => change({ [chip.key]: undefined })}
+              aria-label={`Bỏ bộ lọc ${chip.label}`}
+            >
+              {chip.label} ×
+            </button>
+          ))}
+          {search.trim() ? (
+            <button type="button" onClick={() => setSearch("")}>
+              Tìm kiếm riêng tư ×
+            </button>
+          ) : null}
+          {chips.length || search ? (
+            <button type="button" className="oms-text-button" onClick={clear}>
+              Xóa bộ lọc
+            </button>
+          ) : null}
+        </div>
+        {error ? (
+          <p className="oms-error oms-padded" role="alert">
+            {error}{" "}
+            <button type="button" className="oms-text-button" onClick={refresh}>
+              Thử lại
+            </button>
+          </p>
+        ) : null}
+        <div
+          className="oms-table-scroll"
+          aria-busy={loading || (Boolean(search.trim()) && !current)}
+        >
+          <table className="oms-table">
+            <thead>
+              <tr>
+                {[
+                  "Mã đơn hàng",
+                  "Ngày đặt",
+                  "Khách hàng",
+                  "Sản phẩm",
+                  "Tổng tiền",
+                  "Thanh toán",
+                  "Trạng thái",
+                  "Vận chuyển",
+                  "Thao tác",
+                ].map((label) => (
+                  <th key={label} scope="col">
+                    {label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {!current ? (
+                <tr>
+                  <td colSpan={9} className="oms-empty">
+                    {error
+                      ? "Không thể tải kết quả tìm kiếm."
+                      : "Đang tìm kiếm đơn hàng…"}
+                  </td>
+                </tr>
+              ) : current.orders.length === 0 ? (
+                <tr>
+                  <td colSpan={9} className="oms-empty">
+                    {filters.page > 1 ? (
+                      <>
+                        <p>Trang này không có đơn hàng.</p>
+                        <button
+                          type="button"
+                          className="admin-button admin-button--quiet"
+                          onClick={() => change({ page: 1 })}
+                        >
+                          Về trang đầu
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <p>Không có đơn hàng phù hợp.</p>
+                        <button
+                          type="button"
+                          className="oms-text-button"
+                          onClick={clear}
+                        >
+                          Xóa bộ lọc
+                        </button>
+                      </>
+                    )}
+                  </td>
+                </tr>
+              ) : (
+                current.orders.map((order) => (
+                  <tr key={order.id}>
+                    <td>
+                      <Link
+                        prefetch={false}
+                        className="oms-reference"
+                        title={order.lookup_code}
+                        href={`/admin/orders/${order.id}?${query}`}
+                      >
+                        {order.lookup_code.length > 20
+                          ? `${order.lookup_code.slice(0, 10)}…${order.lookup_code.slice(-6)}`
+                          : order.lookup_code}
+                      </Link>
+                      <CopyReference code={order.lookup_code} />
+                    </td>
+                    <td>
+                      <time dateTime={order.created_at}>
+                        {omsDate.format(new Date(order.created_at))}
+                      </time>
+                    </td>
+                    <td>
+                      <strong className="oms-cell-name">
+                        {order.customer_name}
+                      </strong>
+                      <span>{order.phone}</span>
+                      {order.is_guest ? <small>Khách vãng lai</small> : null}
+                    </td>
+                    <td>
+                      {order.item_count} mặt hàng
+                      <small>{order.quantity} sản phẩm</small>
+                    </td>
+                    <td className="oms-money">
+                      {currency.format(order.total)}
+                    </td>
+                    <td>
+                      <span>
+                        {methodLabels[order.payment_method] ??
+                          "Phương thức chưa xác định"}
+                      </span>
+                      <StatusBadge value={order.payment_status} payment />
+                    </td>
+                    <td>
+                      <StatusBadge value={order.status} />
+                    </td>
+                    <td>{order.shipping_name ?? "Chưa có thông tin"}</td>
+                    <td>
+                      <Link
+                        prefetch={false}
+                        className="oms-text-button"
+                        href={`/admin/orders/${order.id}?${query}`}
+                      >
+                        Xem chi tiết
+                      </Link>
+                      <OrderActions
+                        compact
+                        order={order}
+                        capabilities={capabilities}
+                        onSuccess={refresh}
+                      />
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+        <div className="admin-pagination">
+          <span>
+            {current
+              ? `${total} đơn hàng · Trang ${filters.page}/${pages}`
+              : "Đang tải…"}
+          </span>
+          <label>
+            Số dòng{" "}
+            <select
+              className="admin-select"
+              value={filters.pageSize}
+              onChange={(e) => change({ pageSize: Number(e.target.value) })}
+            >
+              {[20, 50, 100].map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="oms-pagination-actions">
+            <button
+              type="button"
+              className="admin-button admin-button--quiet"
+              disabled={filters.page === 1 || !current}
+              onClick={() => change({ page: filters.page - 1 })}
+            >
+              Trang trước
+            </button>
+            <button
+              type="button"
+              className="admin-button admin-button--quiet"
+              disabled={filters.page >= pages || !current}
+              onClick={() => change({ page: filters.page + 1 })}
+            >
+              Trang sau
+            </button>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

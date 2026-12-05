@@ -34,7 +34,13 @@
     "test:db:pg15": "node scripts/test-postgres15.mjs --apply-pending",
     "db:upload-assets": "node --env-file=.env.local scripts/upload-catalog-assets.mjs",
     "test:db:legacy": "node scripts/test-legacy-migration.mjs",
-    "test:storage:sql": "node scripts/test-storage-policy.mjs"
+    "test:storage:sql": "node scripts/test-storage-policy.mjs",
+    "db:orders:setup-test": "node scripts/setup-order-test-db.mjs",
+    "test:orders:db": "node scripts/test-admin-orders.mjs",
+    "test:orders:admin:browser": "node scripts/validate-admin-orders.mjs",
+    "db:orders:stop-test": "node scripts/stop-order-test-db.mjs",
+    "db:orders:plan": "node scripts/apply-order-migration.mjs",
+    "db:orders:apply": "node scripts/apply-order-migration.mjs --apply"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
@@ -53,6 +59,7 @@
     "@types/pg": "8.23.1",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "esbuild": "0.28.2",
     "eslint": "^9.0.0",
     "eslint-config-next": "^16.0.0",
     "pg": "8.23.1",

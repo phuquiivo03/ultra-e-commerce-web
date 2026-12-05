@@ -13,9 +13,9 @@ const navigation: Array<{ href: string; label: string; icon: IconName }> = [
   { href: "/admin/spec-definitions", label: "Thông số kỹ thuật", icon: "sliders" },
 ];
 
-const future = ["Tồn kho", "Đơn hàng", "Khách hàng", "Khuyến mãi", "Bài viết", "Cài đặt"];
+const future = ["Tồn kho", "Khách hàng", "Khuyến mãi", "Bài viết", "Cài đặt"];
 
-export function AdminShell({ children, name, email }: { children: React.ReactNode; name: string; email: string }) {
+export function AdminShell({ children, name, email, canReadOrders = false, allowedNavigation }: { children: React.ReactNode; name: string; email: string; canReadOrders?: boolean; allowedNavigation?: string[] }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
@@ -29,13 +29,15 @@ export function AdminShell({ children, name, email }: { children: React.ReactNod
     return next;
   });
   const initials = name.trim().split(/\s+/).slice(-2).map((part) => part[0]).join("").toLocaleUpperCase("vi") || "A";
-  const current = navigation.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
+  const baseNavigation = allowedNavigation ? navigation.filter(item => allowedNavigation.includes(item.href)) : navigation;
+  const items = canReadOrders ? [...baseNavigation, { href: "/admin/orders", label: "Đơn hàng", icon: "box" as const }] : baseNavigation;
+  const current = items.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
   return <div className={`admin-shell ${collapsed ? "admin-shell--collapsed" : ""}`}>
     <aside className={`admin-sidebar ${drawer ? "admin-sidebar--open" : ""}`} aria-label="Điều hướng quản trị">
       <div className="admin-sidebar__brand"><span className="admin-mark">M</span><span className="admin-sidebar__brand-text"><strong>MạchMở</strong><small>QUẢN TRỊ</small></span><button type="button" className="admin-sidebar__close" aria-label="Đóng menu" onClick={() => setDrawer(false)}><Icon name="close" size={18} /></button></div>
       <nav className="admin-nav">
         <p className="admin-nav__label">Danh mục</p>
-        {navigation.map((item) => <Link key={item.href} href={item.href} className={`admin-nav__item ${pathname === item.href || pathname.startsWith(`${item.href}/`) ? "is-active" : ""}`} title={collapsed ? item.label : undefined} onClick={() => setDrawer(false)}><Icon name={item.icon} size={18} /><span>{item.label}</span></Link>)}
+        {items.map((item) => <Link key={item.href} href={item.href} className={`admin-nav__item ${pathname === item.href || pathname.startsWith(`${item.href}/`) ? "is-active" : ""}`} title={collapsed ? item.label : undefined} onClick={() => setDrawer(false)}><Icon name={item.icon} size={18} /><span>{item.label}</span></Link>)}
         <p className="admin-nav__label admin-nav__label--future">Sắp ra mắt</p>
         {future.map((item) => <span key={item} className="admin-nav__item admin-nav__item--disabled" aria-disabled="true"><Icon name="chevron-right" size={16} /><span>{item}</span></span>)}
       </nav>

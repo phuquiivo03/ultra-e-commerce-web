@@ -27,6 +27,7 @@ const DemoTracking = dynamic(() =>
 const statusDescriptions: Record<string, string> = {
   new: "Đơn hàng đã được ghi nhận và đang chờ cửa hàng xác nhận.",
   confirmed: "Cửa hàng đã xác nhận đơn hàng và đang chuẩn bị giao.",
+  packing: "Cửa hàng đang đóng gói đơn hàng để bàn giao vận chuyển.",
   shipping: "Đơn hàng đang trên đường đến địa chỉ nhận hàng.",
   delivered: "Đơn hàng đã được giao.",
   cancelled: "Đơn hàng đã được hủy và sẽ không tiếp tục giao hàng.",
@@ -34,6 +35,7 @@ const statusDescriptions: Record<string, string> = {
 const progressSteps = [
   "Đã đặt hàng",
   "Đã xác nhận",
+  "Đang đóng gói",
   "Đang giao",
   "Đã giao",
 ];
@@ -83,7 +85,7 @@ function OrderStatusTimeline({ order }: { order: OrderSummary }) {
   const cancelled = order.status === "cancelled";
   const currentIndex = Math.max(
     0,
-    ["new", "confirmed", "shipping", "delivered"].indexOf(order.status),
+    ["new", "confirmed", "packing", "shipping", "delivered"].indexOf(order.status),
   );
   return (
     <section className="shopping-card order-panel order-status-panel" aria-labelledby="order-status-title">
@@ -104,7 +106,8 @@ function OrderStatusTimeline({ order }: { order: OrderSummary }) {
           <Icon name="close" size={19} />
           <div>
             <strong>Đơn hàng đã hủy</strong>
-            <span>Đơn hàng sẽ không tiếp tục được giao.</span>
+            <span>{order.cancellationReason ?? "Đơn hàng sẽ không tiếp tục được giao."}</span>
+            {order.cancelledAt ? <small><time dateTime={order.cancelledAt}>{dateTime(order.cancelledAt)}</time></small> : null}
           </div>
         </div>
       ) : (
@@ -123,9 +126,9 @@ function OrderStatusTimeline({ order }: { order: OrderSummary }) {
                 </span>
                 <span className="order-status-timeline__label">
                   <strong>{label}</strong>
-                  {index === 0 ? (
+                  {[order.createdAt, order.confirmedAt, order.packingAt, order.shippedAt, order.deliveredAt][index] ? (
                     <small>
-                      <time dateTime={order.createdAt}>{dateTime(order.createdAt)}</time>
+                      <time dateTime={[order.createdAt, order.confirmedAt, order.packingAt, order.shippedAt, order.deliveredAt][index] ?? undefined}>{dateTime([order.createdAt, order.confirmedAt, order.packingAt, order.shippedAt, order.deliveredAt][index]!)}</time>
                     </small>
                   ) : null}
                 </span>

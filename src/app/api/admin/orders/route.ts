@@ -1,0 +1,143 @@
+import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
+import type { Json } from "@/lib/supabase/database.types";
+import { orderContext, getOrderList } from "@/lib/admin/orders/queries";
+import { parseOrderFilters, uuidPattern } from "@/lib/admin/orders/model";
+import {
+  checkOrigin,
+  privateHeaders,
+  publicError,
+  readJson,
+  RequestError,
+} from "@/lib/server/security";
+
+const errors: Record<string, string> = {
+  ORDER_NOT_FOUND: "Không tìm thấy đơn hàng.",
+  ORDER_CONFLICT:
+    "Đơn hàng vừa thay đổi. Hãy tải lại dữ liệu trước khi tiếp tục.",
+  INVALID_TRANSITION:
+    "Trạng thái đã thay đổi hoặc thao tác không đúng thứ tự. Hãy tải lại đơn hàng.",
+  BANK_PAYMENT_REQUIRED:
+    "Cần xác nhận đã nhận đủ tiền chuyển khoản trước khi xử lý.",
+  ORDER_NOT_CANCELLABLE:
+    "Chỉ có thể hủy đơn chưa thanh toán, chưa giao vận chuyển. Đơn đã thanh toán cần quy trình hoàn tiền chưa được hỗ trợ.",
+  LEGACY_INVENTORY_REQUIRES_MANUAL_RECONCILIATION:
+    "Đơn hàng cũ cần đối soát tồn kho trước khi xử lý.",
+  MISSING_VARIANT_MANUAL_RECONCILIATION:
+    "Không thể khôi phục tồn kho vì biến thể đã bị xóa. Cần đối soát thủ công.",
+  CANCELLATION_REASON_REQUIRED: "Nhập lý do hủy từ 1 đến 1.000 ký tự.",
+  INVALID_NOTE: "Ghi chú phải có từ 1 đến 2.000 ký tự.",
+  PAYMENT_ALREADY_CONFIRMED:
+    "Thanh toán đã được xác nhận. Hãy tải lại để xem chứng từ.",
+  ORDER_NOT_PAYABLE: "Không thể xác nhận thanh toán cho đơn đã hủy.",
+  COD_REQUIRES_DELIVERY: "Chỉ xác nhận tiền COD sau khi đơn đã giao.",
+  PAYMENT_AMOUNT_MISMATCH: "Số tiền thực nhận phải bằng đúng tổng đơn hàng.",
+  PAYMENT_REFERENCE_REQUIRED:
+    "Nhập mã giao dịch hợp lệ (tối đa 160 ký tự, gồm chữ, số hoặc . _ / -).",
+  PAYMENT_VERIFICATION_REQUIRED:
+    "Bạn cần xác nhận đã kiểm tra số tiền thực nhận.",
+  UNSUPPORTED_PAYMENT_METHOD:
+    "Phương thức thanh toán này chưa hỗ trợ xác nhận thủ công.",
+};
+export async function POST(request: Request) {
+  try {
+    checkOrigin(request);
+    const context = await orderContext();
+    const body = await readJson(request, 16000);
+    if (body.action === "list") {
+      if (typeof body.search !== "string" || body.search.length > 160)
+        throw new RequestError("Từ khóa tối đa 160 ký tự.");
+      const filters = parseOrderFilters(
+        body.filters &&
+          typeof body.filters === "object" &&
+          !Array.isArray(body.filters)
+          ? (body.filters as Record<string, unknown>)
+          : {},
+      );
+      return NextResponse.json(
+        await getOrderList(context, filters, body.search.trim()),
+        { headers: privateHeaders },
+      );
+    }
+    if (typeof body.id !== "string" || !uuidPattern.test(body.id))
+      throw new RequestError("Mã đơn hàng không hợp lệ.");
+    if (body.action === "history") {
+      if (
+        !["notes", "activity"].includes(String(body.kind)) ||
+        !Number.isSafeInteger(body.offset) ||
+        Number(body.offset) < 0 ||
+        Number(body.offset) > 1000000
+      )
+        throw new RequestError("Trang lịch sử không hợp lệ.");
+      const { data, error } = await context.client.rpc("admin_order_history", {
+        p_id: body.id,
+        p_kind: String(body.kind),
+        p_offset: Number(body.offset),
+      });
+      if (error)
+        throw new RequestError(
+          "Không thể tải lịch sử hoặc bạn không có quyền truy cập.",
+          error.code === "42501" ? 403 : 503,
+        );
+      return NextResponse.json(data, { headers: privateHeaders });
+    }
+    if (
+      typeof body.action !== "string" ||
+      ![
+        "confirm",
+        "pack",
+        "ship",
+        "complete",
+        "cancel",
+        "payment",
+        "note",
+      ].includes(body.action)
+    )
+      throw new RequestError("Thao tác không hợp lệ.");
+    if (!Number.isSafeInteger(body.version) || Number(body.version) < 0)
+      throw new RequestError("Phiên bản đơn hàng không hợp lệ.");
+    const payload = body.payload;
+    if (!payload || typeof payload !== "object" || Array.isArray(payload))
+      throw new RequestError("Dữ liệu không hợp lệ.");
+    const { data, error } = await context.client.rpc("admin_mutate_order", {
+      p_id: body.id,
+      p_version: Number(body.version),
+      p_action: body.action,
+      p_payload: payload as Json,
+    });
+    if (error) {
+      if (error.code === "42501")
+        throw new RequestError(
+          "Bạn không có quyền thực hiện thao tác này.",
+          403,
+        );
+      if (error.code === "23505")
+        throw new RequestError(
+          "Mã giao dịch đã được sử dụng hoặc thanh toán đã được xác nhận.",
+          409,
+        );
+      const message = Object.entries(errors).find(
+        ([code]) => error.message === code,
+      )?.[1];
+      throw new RequestError(
+        message ?? "Chưa thể xử lý đơn hàng. Hãy tải lại và thử lại.",
+        error.code === "P0002" ? 404 : 409,
+      );
+    }
+    revalidatePath("/admin/orders");
+    revalidatePath(`/admin/orders/${body.id}`);
+    revalidatePath("/account/orders");
+    revalidatePath("/orders/[orderId]", "page");
+    if (body.action === "cancel") {
+      revalidatePath("/products", "layout");
+      revalidatePath("/admin/products");
+    }
+    return NextResponse.json(data, { headers: privateHeaders });
+  } catch (error) {
+    const result = publicError(error);
+    return NextResponse.json(
+      { error: result.message },
+      { status: result.status, headers: privateHeaders },
+    );
+  }
+}

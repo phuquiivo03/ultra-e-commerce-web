@@ -14,6 +14,16 @@ export const permissions = [
   "specifications.manage",
   "media.manage",
   "roles.manage",
+  "orders.read",
+  "orders.confirm",
+  "orders.pack",
+  "orders.ship",
+  "orders.complete",
+  "orders.cancel",
+  "orders.notes.read",
+  "orders.notes.manage",
+  "orders.payment.manage",
+  "orders.activity.read",
 ] as const;
 
 export type Permission = (typeof permissions)[number];

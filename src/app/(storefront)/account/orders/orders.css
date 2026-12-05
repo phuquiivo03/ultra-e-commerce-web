@@ -410,6 +410,7 @@
   background: #fff5df;
   color: #8c5d0a;
 }
+.customer-order-card .order-status-badge--packing,
 .customer-order-card .order-status-badge--confirmed {
   background: #edf0ff;
   color: #5257a4;

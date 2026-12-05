@@ -20,6 +20,12 @@ export type OrderSummary = {
   address?: string;
   note?: string | null;
   canCancel?: boolean;
+  confirmedAt?: string | null;
+  packingAt?: string | null;
+  shippedAt?: string | null;
+  deliveredAt?: string | null;
+  cancelledAt?: string | null;
+  cancellationReason?: string | null;
   shippingIsTest?: boolean;
   subtotal: number;
   discount: number;

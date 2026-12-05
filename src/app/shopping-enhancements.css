@@ -1425,6 +1425,7 @@
 .order-status-badge--new {
   background: color-mix(in srgb, var(--accent) 16%, var(--background));
 }
+.order-status-badge--packing,
 .order-status-badge--confirmed,
 .order-status-badge--shipping {
   background: color-mix(in srgb, var(--primary) 13%, var(--background));
@@ -1444,7 +1445,7 @@
 }
 .order-status-timeline {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   margin: 24px 0 0;
   padding: 0;
   list-style: none;

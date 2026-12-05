@@ -1,0 +1,23 @@
+{
+  "businessDate": "2026-12-05",
+  "migration": "20261205064231_admin_order_management.sql",
+  "migrationStatus": "applied to isolated PostgreSQL 17.12 only",
+  "hostedMigrationApplied": false,
+  "hostedBlocker": "ENOTFOUND for configured staging database hostname",
+  "typecheck": "passed",
+  "lint": {
+    "errors": 0,
+    "existingWarnings": 3
+  },
+  "build": "passed",
+  "unitTests": {
+    "passed": 67,
+    "failed": 1,
+    "existingFailure": "Development email fallback sender mismatch"
+  },
+  "omsDatabaseChecks": 36,
+  "existingDatabaseChecks": 18,
+  "uiHttpCheckGroups": 10,
+  "browserTransport": "Adapted verified-session transport and Next navigation; real PostgreSQL RPCs",
+  "testDatabaseStopped": true
+}

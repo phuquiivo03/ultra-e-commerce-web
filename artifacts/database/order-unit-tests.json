@@ -1,0 +1,6 @@
+{
+  "passed": 67,
+  "failed": 1,
+  "failure": "Existing development email sender fallback mismatch in HEAD",
+  "details": "✖ failing tests:\n\ntest at tests/email.test.mjs:266:1\n✖ development supports the sandbox sender and callers can override sender and reply address (9.062041ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'Ultra Store <noreply@devqsaur.click>'\n  - 'Mạch Mở <onboarding@resend.dev>'\n  \n      at TestContext.<anonymous> (file:///Users/phuquivo/Documents/code/fe/eshop/tests/email.test.mjs:277:10)\n      at async Test.run (node:internal/test_runner/test:1313:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'Ultra Store <noreply@devqsaur.click>',\n    expected: 'Mạch Mở <onboarding@resend.dev>',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+}
