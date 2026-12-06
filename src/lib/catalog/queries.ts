@@ -107,6 +107,39 @@ const search = async (category: string | null, state: CatalogState) => {
   databaseError(error);
   return data as unknown as CatalogResponse;
 };
+// Homepage shelves only need the ranked first page, not filter definitions.
+export async function loadHomeShelves(
+  featured: CatalogCategory | undefined,
+  sensors: CatalogCategory | undefined,
+) {
+  const idsFor = async (category: CatalogCategory | undefined) =>
+    category
+      ? (
+          await search(
+            category.slug || null,
+            parseCatalogSearch(new URLSearchParams(), category, []),
+          )
+        ).ids
+      : [];
+  const [featuredIds, sensorIds] = await Promise.all([
+    idsFor(featured),
+    idsFor(sensors),
+  ]);
+  const byId = new Map(
+    (await getCatalogByIds([...new Set([...featuredIds, ...sensorIds])])).map(
+      (product) => [product.id, product],
+    ),
+  );
+  const inRankOrder = (ids: string[]) =>
+    ids.flatMap((id) => {
+      const product = byId.get(id);
+      return product ? [product] : [];
+    });
+  return {
+    products: inRankOrder(featuredIds),
+    sensorProducts: inRankOrder(sensorIds),
+  };
+}
 export async function loadCatalog(
   category: CatalogCategory,
   params: URLSearchParams,
