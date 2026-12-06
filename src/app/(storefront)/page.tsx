@@ -5,14 +5,12 @@ import { HeroSection } from "@/components/home/hero-section";
 import { LabFeature } from "@/components/home/lab-feature";
 import { ProductShelf } from "@/components/home/product-shelf";
 import { ServiceStrip } from "@/components/home/service-strip";
-import { EmailTestForm } from "@/components/home/email-test-form";
 import { ProductCard } from "@/components/product-card";
 import { Icon } from "@/components/ui/icon";
 import { categoryHref } from "@/data/storefront";
 import Link from "next/link";
 import {
-  storefrontCatalog,
-  storefrontCategories,
+  storefrontHome,
   searchParams as queryParams,
 } from "@/lib/catalog/source";
 import { categoryTree } from "@/lib/catalog/queries";
@@ -31,13 +29,9 @@ export default async function HomePage({
   const params = await searchParams;
   const single = (value: string | string[] | undefined) =>
     typeof value === "string" ? value : "";
-  const [catalog, sensors, categories] = await Promise.all([
-    storefrontCatalog("", queryParams({ q: params.q, brand: params.brand })),
-    storefrontCatalog("sensors", new URLSearchParams()),
-    storefrontCategories(),
-  ]);
-  const products = catalog?.products ?? [];
-  const sensorProducts = sensors?.products ?? [];
+  const { products, sensorProducts, categories } = await storefrontHome(
+    queryParams({ q: params.q, brand: params.brand }),
+  );
   return (
     <main id="main-content">
       <HeroSection
@@ -45,9 +39,6 @@ export default async function HomePage({
         categories={categoryTree(categories)}
       />
       <ServiceStrip />
-      {/* {process.env.NODE_ENV === "development" && process.env.VERCEL !== "1" ? (
-        <EmailTestForm />
-      ) : null} */}
       <ProductShelf
         products={products}
         query={single(params.q)}

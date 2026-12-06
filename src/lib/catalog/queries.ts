@@ -107,17 +107,57 @@ const search = async (category: string | null, state: CatalogState) => {
   databaseError(error);
   return data as unknown as CatalogResponse;
 };
+// Homepage shelves only need the ranked first page, not filter definitions.
+export async function loadHomeShelves(
+  featured: CatalogCategory | undefined,
+  sensors: CatalogCategory | undefined,
+) {
+  const idsFor = async (category: CatalogCategory | undefined) =>
+    category
+      ? (
+          await search(
+            category.slug || null,
+            parseCatalogSearch(new URLSearchParams(), category, []),
+          )
+        ).ids
+      : [];
+  const [featuredIds, sensorIds] = await Promise.all([
+    idsFor(featured),
+    idsFor(sensors),
+  ]);
+  const byId = new Map(
+    (await getCatalogByIds([...new Set([...featuredIds, ...sensorIds])])).map(
+      (product) => [product.id, product],
+    ),
+  );
+  const inRankOrder = (ids: string[]) =>
+    ids.flatMap((id) => {
+      const product = byId.get(id);
+      return product ? [product] : [];
+    });
+  return {
+    products: inRankOrder(featuredIds),
+    sensorProducts: inRankOrder(sensorIds),
+  };
+}
+async function getCatalogFilterSpecs() {
+  const { data, error } = await publicClient()
+    .from("spec_definitions")
+    .select("key,label,is_filterable,category_id,unit");
+  databaseError(error);
+  return data ?? [];
+}
 export async function loadCatalog(
   category: CatalogCategory,
   params: URLSearchParams,
 ) {
   const categories = await getCategories();
-  const { data: specs, error } = await publicClient()
-    .from("spec_definitions")
-    .select("key,label,is_filterable,category_id,unit");
-  databaseError(error);
   const empty = parseCatalogSearch(new URLSearchParams(), category, []);
-  const initial = await search(category.slug || null, empty);
+  const [initial, specs] = await Promise.all([
+    search(category.slug || null, empty),
+    // All-products exposes brand/origin/price only; specs cannot affect it.
+    category.id === "all" ? [] : getCatalogFilterSpecs(),
+  ]);
   const definitions: FilterDefinition[] = [
     {
       key: "price",
@@ -129,7 +169,7 @@ export async function loadCatalog(
         ([key]) =>
           ["brand", "origin"].includes(key) ||
           (category.id !== "all" &&
-            specs?.some((s) => s.key === key && s.is_filterable)),
+            specs.some((s) => s.key === key && s.is_filterable)),
       )
       .map(([key, values]) => ({
         key,
@@ -138,7 +178,7 @@ export async function loadCatalog(
             ? "Thương hiệu"
             : key === "origin"
               ? "Nguồn gốc sản phẩm"
-              : (specs?.find((s) => s.key === key)?.label ?? key),
+              : (specs.find((s) => s.key === key)?.label ?? key),
         options: Object.keys(values)
           .sort((a, b) => a.localeCompare(b, "vi", { numeric: true }))
           .map((value) => ({
@@ -241,19 +281,14 @@ export const getDetail = cache(async (slug: string) => {
     databaseError(r.error);
   const categories = await getCategories();
   const cat = categories.find((c) => c.id === row.category?.slug);
-  const ancestorSlugs = cat
-    ? [cat, ...categoryAncestors(cat, categories).reverse()].map((c) => c.id)
+  const hierarchy = cat
+    ? [cat, ...categoryAncestors(cat, categories).reverse()]
     : [];
-  const categoryIds = await client
-    .from("categories")
-    .select("id,slug")
-    .in("slug", ancestorSlugs);
-  databaseError(categoryIds.error);
+  // Category DTOs already carry the database IDs. Keep nearest-category precedence.
   const order = new Map(
-    ancestorSlugs.map((s, i) => [
-      categoryIds.data?.find((c) => c.slug === s)?.id,
-      i,
-    ]),
+    hierarchy.flatMap((category, index) =>
+      category.databaseId ? [[category.databaseId, index] as const] : [],
+    ),
   );
   const seen = new Set<string>();
   const inherited = (definitions.data ?? [])

@@ -1,6 +1,11 @@
 import "server-only";
 import { fixtureMode } from "@/lib/supabase/env";
-import { getCategories, getDetail, loadCatalog } from "./queries";
+import {
+  getCategories,
+  getDetail,
+  loadCatalog,
+  loadHomeShelves,
+} from "./queries";
 export async function storefrontCategories() {
   if (fixtureMode())
     return (await import("@/data/catalog/mock-categories")).catalogCategories;
@@ -25,6 +30,28 @@ export async function storefrontCatalog(
     };
   }
   return { category, categories, ...(await loadCatalog(category, params)) };
+}
+export async function storefrontHome(params: URLSearchParams) {
+  const categoriesPromise = storefrontCategories();
+  // Keep existing search and brand-filter semantics and fixture behavior.
+  if (fixtureMode() || params.size > 0) {
+    const [catalog, sensors, categories] = await Promise.all([
+      storefrontCatalog("", params),
+      storefrontCatalog("sensors", new URLSearchParams()),
+      categoriesPromise,
+    ]);
+    return {
+      categories,
+      products: catalog?.products ?? [],
+      sensorProducts: sensors?.products ?? [],
+    };
+  }
+  const categories = await categoriesPromise;
+  const shelves = await loadHomeShelves(
+    categories.find((category) => category.slug === ""),
+    categories.find((category) => category.slug === "sensors"),
+  );
+  return { categories, ...shelves };
 }
 export async function storefrontDetail(slug: string) {
   if (fixtureMode()) {
