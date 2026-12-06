@@ -1,0 +1,754 @@
+[
+  {
+    "name": "Phường Hải Vân",
+    "code": 20194,
+    "codename": "phuong_hai_van",
+    "division_type": "phường",
+    "short_codename": "hai_van",
+    "province_code": 48
+  },
+  {
+    "name": "Phường Liên Chiểu",
+    "code": 20197,
+    "codename": "phuong_lien_chieu",
+    "division_type": "phường",
+    "short_codename": "lien_chieu",
+    "province_code": 48
+  },
+  {
+    "name": "Phường Hòa Khánh",
+    "code": 20200,
+    "codename": "phuong_hoa_khanh",
+    "division_type": "phường",
+    "short_codename": "hoa_khanh",
+    "province_code": 48
+  },
+  {
+    "name": "Phường Thanh Khê",
+    "code": 20209,
+    "codename": "phuong_thanh_khe",
+    "division_type": "phường",
+    "short_codename": "thanh_khe",
+    "province_code": 48
+  },
+  {
+    "name": "Phường Hải Châu",
+    "code": 20242,
+    "codename": "phuong_hai_chau",
+    "division_type": "phường",
+    "short_codename": "hai_chau",
+    "province_code": 48
+  },
+  {
+    "name": "Phường Hòa Cường",
+    "code": 20257,
+    "codename": "phuong_hoa_cuong",
+    "division_type": "phường",
+    "short_codename": "hoa_cuong",
+    "province_code": 48
+  },
+  {
+    "name": "Phường Cẩm Lệ",
+    "code": 20260,
+    "codename": "phuong_cam_le",
+    "division_type": "phường",
+    "short_codename": "cam_le",
+    "province_code": 48
+  },
+  {
+    "name": "Phường Sơn Trà",
+    "code": 20263,
+    "codename": "phuong_son_tra",
+    "division_type": "phường",
+    "short_codename": "son_tra",
+    "province_code": 48
+  },
+  {
+    "name": "Phường An Hải",
+    "code": 20275,
+    "codename": "phuong_an_hai",
+    "division_type": "phường",
+    "short_codename": "an_hai",
+    "province_code": 48
+  },
+  {
+    "name": "Phường Ngũ Hành Sơn",
+    "code": 20285,
+    "codename": "phuong_ngu_hanh_son",
+    "division_type": "phường",
+    "short_codename": "ngu_hanh_son",
+    "province_code": 48
+  },
+  {
+    "name": "Phường An Khê",
+    "code": 20305,
+    "codename": "phuong_an_khe",
+    "division_type": "phường",
+    "short_codename": "an_khe",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Bà Nà",
+    "code": 20308,
+    "codename": "xa_ba_na",
+    "division_type": "xã",
+    "short_codename": "ba_na",
+    "province_code": 48
+  },
+  {
+    "name": "Phường Hòa Xuân",
+    "code": 20314,
+    "codename": "phuong_hoa_xuan",
+    "division_type": "phường",
+    "short_codename": "hoa_xuan",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Hòa Vang",
+    "code": 20320,
+    "codename": "xa_hoa_vang",
+    "division_type": "xã",
+    "short_codename": "hoa_vang",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Hòa Tiến",
+    "code": 20332,
+    "codename": "xa_hoa_tien",
+    "division_type": "xã",
+    "short_codename": "hoa_tien",
+    "province_code": 48
+  },
+  {
+    "name": "Đặc khu Hoàng Sa",
+    "code": 20333,
+    "codename": "dac_khu_hoang_sa",
+    "division_type": "đặc khu",
+    "short_codename": "hoang_sa",
+    "province_code": 48
+  },
+  {
+    "name": "Phường Bàn Thạch",
+    "code": 20335,
+    "codename": "phuong_ban_thach",
+    "division_type": "phường",
+    "short_codename": "ban_thach",
+    "province_code": 48
+  },
+  {
+    "name": "Phường Tam Kỳ",
+    "code": 20341,
+    "codename": "phuong_tam_ky",
+    "division_type": "phường",
+    "short_codename": "tam_ky",
+    "province_code": 48
+  },
+  {
+    "name": "Phường Hương Trà",
+    "code": 20350,
+    "codename": "phuong_huong_tra",
+    "division_type": "phường",
+    "short_codename": "huong_tra",
+    "province_code": 48
+  },
+  {
+    "name": "Phường Quảng Phú",
+    "code": 20356,
+    "codename": "phuong_quang_phu",
+    "division_type": "phường",
+    "short_codename": "quang_phu",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Chiên Đàn",
+    "code": 20364,
+    "codename": "xa_chien_dan",
+    "division_type": "xã",
+    "short_codename": "chien_dan",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Tây Hồ",
+    "code": 20380,
+    "codename": "xa_tay_ho",
+    "division_type": "xã",
+    "short_codename": "tay_ho",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Phú Ninh",
+    "code": 20392,
+    "codename": "xa_phu_ninh",
+    "division_type": "xã",
+    "short_codename": "phu_ninh",
+    "province_code": 48
+  },
+  {
+    "name": "Phường Hội An Tây",
+    "code": 20401,
+    "codename": "phuong_hoi_an_tay",
+    "division_type": "phường",
+    "short_codename": "hoi_an_tay",
+    "province_code": 48
+  },
+  {
+    "name": "Phường Hội An",
+    "code": 20410,
+    "codename": "phuong_hoi_an",
+    "division_type": "phường",
+    "short_codename": "hoi_an",
+    "province_code": 48
+  },
+  {
+    "name": "Phường Hội An Đông",
+    "code": 20413,
+    "codename": "phuong_hoi_an_dong",
+    "division_type": "phường",
+    "short_codename": "hoi_an_dong",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Tân Hiệp",
+    "code": 20434,
+    "codename": "xa_tan_hiep",
+    "division_type": "xã",
+    "short_codename": "tan_hiep",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Hùng Sơn",
+    "code": 20443,
+    "codename": "xa_hung_son",
+    "division_type": "xã",
+    "short_codename": "hung_son",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Tây Giang",
+    "code": 20455,
+    "codename": "xa_tay_giang",
+    "division_type": "xã",
+    "short_codename": "tay_giang",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Avương",
+    "code": 20458,
+    "codename": "xa_avuong",
+    "division_type": "xã",
+    "short_codename": "avuong",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Đông Giang",
+    "code": 20467,
+    "codename": "xa_dong_giang",
+    "division_type": "xã",
+    "short_codename": "dong_giang",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Sông Kôn",
+    "code": 20476,
+    "codename": "xa_song_kon",
+    "division_type": "xã",
+    "short_codename": "song_kon",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Sông Vàng",
+    "code": 20485,
+    "codename": "xa_song_vang",
+    "division_type": "xã",
+    "short_codename": "song_vang",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Bến Hiên",
+    "code": 20494,
+    "codename": "xa_ben_hien",
+    "division_type": "xã",
+    "short_codename": "ben_hien",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Đại Lộc",
+    "code": 20500,
+    "codename": "xa_dai_loc",
+    "division_type": "xã",
+    "short_codename": "dai_loc",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Thượng Đức",
+    "code": 20506,
+    "codename": "xa_thuong_duc",
+    "division_type": "xã",
+    "short_codename": "thuong_duc",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Hà Nha",
+    "code": 20515,
+    "codename": "xa_ha_nha",
+    "division_type": "xã",
+    "short_codename": "ha_nha",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Vu Gia",
+    "code": 20539,
+    "codename": "xa_vu_gia",
+    "division_type": "xã",
+    "short_codename": "vu_gia",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Phú Thuận",
+    "code": 20542,
+    "codename": "xa_phu_thuan",
+    "division_type": "xã",
+    "short_codename": "phu_thuan",
+    "province_code": 48
+  },
+  {
+    "name": "Phường Điện Bàn",
+    "code": 20551,
+    "codename": "phuong_dien_ban",
+    "division_type": "phường",
+    "short_codename": "dien_ban",
+    "province_code": 48
+  },
+  {
+    "name": "Phường Điện Bàn Bắc",
+    "code": 20557,
+    "codename": "phuong_dien_ban_bac",
+    "division_type": "phường",
+    "short_codename": "dien_ban_bac",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Điện Bàn Tây",
+    "code": 20569,
+    "codename": "xa_dien_ban_tay",
+    "division_type": "xã",
+    "short_codename": "dien_ban_tay",
+    "province_code": 48
+  },
+  {
+    "name": "Phường An Thắng",
+    "code": 20575,
+    "codename": "phuong_an_thang",
+    "division_type": "phường",
+    "short_codename": "an_thang",
+    "province_code": 48
+  },
+  {
+    "name": "Phường Điện Bàn Đông",
+    "code": 20579,
+    "codename": "phuong_dien_ban_dong",
+    "division_type": "phường",
+    "short_codename": "dien_ban_dong",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Gò Nổi",
+    "code": 20587,
+    "codename": "xa_go_noi",
+    "division_type": "xã",
+    "short_codename": "go_noi",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Nam Phước",
+    "code": 20599,
+    "codename": "xa_nam_phuoc",
+    "division_type": "xã",
+    "short_codename": "nam_phuoc",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Thu Bồn",
+    "code": 20611,
+    "codename": "xa_thu_bon",
+    "division_type": "xã",
+    "short_codename": "thu_bon",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Duy Xuyên",
+    "code": 20623,
+    "codename": "xa_duy_xuyen",
+    "division_type": "xã",
+    "short_codename": "duy_xuyen",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Duy Nghĩa",
+    "code": 20635,
+    "codename": "xa_duy_nghia",
+    "division_type": "xã",
+    "short_codename": "duy_nghia",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Quế Sơn",
+    "code": 20641,
+    "codename": "xa_que_son",
+    "division_type": "xã",
+    "short_codename": "que_son",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Xuân Phú",
+    "code": 20650,
+    "codename": "xa_xuan_phu",
+    "division_type": "xã",
+    "short_codename": "xuan_phu",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Nông Sơn",
+    "code": 20656,
+    "codename": "xa_nong_son",
+    "division_type": "xã",
+    "short_codename": "nong_son",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Quế Sơn Trung",
+    "code": 20662,
+    "codename": "xa_que_son_trung",
+    "division_type": "xã",
+    "short_codename": "que_son_trung",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Quế Phước",
+    "code": 20669,
+    "codename": "xa_que_phuoc",
+    "division_type": "xã",
+    "short_codename": "que_phuoc",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Thạnh Mỹ",
+    "code": 20695,
+    "codename": "xa_thanh_my",
+    "division_type": "xã",
+    "short_codename": "thanh_my",
+    "province_code": 48
+  },
+  {
+    "name": "Xã La Êê",
+    "code": 20698,
+    "codename": "xa_la_ee",
+    "division_type": "xã",
+    "short_codename": "la_ee",
+    "province_code": 48
+  },
+  {
+    "name": "Xã La Dêê",
+    "code": 20704,
+    "codename": "xa_la_dee",
+    "division_type": "xã",
+    "short_codename": "la_dee",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Nam Giang",
+    "code": 20707,
+    "codename": "xa_nam_giang",
+    "division_type": "xã",
+    "short_codename": "nam_giang",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Bến Giằng",
+    "code": 20710,
+    "codename": "xa_ben_giang",
+    "division_type": "xã",
+    "short_codename": "ben_giang",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Đắc Pring",
+    "code": 20716,
+    "codename": "xa_dac_pring",
+    "division_type": "xã",
+    "short_codename": "dac_pring",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Khâm Đức",
+    "code": 20722,
+    "codename": "xa_kham_duc",
+    "division_type": "xã",
+    "short_codename": "kham_duc",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Phước Hiệp",
+    "code": 20728,
+    "codename": "xa_phuoc_hiep",
+    "division_type": "xã",
+    "short_codename": "phuoc_hiep",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Phước Năng",
+    "code": 20734,
+    "codename": "xa_phuoc_nang",
+    "division_type": "xã",
+    "short_codename": "phuoc_nang",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Phước Chánh",
+    "code": 20740,
+    "codename": "xa_phuoc_chanh",
+    "division_type": "xã",
+    "short_codename": "phuoc_chanh",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Phước Thành",
+    "code": 20752,
+    "codename": "xa_phuoc_thanh",
+    "division_type": "xã",
+    "short_codename": "phuoc_thanh",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Việt An",
+    "code": 20767,
+    "codename": "xa_viet_an",
+    "division_type": "xã",
+    "short_codename": "viet_an",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Phước Trà",
+    "code": 20770,
+    "codename": "xa_phuoc_tra",
+    "division_type": "xã",
+    "short_codename": "phuoc_tra",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Hiệp Đức",
+    "code": 20779,
+    "codename": "xa_hiep_duc",
+    "division_type": "xã",
+    "short_codename": "hiep_duc",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Thăng Bình",
+    "code": 20791,
+    "codename": "xa_thang_binh",
+    "division_type": "xã",
+    "short_codename": "thang_binh",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Thăng An",
+    "code": 20794,
+    "codename": "xa_thang_an",
+    "division_type": "xã",
+    "short_codename": "thang_an",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Đồng Dương",
+    "code": 20818,
+    "codename": "xa_dong_duong",
+    "division_type": "xã",
+    "short_codename": "dong_duong",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Thăng Phú",
+    "code": 20827,
+    "codename": "xa_thang_phu",
+    "division_type": "xã",
+    "short_codename": "thang_phu",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Thăng Trường",
+    "code": 20836,
+    "codename": "xa_thang_truong",
+    "division_type": "xã",
+    "short_codename": "thang_truong",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Thăng Điền",
+    "code": 20848,
+    "codename": "xa_thang_dien",
+    "division_type": "xã",
+    "short_codename": "thang_dien",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Tiên Phước",
+    "code": 20854,
+    "codename": "xa_tien_phuoc",
+    "division_type": "xã",
+    "short_codename": "tien_phuoc",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Sơn Cẩm Hà",
+    "code": 20857,
+    "codename": "xa_son_cam_ha",
+    "division_type": "xã",
+    "short_codename": "son_cam_ha",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Lãnh Ngọc",
+    "code": 20875,
+    "codename": "xa_lanh_ngoc",
+    "division_type": "xã",
+    "short_codename": "lanh_ngoc",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Thạnh Bình",
+    "code": 20878,
+    "codename": "xa_thanh_binh",
+    "division_type": "xã",
+    "short_codename": "thanh_binh",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Trà My",
+    "code": 20900,
+    "codename": "xa_tra_my",
+    "division_type": "xã",
+    "short_codename": "tra_my",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Trà Liên",
+    "code": 20908,
+    "codename": "xa_tra_lien",
+    "division_type": "xã",
+    "short_codename": "tra_lien",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Trà Đốc",
+    "code": 20920,
+    "codename": "xa_tra_doc",
+    "division_type": "xã",
+    "short_codename": "tra_doc",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Trà Tân",
+    "code": 20923,
+    "codename": "xa_tra_tan",
+    "division_type": "xã",
+    "short_codename": "tra_tan",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Trà Giáp",
+    "code": 20929,
+    "codename": "xa_tra_giap",
+    "division_type": "xã",
+    "short_codename": "tra_giap",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Trà Leng",
+    "code": 20938,
+    "codename": "xa_tra_leng",
+    "division_type": "xã",
+    "short_codename": "tra_leng",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Trà Tập",
+    "code": 20941,
+    "codename": "xa_tra_tap",
+    "division_type": "xã",
+    "short_codename": "tra_tap",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Nam Trà My",
+    "code": 20944,
+    "codename": "xa_nam_tra_my",
+    "division_type": "xã",
+    "short_codename": "nam_tra_my",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Trà Linh",
+    "code": 20950,
+    "codename": "xa_tra_linh",
+    "division_type": "xã",
+    "short_codename": "tra_linh",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Trà Vân",
+    "code": 20959,
+    "codename": "xa_tra_van",
+    "division_type": "xã",
+    "short_codename": "tra_van",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Núi Thành",
+    "code": 20965,
+    "codename": "xa_nui_thanh",
+    "division_type": "xã",
+    "short_codename": "nui_thanh",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Tam Xuân",
+    "code": 20971,
+    "codename": "xa_tam_xuan",
+    "division_type": "xã",
+    "short_codename": "tam_xuan",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Đức Phú",
+    "code": 20977,
+    "codename": "xa_duc_phu",
+    "division_type": "xã",
+    "short_codename": "duc_phu",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Tam Anh",
+    "code": 20984,
+    "codename": "xa_tam_anh",
+    "division_type": "xã",
+    "short_codename": "tam_anh",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Tam Hải",
+    "code": 20992,
+    "codename": "xa_tam_hai",
+    "division_type": "xã",
+    "short_codename": "tam_hai",
+    "province_code": 48
+  },
+  {
+    "name": "Xã Tam Mỹ",
+    "code": 21004,
+    "codename": "xa_tam_my",
+    "division_type": "xã",
+    "short_codename": "tam_my",
+    "province_code": 48
+  }
+]

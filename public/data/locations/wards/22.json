@@ -1,0 +1,434 @@
+[
+  {
+    "name": "Phường Hà Tu",
+    "code": 6652,
+    "codename": "phuong_ha_tu",
+    "division_type": "phường",
+    "short_codename": "ha_tu",
+    "province_code": 22
+  },
+  {
+    "name": "Phường Cao Xanh",
+    "code": 6658,
+    "codename": "phuong_cao_xanh",
+    "division_type": "phường",
+    "short_codename": "cao_xanh",
+    "province_code": 22
+  },
+  {
+    "name": "Phường Việt Hưng",
+    "code": 6661,
+    "codename": "phuong_viet_hung",
+    "division_type": "phường",
+    "short_codename": "viet_hung",
+    "province_code": 22
+  },
+  {
+    "name": "Phường Bãi Cháy",
+    "code": 6673,
+    "codename": "phuong_bai_chay",
+    "division_type": "phường",
+    "short_codename": "bai_chay",
+    "province_code": 22
+  },
+  {
+    "name": "Phường Hà Lầm",
+    "code": 6676,
+    "codename": "phuong_ha_lam",
+    "division_type": "phường",
+    "short_codename": "ha_lam",
+    "province_code": 22
+  },
+  {
+    "name": "Phường Hồng Gai",
+    "code": 6685,
+    "codename": "phuong_hong_gai",
+    "division_type": "phường",
+    "short_codename": "hong_gai",
+    "province_code": 22
+  },
+  {
+    "name": "Phường Hạ Long",
+    "code": 6688,
+    "codename": "phuong_ha_long",
+    "division_type": "phường",
+    "short_codename": "ha_long",
+    "province_code": 22
+  },
+  {
+    "name": "Phường Tuần Châu",
+    "code": 6706,
+    "codename": "phuong_tuan_chau",
+    "division_type": "phường",
+    "short_codename": "tuan_chau",
+    "province_code": 22
+  },
+  {
+    "name": "Phường Móng Cái 2",
+    "code": 6709,
+    "codename": "phuong_mong_cai_2",
+    "division_type": "phường",
+    "short_codename": "mong_cai_2",
+    "province_code": 22
+  },
+  {
+    "name": "Phường Móng Cái 1",
+    "code": 6712,
+    "codename": "phuong_mong_cai_1",
+    "division_type": "phường",
+    "short_codename": "mong_cai_1",
+    "province_code": 22
+  },
+  {
+    "name": "Xã Hải Sơn",
+    "code": 6724,
+    "codename": "xa_hai_son",
+    "division_type": "xã",
+    "short_codename": "hai_son",
+    "province_code": 22
+  },
+  {
+    "name": "Xã Hải Ninh",
+    "code": 6733,
+    "codename": "xa_hai_ninh",
+    "division_type": "xã",
+    "short_codename": "hai_ninh",
+    "province_code": 22
+  },
+  {
+    "name": "Phường Móng Cái 3",
+    "code": 6736,
+    "codename": "phuong_mong_cai_3",
+    "division_type": "phường",
+    "short_codename": "mong_cai_3",
+    "province_code": 22
+  },
+  {
+    "name": "Xã Vĩnh Thực",
+    "code": 6757,
+    "codename": "xa_vinh_thuc",
+    "division_type": "xã",
+    "short_codename": "vinh_thuc",
+    "province_code": 22
+  },
+  {
+    "name": "Phường Mông Dương",
+    "code": 6760,
+    "codename": "phuong_mong_duong",
+    "division_type": "phường",
+    "short_codename": "mong_duong",
+    "province_code": 22
+  },
+  {
+    "name": "Phường Quang Hanh",
+    "code": 6778,
+    "codename": "phuong_quang_hanh",
+    "division_type": "phường",
+    "short_codename": "quang_hanh",
+    "province_code": 22
+  },
+  {
+    "name": "Phường Cửa Ông",
+    "code": 6781,
+    "codename": "phuong_cua_ong",
+    "division_type": "phường",
+    "short_codename": "cua_ong",
+    "province_code": 22
+  },
+  {
+    "name": "Phường Cẩm Phả",
+    "code": 6793,
+    "codename": "phuong_cam_pha",
+    "division_type": "phường",
+    "short_codename": "cam_pha",
+    "province_code": 22
+  },
+  {
+    "name": "Xã Hải Hòa",
+    "code": 6799,
+    "codename": "xa_hai_hoa",
+    "division_type": "xã",
+    "short_codename": "hai_hoa",
+    "province_code": 22
+  },
+  {
+    "name": "Phường Uông Bí",
+    "code": 6811,
+    "codename": "phuong_uong_bi",
+    "division_type": "phường",
+    "short_codename": "uong_bi",
+    "province_code": 22
+  },
+  {
+    "name": "Phường Vàng Danh",
+    "code": 6820,
+    "codename": "phuong_vang_danh",
+    "division_type": "phường",
+    "short_codename": "vang_danh",
+    "province_code": 22
+  },
+  {
+    "name": "Phường Yên Tử",
+    "code": 6832,
+    "codename": "phuong_yen_tu",
+    "division_type": "phường",
+    "short_codename": "yen_tu",
+    "province_code": 22
+  },
+  {
+    "name": "Xã Bình Liêu",
+    "code": 6838,
+    "codename": "xa_binh_lieu",
+    "division_type": "xã",
+    "short_codename": "binh_lieu",
+    "province_code": 22
+  },
+  {
+    "name": "Xã Hoành Mô",
+    "code": 6841,
+    "codename": "xa_hoanh_mo",
+    "division_type": "xã",
+    "short_codename": "hoanh_mo",
+    "province_code": 22
+  },
+  {
+    "name": "Xã Lục Hồn",
+    "code": 6856,
+    "codename": "xa_luc_hon",
+    "division_type": "xã",
+    "short_codename": "luc_hon",
+    "province_code": 22
+  },
+  {
+    "name": "Xã Tiên Yên",
+    "code": 6862,
+    "codename": "xa_tien_yen",
+    "division_type": "xã",
+    "short_codename": "tien_yen",
+    "province_code": 22
+  },
+  {
+    "name": "Xã Điền Xá",
+    "code": 6874,
+    "codename": "xa_dien_xa",
+    "division_type": "xã",
+    "short_codename": "dien_xa",
+    "province_code": 22
+  },
+  {
+    "name": "Xã Đông Ngũ",
+    "code": 6877,
+    "codename": "xa_dong_ngu",
+    "division_type": "xã",
+    "short_codename": "dong_ngu",
+    "province_code": 22
+  },
+  {
+    "name": "Xã Hải Lạng",
+    "code": 6886,
+    "codename": "xa_hai_lang",
+    "division_type": "xã",
+    "short_codename": "hai_lang",
+    "province_code": 22
+  },
+  {
+    "name": "Xã Đầm Hà",
+    "code": 6895,
+    "codename": "xa_dam_ha",
+    "division_type": "xã",
+    "short_codename": "dam_ha",
+    "province_code": 22
+  },
+  {
+    "name": "Xã Quảng Tân",
+    "code": 6913,
+    "codename": "xa_quang_tan",
+    "division_type": "xã",
+    "short_codename": "quang_tan",
+    "province_code": 22
+  },
+  {
+    "name": "Xã Quảng Hà",
+    "code": 6922,
+    "codename": "xa_quang_ha",
+    "division_type": "xã",
+    "short_codename": "quang_ha",
+    "province_code": 22
+  },
+  {
+    "name": "Xã Quảng Đức",
+    "code": 6931,
+    "codename": "xa_quang_duc",
+    "division_type": "xã",
+    "short_codename": "quang_duc",
+    "province_code": 22
+  },
+  {
+    "name": "Xã Đường Hoa",
+    "code": 6946,
+    "codename": "xa_duong_hoa",
+    "division_type": "xã",
+    "short_codename": "duong_hoa",
+    "province_code": 22
+  },
+  {
+    "name": "Xã Cái Chiên",
+    "code": 6967,
+    "codename": "xa_cai_chien",
+    "division_type": "xã",
+    "short_codename": "cai_chien",
+    "province_code": 22
+  },
+  {
+    "name": "Xã Ba Chẽ",
+    "code": 6970,
+    "codename": "xa_ba_che",
+    "division_type": "xã",
+    "short_codename": "ba_che",
+    "province_code": 22
+  },
+  {
+    "name": "Xã Kỳ Thượng",
+    "code": 6979,
+    "codename": "xa_ky_thuong",
+    "division_type": "xã",
+    "short_codename": "ky_thuong",
+    "province_code": 22
+  },
+  {
+    "name": "Xã Lương Minh",
+    "code": 6985,
+    "codename": "xa_luong_minh",
+    "division_type": "xã",
+    "short_codename": "luong_minh",
+    "province_code": 22
+  },
+  {
+    "name": "Đặc khu Vân Đồn",
+    "code": 6994,
+    "codename": "dac_khu_van_don",
+    "division_type": "đặc khu",
+    "short_codename": "van_don",
+    "province_code": 22
+  },
+  {
+    "name": "Phường Hoành Bồ",
+    "code": 7030,
+    "codename": "phuong_hoanh_bo",
+    "division_type": "phường",
+    "short_codename": "hoanh_bo",
+    "province_code": 22
+  },
+  {
+    "name": "Xã Quảng La",
+    "code": 7054,
+    "codename": "xa_quang_la",
+    "division_type": "xã",
+    "short_codename": "quang_la",
+    "province_code": 22
+  },
+  {
+    "name": "Xã Thống Nhất",
+    "code": 7060,
+    "codename": "xa_thong_nhat",
+    "division_type": "xã",
+    "short_codename": "thong_nhat",
+    "province_code": 22
+  },
+  {
+    "name": "Phường Mạo Khê",
+    "code": 7069,
+    "codename": "phuong_mao_khe",
+    "division_type": "phường",
+    "short_codename": "mao_khe",
+    "province_code": 22
+  },
+  {
+    "name": "Phường Bình Khê",
+    "code": 7081,
+    "codename": "phuong_binh_khe",
+    "division_type": "phường",
+    "short_codename": "binh_khe",
+    "province_code": 22
+  },
+  {
+    "name": "Phường An Sinh",
+    "code": 7090,
+    "codename": "phuong_an_sinh",
+    "division_type": "phường",
+    "short_codename": "an_sinh",
+    "province_code": 22
+  },
+  {
+    "name": "Phường Đông Triều",
+    "code": 7093,
+    "codename": "phuong_dong_trieu",
+    "division_type": "phường",
+    "short_codename": "dong_trieu",
+    "province_code": 22
+  },
+  {
+    "name": "Phường Hoàng Quế",
+    "code": 7114,
+    "codename": "phuong_hoang_que",
+    "division_type": "phường",
+    "short_codename": "hoang_que",
+    "province_code": 22
+  },
+  {
+    "name": "Phường Quảng Yên",
+    "code": 7132,
+    "codename": "phuong_quang_yen",
+    "division_type": "phường",
+    "short_codename": "quang_yen",
+    "province_code": 22
+  },
+  {
+    "name": "Phường Đông Mai",
+    "code": 7135,
+    "codename": "phuong_dong_mai",
+    "division_type": "phường",
+    "short_codename": "dong_mai",
+    "province_code": 22
+  },
+  {
+    "name": "Phường Hiệp Hòa",
+    "code": 7147,
+    "codename": "phuong_hiep_hoa",
+    "division_type": "phường",
+    "short_codename": "hiep_hoa",
+    "province_code": 22
+  },
+  {
+    "name": "Phường Hà An",
+    "code": 7168,
+    "codename": "phuong_ha_an",
+    "division_type": "phường",
+    "short_codename": "ha_an",
+    "province_code": 22
+  },
+  {
+    "name": "Phường Liên Hòa",
+    "code": 7180,
+    "codename": "phuong_lien_hoa",
+    "division_type": "phường",
+    "short_codename": "lien_hoa",
+    "province_code": 22
+  },
+  {
+    "name": "Phường Phong Cốc",
+    "code": 7183,
+    "codename": "phuong_phong_coc",
+    "division_type": "phường",
+    "short_codename": "phong_coc",
+    "province_code": 22
+  },
+  {
+    "name": "Đặc khu Cô Tô",
+    "code": 7192,
+    "codename": "dac_khu_co_to",
+    "division_type": "đặc khu",
+    "short_codename": "co_to",
+    "province_code": 22
+  }
+]

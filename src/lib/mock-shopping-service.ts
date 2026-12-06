@@ -7,13 +7,13 @@ import {
   type MockOrder,
 } from "@/lib/shopping";
 import {
-  mockLocations,
   shippingMethods,
   paymentMethods,
   type PaymentMethod,
   type PaymentStatus,
   type OrderStatus,
 } from "@/data/shopping/config";
+import { loadProvinces, loadWards, shippingRegion } from "@/lib/locations";
 
 export function readMockOrders(): MockOrder[] {
   try {
@@ -154,14 +154,16 @@ export async function submitMockOrder(input: {
   const firstError = Object.values(validation)[0];
   if (firstError) throw new Error(firstError);
   const payload = checkoutPayload(input.fields);
-  const location = mockLocations.find(
-    (item) => item.id === payload.recipient.city,
+  const location = (await loadProvinces()).find(
+    (item) => shippingRegion(item, [payload.recipient.city]) !== undefined,
   );
+  const wards = location ? await loadWards(location.code) : [];
   if (
-    !location?.wards.includes(payload.recipient.ward) ||
+    !wards.some((ward) => ward.name === payload.recipient.ward) ||
     !shippingMethods.some(
       (method) =>
-        method.id === input.shippingId && method.regions.includes(location.id),
+        method.id === input.shippingId &&
+        shippingRegion(location, method.regions) !== undefined,
     )
   )
     throw new Error(

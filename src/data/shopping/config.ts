@@ -15,29 +15,6 @@ export type OrderStatus =
   | "delivered"
   | "cancelled";
 
-// Demonstration coverage, not a production administrative address directory.
-export const mockLocations = [
-  {
-    id: "hcm",
-    name: "TP. Hồ Chí Minh",
-    wards: ["Phường Sài Gòn", "Phường Bến Thành", "Phường Thủ Đức"],
-  },
-  {
-    id: "hanoi",
-    name: "Hà Nội",
-    wards: ["Phường Hoàn Kiếm", "Phường Ba Đình"],
-  },
-  {
-    id: "danang",
-    name: "Đà Nẵng",
-    wards: ["Phường Hải Châu", "Phường Thanh Khê"],
-  },
-  {
-    id: "remote",
-    name: "Khu vực chưa hỗ trợ (mô phỏng)",
-    wards: ["Địa chỉ thử nghiệm"],
-  },
-];
 export const shippingMethods = [
   {
     id: "standard",

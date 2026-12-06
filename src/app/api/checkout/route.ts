@@ -49,7 +49,14 @@ export async function POST(request: Request) {
       p_guest_proof_hash: (proof ? digest(proof) : null) as unknown as string,
       p_allow_test: deploymentEnvironment() !== "production",
     });
-    if (error) throw rpcError(error.message);
+    if (error) {
+      if (error.code === "PGRST202")
+        console.error(
+          "[checkout] create_order RPC unavailable: apply pending order migrations and reload the Supabase schema cache.",
+          { code: error.code },
+        );
+      throw rpcError(error.message, error.code);
+    }
     if (
       data &&
       typeof data === "object" &&

@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { loadLocalTypeScript } from "./load-typescript.mjs";
 const { getProductDetail } = loadLocalTypeScript(
   "src/data/product-detail/fixtures.ts",
@@ -150,7 +151,10 @@ const fields = {
   invoiceAddress: "Private address",
   invoiceEmail: "invoice@example.test",
 };
-test("mock service validates shipping, omits hidden invoice fields, preserves order on failures and retries", async () => {
+test("mock service validates shipping, omits hidden invoice fields, preserves order on failures and retries", async (t) => {
+  t.mock.method(globalThis, "fetch", async (path) =>
+    new Response(await readFile(new URL(`../public${path}`, import.meta.url))),
+  );
   assert.equal(service.checkoutPayload(fields).invoice, undefined);
   assert.ok(service.checkoutPayload({ ...fields, invoice: true }).invoice);
   const input = {
@@ -172,6 +176,18 @@ test("mock service validates shipping, omits hidden invoice fields, preserves or
     }),
     /chưa được hỗ trợ/,
   );
+  await assert.rejects(
+    service.submitMockOrder({
+      ...input,
+      fields: { ...fields, ward: "Phường không thuộc tỉnh đã chọn" },
+    }),
+    /chưa được hỗ trợ/,
+  );
+  const otherWard = await service.submitMockOrder({
+    ...input,
+    fields: { ...fields, ward: "Phường Thủ Dầu Một" },
+  });
+  assert.equal(otherWard.shippingName, "Giao hàng tiêu chuẩn");
   const order = await service.submitMockOrder(input);
   assert.equal(
     (await service.submitMockOrder({ ...input, orders: [order] })).id,

@@ -239,7 +239,12 @@ export const orderMessages: Record<string, string> = {
   LEGACY_INVENTORY_REQUIRES_MANUAL_RECONCILIATION:
     "Đơn cũ cần nhân viên đối soát tồn kho trước khi hủy.",
 };
-export function rpcError(message: string) {
+export function rpcError(message: string, code?: string) {
+  if (code === "PGRST202")
+    return new RequestError(
+      "Hệ thống đặt hàng đang được cập nhật. Vui lòng thử lại sau ít phút.",
+      503,
+    );
   const key = Object.keys(orderMessages).find((k) => message === k);
   return new RequestError(
     key

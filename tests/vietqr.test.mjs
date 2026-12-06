@@ -27,6 +27,57 @@ const config = (env = environment) =>
     env,
   );
 
+test("checkout reports a missing RPC as temporarily unavailable without exposing database details", async (t) => {
+  const security = loadServer("src/lib/server/security.ts", {
+    "next/headers": {},
+    "@/lib/auth/authorization": { AuthorizationError: class extends Error {} },
+    "@/lib/supabase/server": {},
+    "./runtime-policy": {},
+  });
+  const databaseMessage =
+    "Could not find public.create_order(p_payment_config, private_parameters) in the schema cache";
+  const scheduled = [];
+  const logs = [];
+  t.mock.method(console, "error", (...args) => logs.push(args));
+  const { POST } = loadServer("src/app/api/checkout/route.ts", {
+    "next/server": {
+      NextResponse: { json: Response.json },
+      after: (callback) => scheduled.push(callback),
+    },
+    "@/lib/supabase/server": { deploymentEnvironment: () => "staging" },
+    "@/lib/server/payment-config": config(),
+    "@/lib/server/order-email": { sendOrderConfirmation: async () => {} },
+    "@/lib/server/security": {
+      ...security,
+      orderAccess: async () => ({
+        user: { id: "owner" },
+        guest: null,
+        client: {
+          rpc: async () => ({
+            data: null,
+            error: { code: "PGRST202", message: databaseMessage },
+          }),
+        },
+      }),
+      readJson: async () => ({
+        idempotencyKey: "00000000-0000-4000-8000-000000000001",
+        paymentMethod: "bank_transfer",
+      }),
+    },
+  });
+  const response = await POST(new Request("http://localhost/api/checkout"));
+  assert.equal(response.status, 503);
+  assert.match(response.headers.get("Cache-Control"), /private, no-store/);
+  const body = await response.json();
+  assert.match(body.error, /Hệ thống đặt hàng đang được cập nhật/);
+  assert.doesNotMatch(JSON.stringify(body), /create_order|private_parameters|schema cache/);
+  assert.equal(scheduled.length, 0);
+  assert.equal(logs.length, 1);
+  assert.deepEqual(logs[0][1], { code: "PGRST202" });
+  assert.equal(security.rpcError("INSUFFICIENT_STOCK", "P0001").status, 409);
+  assert.match(security.rpcError("INSUFFICIENT_STOCK").message, /tồn kho/);
+});
+
 test("payment config exposes only availability, requires official Zalo and registered account name, and disables VNPay", () => {
   assert.equal(config().paymentPolicy.vnpay, false);
   assert.equal(config().paymentPolicy.online, false);
