@@ -140,17 +140,24 @@ export async function loadHomeShelves(
     sensorProducts: inRankOrder(sensorIds),
   };
 }
+async function getCatalogFilterSpecs() {
+  const { data, error } = await publicClient()
+    .from("spec_definitions")
+    .select("key,label,is_filterable,category_id,unit");
+  databaseError(error);
+  return data ?? [];
+}
 export async function loadCatalog(
   category: CatalogCategory,
   params: URLSearchParams,
 ) {
   const categories = await getCategories();
-  const { data: specs, error } = await publicClient()
-    .from("spec_definitions")
-    .select("key,label,is_filterable,category_id,unit");
-  databaseError(error);
   const empty = parseCatalogSearch(new URLSearchParams(), category, []);
-  const initial = await search(category.slug || null, empty);
+  const [initial, specs] = await Promise.all([
+    search(category.slug || null, empty),
+    // All-products exposes brand/origin/price only; specs cannot affect it.
+    category.id === "all" ? [] : getCatalogFilterSpecs(),
+  ]);
   const definitions: FilterDefinition[] = [
     {
       key: "price",
@@ -162,7 +169,7 @@ export async function loadCatalog(
         ([key]) =>
           ["brand", "origin"].includes(key) ||
           (category.id !== "all" &&
-            specs?.some((s) => s.key === key && s.is_filterable)),
+            specs.some((s) => s.key === key && s.is_filterable)),
       )
       .map(([key, values]) => ({
         key,
@@ -171,7 +178,7 @@ export async function loadCatalog(
             ? "Thương hiệu"
             : key === "origin"
               ? "Nguồn gốc sản phẩm"
-              : (specs?.find((s) => s.key === key)?.label ?? key),
+              : (specs.find((s) => s.key === key)?.label ?? key),
         options: Object.keys(values)
           .sort((a, b) => a.localeCompare(b, "vi", { numeric: true }))
           .map((value) => ({
