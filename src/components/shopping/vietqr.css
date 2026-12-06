@@ -1,0 +1,143 @@
+.vietqr-payment {
+  min-width: 0;
+}
+.vietqr-payment--full {
+  grid-column: 1 / -1;
+  margin-bottom: 18px;
+}
+.vietqr-transfer-grid {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) minmax(0, 1fr);
+  gap: 20px 32px;
+  margin: 24px 0;
+}
+.vietqr-amount {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.vietqr-amount strong {
+  font-size: 28px;
+  color: var(--primary);
+}
+.vietqr-image {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+  justify-content: center;
+}
+.vietqr-image img {
+  width: min(100%, 280px);
+  height: auto;
+  display: block;
+}
+.vietqr-bank {
+  grid-column: 2;
+  min-width: 0;
+}
+.vietqr-bank dd {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.vietqr-bank dd span {
+  min-width: 0;
+}
+.vietqr-bank button {
+  flex-shrink: 0;
+}
+.vietqr-instructions {
+  padding: 0;
+  margin: 24px 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+.vietqr-instructions li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.vietqr-instructions li > span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--muted);
+  font-weight: 700;
+}
+.vietqr-instructions p {
+  margin: 0;
+}
+.vietqr-instructions--compact {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  font-size: 12px;
+}
+.vietqr-instructions--compact li {
+  flex-wrap: wrap;
+  align-content: start;
+}
+.vietqr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+.vietqr-actions small {
+  width: 100%;
+}
+.vietqr-progress {
+  list-style: none;
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.vietqr-progress li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.vietqr-progress li[data-complete="true"] {
+  color: var(--foreground);
+  font-weight: 600;
+}
+.vietqr-progress li[data-complete="true"] svg {
+  color: var(--primary);
+}
+@media (max-width: 767px) {
+  .vietqr-transfer-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .vietqr-amount {
+    order: 0;
+  }
+  .vietqr-image {
+    order: 1;
+  }
+  .vietqr-bank {
+    order: 2;
+  }
+  .vietqr-actions > .button {
+    width: 100%;
+    text-align: center;
+    white-space: normal;
+  }
+}
+
+.vietqr-payment:not(.vietqr-payment--full) .vietqr-transfer-grid {
+  display: flex;
+  flex-direction: column;
+}

@@ -17,6 +17,8 @@ import {
 } from "@/lib/server/order-email";
 import type { OrderSummary } from "@/lib/checkout-client";
 
+import { paymentBankConfiguration, paymentPolicy } from "@/lib/server/payment-config";
+
 export const maxDuration = 30;
 
 export async function POST(request: Request) {
@@ -33,11 +35,15 @@ export async function POST(request: Request) {
       !/^[a-f0-9-]{36}$/i.test(body.idempotencyKey)
     )
       throw new RequestError("Mã phiên không hợp lệ.");
+    if (body.paymentMethod !== "cod" && body.paymentMethod !== "bank_transfer")
+      throw new RequestError("Phương thức thanh toán chưa được hỗ trợ.");
+    if (!paymentPolicy[body.paymentMethod]) throw new RequestError("Phương thức thanh toán tạm ngưng.", 503);
     const proof =
       !user && guest ? orderProof(guest.session, body.idempotencyKey) : null;
     // Identity and test permission come exclusively from verified server context.
     const { data, error } = await client.rpc("create_order", {
       p_request: body as Json,
+      p_payment_config: paymentBankConfiguration() as unknown as Json,
       p_actor_user: (user?.id ?? null) as unknown as string,
       p_guest_session_hash: (guest?.hash ?? null) as unknown as string,
       p_guest_proof_hash: (proof ? digest(proof) : null) as unknown as string,

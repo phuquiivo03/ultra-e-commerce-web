@@ -1,3 +1,4 @@
+import { paymentReviewAfterHours } from "@/lib/server/payment-config";
 import { orderContext } from "@/lib/admin/orders/queries";
 import {
   createOrderWorkbook,
@@ -48,9 +49,10 @@ export async function POST(request: Request) {
       // SQL NULL selects filtered scope; Supabase serializes null for nullable arrays.
       p_ids: ids ?? (null as unknown as string[]),
       p_filters: JSON.parse(
-        JSON.stringify(
-          parseOrderFilters((body.filters as Record<string, unknown>) ?? {}),
-        ),
+        JSON.stringify({
+          ...parseOrderFilters((body.filters as Record<string, unknown>) ?? {}),
+          reviewHours: paymentReviewAfterHours(),
+        }),
       ),
       p_search: body.search.trim(),
       p_max_orders: maxOrders,

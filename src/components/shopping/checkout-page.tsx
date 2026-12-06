@@ -27,6 +27,8 @@ import {
 } from "@/lib/checkout-client";
 import { ProductIllustration } from "@/components/product-illustration";
 
+import { PaymentInstructions } from "./payment-instructions";
+
 type Errors = Partial<Record<keyof CheckoutFields, string>>;
 const initial: CheckoutFields = {
   name: "",
@@ -87,7 +89,11 @@ function Field({
     </div>
   );
 }
-export function CheckoutPageClient({ defaults }: { defaults?: Pick<CheckoutFields, "name" | "phone" | "email" | "address"> }) {
+export function CheckoutPageClient({
+  defaults,
+}: {
+  defaults?: Pick<CheckoutFields, "name" | "phone" | "email" | "address">;
+}) {
   const {
     ready,
     cart,
@@ -99,11 +105,18 @@ export function CheckoutPageClient({ defaults }: { defaults?: Pick<CheckoutField
     saveAccessProof,
   } = useStorefront();
   const router = useRouter();
+  const [enabledPayments, setEnabledPayments] = useState<string[]>(["cod"]);
+  const [bankTransferError, setBankTransferError] = useState<string | null>(
+    null,
+  );
   const [liveShipping, setLiveShipping] = useState<ShippingMethod[]>([]);
   const [testContext, setTestContext] = useState(fixture);
   const [contextReady, setContextReady] = useState(fixture);
   const shippingMethods = fixture ? fixtureShippingMethods : liveShipping;
-  const [fields, setFields] = useState<CheckoutFields>(() => ({ ...initial, ...defaults }));
+  const [fields, setFields] = useState<CheckoutFields>(() => ({
+    ...initial,
+    ...defaults,
+  }));
   const [errors, setErrors] = useState<Errors>({});
   const [shipping, setShipping] = useState("");
   const [payment, setPayment] = useState<PaymentMethod>("cod");
@@ -118,6 +131,8 @@ export function CheckoutPageClient({ defaults }: { defaults?: Pick<CheckoutField
       .then((data) => {
         if (active) {
           setLiveShipping(data.shippingMethods);
+          setEnabledPayments(data.paymentMethods);
+          setBankTransferError(data.bankTransferError);
           setTestContext(data.test);
           setContextReady(true);
         }
@@ -238,7 +253,9 @@ export function CheckoutPageClient({ defaults }: { defaults?: Pick<CheckoutField
         completeOrder(
           session,
           result.order.items.flatMap((i) =>
-            i.variantId ? [{ variantId: i.variantId, quantity: i.quantity }] : [],
+            i.variantId
+              ? [{ variantId: i.variantId, quantity: i.quantity }]
+              : [],
           ),
         );
         try {
@@ -502,7 +519,7 @@ export function CheckoutPageClient({ defaults }: { defaults?: Pick<CheckoutField
                 Chọn phương thức thanh toán
               </legend>
               {paymentMethods
-                .filter((item) => fixture || item.id !== "online")
+                .filter((item) => item.id !== "online")
                 .map((item) => (
                   <label
                     key={item.id}
@@ -513,6 +530,7 @@ export function CheckoutPageClient({ defaults }: { defaults?: Pick<CheckoutField
                       name="payment"
                       value={item.id}
                       checked={payment === item.id}
+                      disabled={!fixture && !enabledPayments.includes(item.id)}
                       onChange={() => setPayment(item.id)}
                     />
                     <Icon
@@ -526,12 +544,22 @@ export function CheckoutPageClient({ defaults }: { defaults?: Pick<CheckoutField
                           ? item.description
                           : item.id === "cod"
                             ? "Thanh toán khi nhận hàng."
-                            : "Đơn giữ trạng thái chờ xác nhận chuyển khoản."}
+                            : (bankTransferError ??
+                              "Quét mã QR bằng ứng dụng ngân hàng, chuyển khoản và gửi ảnh giao dịch qua Zalo để Mạch Mở xác nhận.")}
                       </small>
                     </span>
                   </label>
                 ))}
             </fieldset>
+            {payment === "bank_transfer" ? (
+              <>
+                <PaymentInstructions compact />
+                <p className="shopping-muted">
+                  Đơn hàng sẽ được xử lý sau khi shop kiểm tra và xác nhận thanh
+                  toán.
+                </p>
+              </>
+            ) : null}
           </section>
           <section className="shopping-card checkout-section">
             <label className="checkout-invoice">
@@ -707,7 +735,7 @@ export function CheckoutPageClient({ defaults }: { defaults?: Pick<CheckoutField
                 : payment === "bank_transfer"
                   ? fixture
                     ? "Đặt hàng và xem QR mẫu"
-                    : "Đặt hàng · chuyển khoản chờ xác nhận"
+                    : "Đặt hàng & nhận mã QR"
                   : "Tiếp tục thanh toán"}
             <Icon name="arrow-right" size={17} />
           </button>

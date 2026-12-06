@@ -112,7 +112,8 @@ test("confirmation includes saved order details, VND totals and Vietnamese time 
     ...order,
     paymentMethod: "bank_transfer",
   });
-  assert.match(bank.text, /sau khi xác nhận thanh toán/);
+  assert.match(bank.text, /Đang chờ thanh toán hoặc shop xác nhận thanh toán/);
+  assert.match(bank.text, /shop kiểm tra giao dịch thực nhận/);
 });
 
 test("customer and catalog strings cannot inject markup into email HTML", () => {
@@ -397,6 +398,7 @@ test("checkout schedules email only after successful order creation and returns 
         NextResponse: { json: Response.json },
       },
       "@/lib/supabase/server": { deploymentEnvironment: () => "staging" },
+      "@/lib/server/payment-config": {paymentPolicy: {cod: true, bank_transfer: true}, paymentBankConfiguration: () => null},
       "@/lib/server/order-email": {
         sendOrderConfirmation: async (order, recipient) =>
           delivered.push({ order, recipient }),
@@ -410,6 +412,7 @@ test("checkout schedules email only after successful order creation and returns 
           },
         }),
         readJson: async () => ({
+          paymentMethod: "cod",
           idempotencyKey: "00000000-0000-4000-8000-000000000001",
           ...acceptedRecipient,
         }),

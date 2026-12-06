@@ -101,13 +101,54 @@ try {
       .rows[0].n,
     0,
   );
+  for (const [status, payment] of [
+    ["new", "pending"],
+    ["new", "paid"],
+    ["confirmed", "paid"],
+  ]) {
+    const id = randomUUID();
+    await db.query(
+      "insert into public.orders(id,lookup_code,customer_name,phone,address,payment_method,payment_status,status) values($1,$2,'Khách lịch sử','0901234567','Địa chỉ kiểm thử','bank_transfer',$3,$4)",
+      [id, `LEGACY-${id}`, payment, status],
+    );
+  }
+  const historical = (
+    await db.query(
+      "select to_jsonb(o) snapshot from public.orders o order by id",
+    )
+  ).rows;
+  for (const filename of [
+    "20261205120427_packing_submit_on_completion.sql",
+    "20261206070852_manual_vietqr_bank_transfer.sql",
+  ])
+    await db.query(await readFile(`supabase/migrations/${filename}`, "utf8"));
+  const afterTransfer = (
+    await db.query(
+      "select to_jsonb(o)-'payment_reference'-'payment_bank_snapshot'-'payment_reported_at' snapshot from public.orders o order by id",
+    )
+  ).rows;
+  assert.deepEqual(afterTransfer, historical);
+  assert.equal(
+    (
+      await db.query(
+        "select count(*)::int n from public.orders where payment_reference is not null or payment_bank_snapshot is not null or payment_reported_at is not null",
+      )
+    ).rows[0].n,
+    0,
+  );
+  assert.equal(
+    (await db.query("select count(*)::int n from public.order_email_outbox"))
+      .rows[0].n,
+    0,
+  );
   const report = {
-    passed: 4,
+    passed: 5,
     checks: [
       "clean P0-to-P1 upgrade preserves orders and inventory markers",
       "existing packing orders initialize incomplete historical checklists",
       "historical shipped/delivered orders retain null packing and no fabricated shipments",
       "migration schedules no historical emails",
+      "VietQR upgrade preserves all historical COD/bank order values and leaves unknown payment destinations/references null",
     ],
     localOnly: true,
   };

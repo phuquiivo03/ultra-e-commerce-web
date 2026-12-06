@@ -1,0 +1,9 @@
+{
+  "verified": true,
+  "decoder": "macOS Vision (independent QR decoder)",
+  "fixture": "Public VietQR documentation receiver; no funds transferred",
+  "bankBin": "970415",
+  "account": "113366668888",
+  "amount": 27000,
+  "reference": "MM1234567890ABCDEF1234"
+}

@@ -9,11 +9,11 @@ import {
   rpcError,
   RequestError,
 } from "./security";
-export async function orderRoute(request: Request, cancel = false) {
+export async function orderRoute(request: Request, cancel = false, report = false) {
   try {
     const { user, guest, client } = await orderAccess(
       request,
-      cancel ? "order-cancel" : "order-lookup",
+      report ? "order-payment-report" : cancel ? "order-cancel" : "order-lookup",
     );
     const body = await readJson(request, 2048);
     if (typeof body.code !== "string" || !/^MM-[A-F0-9]{32}$/.test(body.code))
@@ -32,7 +32,7 @@ export async function orderRoute(request: Request, cancel = false) {
       p_proof_hash: proof as unknown as string,
     };
     const { data, error } = await client.rpc(
-      cancel ? "cancel_order" : "get_order",
+      report ? "report_bank_transfer" : cancel ? "cancel_order" : "get_order",
       orderAccessArgs,
     );
     if (error) throw rpcError(error.message);

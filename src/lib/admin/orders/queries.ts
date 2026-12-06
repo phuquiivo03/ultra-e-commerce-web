@@ -1,4 +1,5 @@
 import "server-only";
+import { paymentReviewAfterHours } from "@/lib/server/payment-config";
 import { forbidden, redirect } from "next/navigation";
 import {
   AuthorizationError,
@@ -67,14 +68,19 @@ export async function getOrderList(
   search = "",
 ) {
   const { data, error } = await context.client.rpc("admin_order_list", {
-    p_filters: JSON.parse(JSON.stringify(filters)) as Json,
+    p_filters: JSON.parse(
+      JSON.stringify({ ...filters, reviewHours: paymentReviewAfterHours() }),
+    ) as Json,
     p_search: search,
   });
   if (error || !data)
     throw new Error(
       "Không thể tải danh sách đơn hàng. Kiểm tra kết nối và trạng thái triển khai dữ liệu.",
     );
-  return data as unknown as OrderListResult;
+  return {
+    ...(data as unknown as OrderListResult),
+    reviewAfterHours: paymentReviewAfterHours(),
+  };
 }
 export async function getOrderDetail(
   context: Awaited<ReturnType<typeof orderContext>>,

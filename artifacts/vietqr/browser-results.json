@@ -1,0 +1,12 @@
+{
+  "passed": 6,
+  "checks": [
+    "real provider QR loads; PNG download, three copy actions and safe Zalo message/contact work",
+    "desktop, tablet and mobile payment views avoid overflow and pass axe WCAG A/AA checks",
+    "provider failure retains manual transfer details and retry does not create another order",
+    "transfer report survives a return visit, stays pending, and does not refetch the QR on status refresh",
+    "refresh shows verified payment and removes active transfer instructions",
+    "cancelled orders offer support without another payment action"
+  ],
+  "scope": "isolated component and HTTP harness; bank transitions covered by local SQL integration suite"
+}

@@ -19,6 +19,8 @@ import {
 
 const errors: Record<string, string> = {
   ...p1Errors,
+  PAYMENT_TRANSACTION_TIME_INVALID: "Thời điểm giao dịch phải từ lúc đặt hàng đến hiện tại.",
+  REPORTED_PAYMENT_REVIEW_REQUIRED: "Khách đã báo chuyển khoản. Cần kiểm tra tài khoản ngân hàng trước khi hủy.",
   ORDER_NOT_FOUND: "Không tìm thấy đơn hàng.",
   ORDER_CONFLICT:
     "Đơn hàng vừa thay đổi. Hãy tải lại dữ liệu trước khi tiếp tục.",
@@ -231,6 +233,7 @@ export async function POST(request: Request) {
         "complete",
         "cancel",
         "payment",
+        "confirm_bank_transfer",
         "note",
       ].includes(body.action)
     )

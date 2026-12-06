@@ -66,6 +66,9 @@ export function orderStatusEmail(
   const info = [
     `Mã đơn hàng: ${order.code}`,
     `Tổng đơn hàng: ${currency.format(order.total)}`,
+    ...(type === "confirmed" && order.paymentMethod === "bank_transfer" && order.paymentPaid ? [
+      "Phương thức: Chuyển khoản ngân hàng.", "Trạng thái thanh toán: Đã thanh toán.", "Trạng thái đơn hàng: Đã xác nhận.", `Số tiền đã xác minh: ${currency.format(order.total)}`,
+    ] : []),
     ...(shipment
       ? [
           `Đơn vị vận chuyển: ${shipment.carrier}`,

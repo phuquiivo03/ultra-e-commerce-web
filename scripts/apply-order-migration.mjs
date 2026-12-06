@@ -8,8 +8,8 @@ import {
   transactionBody,
 } from "./database/cloud.mjs";
 import { pendingOrderMigrations } from "./database/order-migrations.mjs";
-const version = "20261205120427",
-  filename = `${version}_packing_submit_on_completion.sql`;
+const version = "20261206070852",
+  filename = `${version}_manual_vietqr_bank_transfer.sql`;
 const sql = await readFile(`supabase/migrations/${filename}`, "utf8");
 const environment = await cloudEnvironment();
 const db = await connectCloud(environment);
@@ -122,6 +122,33 @@ try {
     assert.equal(packingSubmit.authenticated, true);
     assert.equal(packingSubmit.anonymous, false);
     report.verifiedPackingSubmit = true;
+    const transferReport = (
+      await db.query(
+        "select has_function_privilege('service_role','public.report_bank_transfer(text,uuid,text,text)','EXECUTE') service, has_function_privilege('anon','public.report_bank_transfer(text,uuid,text,text)','EXECUTE') anonymous, has_function_privilege('authenticated','public.report_bank_transfer(text,uuid,text,text)','EXECUTE') customer",
+      )
+    ).rows[0];
+    assert.deepEqual(transferReport, {
+      service: true,
+      anonymous: false,
+      customer: false,
+    });
+    assert.equal(
+      (
+        await db.query(
+          "select to_regprocedure('public.create_order(jsonb,uuid,text,text,boolean)') is null retired",
+        )
+      ).rows[0].retired,
+      true,
+    );
+    assert.equal(
+      (
+        await db.query(
+          "select count(*)::int n from information_schema.columns where table_schema='public' and table_name='orders' and column_name in ('payment_reference','payment_reported_at','payment_bank_snapshot')",
+        )
+      ).rows[0].n,
+      3,
+    );
+    report.verifiedVietQrAccess = true;
   }
   if (pending.length) {
     if (process.argv.includes("--apply")) {

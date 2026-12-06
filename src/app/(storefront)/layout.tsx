@@ -1,3 +1,4 @@
+import "@/components/shopping/vietqr.css";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ShoppingChrome } from "@/components/shopping/shopping-chrome";

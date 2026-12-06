@@ -10,6 +10,7 @@ import {
   createPrivilegedSupabase,
   deploymentEnvironment,
 } from "@/lib/supabase/server";
+import { checkoutPaymentConfiguration } from "@/lib/server/payment-config";
 export async function POST(request: Request) {
   try {
     checkOrigin(request);
@@ -28,7 +29,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         shippingMethods: data,
-        paymentMethods: ["cod", "bank_transfer"],
+        ...checkoutPaymentConfiguration(),
         test: deploymentEnvironment() !== "production",
       },
       { headers: privateHeaders },

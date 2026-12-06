@@ -1,15 +1,16 @@
 {
-  "migration": "20261205120427_packing_submit_on_completion.sql",
-  "sha256": "e48c4a76d68591fd8b07fc3fa66be68539fd3fc73d4067310aeac2832dcdb860",
+  "migration": "20261206070852_manual_vietqr_bank_transfer.sql",
+  "sha256": "96418700e81178f0d99ca0c72e7e3d49d4793f5f50a02b8cfd16285ee0c109f1",
   "alreadyApplied": false,
   "applied": false,
   "rehearsedAndRolledBack": true,
   "migrations": [
     {
-      "migration": "20261205120427_packing_submit_on_completion.sql",
-      "sha256": "e48c4a76d68591fd8b07fc3fa66be68539fd3fc73d4067310aeac2832dcdb860"
+      "migration": "20261206070852_manual_vietqr_bank_transfer.sql",
+      "sha256": "96418700e81178f0d99ca0c72e7e3d49d4793f5f50a02b8cfd16285ee0c109f1"
     }
   ],
   "verifiedAdminOrderPermissions": 23,
-  "verifiedPackingSubmit": true
+  "verifiedPackingSubmit": true,
+  "verifiedVietQrAccess": true
 }

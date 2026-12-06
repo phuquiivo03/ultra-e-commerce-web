@@ -44,7 +44,7 @@ const orderDate = new Intl.DateTimeFormat("vi-VN", {
 export function orderConfirmationEmail(
   order: OrderConfirmationData,
 ): EmailContent {
-  const subject = `[Mạch Ultra] Xác nhận đơn hàng – ${order.code}`;
+  const subject = `[Mạch Mở] Đã tiếp nhận đơn hàng – ${order.code}`;
   const createdAt = orderDate.format(new Date(order.createdAt));
 
   // Email design tokens
@@ -72,7 +72,7 @@ export function orderConfirmationEmail(
 
   const paymentDescription = isCOD
     ? `Bạn sẽ thanh toán ${currency.format(order.total)} khi nhận hàng.`
-    : "Đơn hàng sẽ được xử lý sau khi xác nhận thanh toán.";
+    : "Đang chờ thanh toán hoặc shop xác nhận thanh toán. Vui lòng mở trang thanh toán của đơn hàng, chuyển khoản đúng thông tin và gửi ảnh qua Zalo. Đơn hàng sẽ được xử lý sau khi shop kiểm tra giao dịch thực nhận.";
 
   const totalQuantity = order.items.reduce(
     (sum, item) => sum + item.quantity,
@@ -108,7 +108,7 @@ export function orderConfirmationEmail(
 
   // Plain-text email
   const text = [
-    "ĐẶT HÀNG THÀNH CÔNG!",
+    "ĐÃ TIẾP NHẬN ĐƠN HÀNG",
     "",
     `Xin chào ${order.customerName},`,
     "",
@@ -1028,7 +1028,7 @@ export function orderConfirmationEmail(
                 font-size:11px;
                 color:#94a3b8;
               ">
-                Đây là email tự động xác nhận đơn hàng.
+                Đây là email tự động tiếp nhận đơn hàng.
               </p>
 
               <p style="
@@ -1037,7 +1037,7 @@ export function orderConfirmationEmail(
                 color:#94a3b8;
               ">
                 &copy; ${new Date().getFullYear()} Mạch Ultra.
-                All rights reserved.
+                Bảo lưu mọi quyền.
               </p>
             </td>
           </tr>

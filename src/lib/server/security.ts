@@ -222,6 +222,8 @@ export function publicError(error: unknown) {
   };
 }
 export const orderMessages: Record<string, string> = {
+  PAYMENT_CONFIGURATION_REQUIRED: "Chuyển khoản VietQR tạm chưa sẵn sàng. Vui lòng chọn COD hoặc liên hệ cửa hàng.",
+  ORDER_NOT_PAYABLE: "Đơn hàng không còn chờ chuyển khoản. Hãy kiểm tra lại trạng thái hoặc liên hệ shop.",
   PRICE_CHANGED:
     "Giá hoặc phí đã thay đổi. Hãy kiểm tra lại giỏ hàng và tạo phiên thanh toán mới.",
   INSUFFICIENT_STOCK: "Số lượng tồn kho không đủ. Giỏ hàng vẫn được giữ.",

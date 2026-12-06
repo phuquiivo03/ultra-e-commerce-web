@@ -28,16 +28,18 @@ import { OrderTableHead, OrderTableSkeletonRows } from "./order-table";
 
 const compactMethodLabels: Record<string, string> = {
   cod: "COD",
-  bank_transfer: "Chuyển khoản",
+  bank_transfer: "VietQR",
   store: "Tại cửa hàng",
 };
 
 function OrderPaymentCell({
   method,
   status,
+  reported,
 }: {
   method: string;
   status: string;
+  reported?: string | null;
 }) {
   const fullLabel = Object.hasOwn(methodLabels, method)
     ? methodLabels[method]
@@ -54,6 +56,9 @@ function OrderPaymentCell({
           : "Chưa xác định"}
       </span>
       <PaymentStatusIndicator value={status} />
+      {reported && status === "pending" ? (
+        <small className="oms-muted">Khách đã báo chuyển khoản</small>
+      ) : null}
     </div>
   );
 }
@@ -310,7 +315,7 @@ export function OrderList({
               type="search"
               maxLength={160}
               autoComplete="off"
-              placeholder="Mã đơn, tên, điện thoại hoặc email…"
+              placeholder="Mã đơn, nội dung chuyển khoản, tên…"
               value={search}
               onChange={(event) => {
                 const value = event.target.value;
@@ -351,6 +356,32 @@ export function OrderList({
                 {v}
               </option>
             ))}
+          </select>
+          {initial.reviewAfterHours ? (
+            <select
+              className="admin-select"
+              aria-label="Rà soát chuyển khoản"
+              value={filters.paymentReview ?? ""}
+              onChange={(e) =>
+                change({ paymentReview: e.target.value || undefined })
+              }
+            >
+              <option value="">Mọi thời điểm thanh toán</option>
+              <option value="due">
+                Chuyển khoản cần rà soát · sau {initial.reviewAfterHours} giờ
+              </option>
+            </select>
+          ) : null}
+          <select
+            className="admin-select"
+            aria-label="Khách báo chuyển khoản"
+            value={filters.paymentReported ?? ""}
+            onChange={(e) =>
+              change({ paymentReported: e.target.value || undefined })
+            }
+          >
+            <option value="">Mọi báo cáo chuyển khoản</option>
+            <option value="yes">Khách đã báo · chờ xác minh</option>
           </select>
           <select
             className="admin-select"
@@ -572,6 +603,7 @@ export function OrderList({
                       <OrderPaymentCell
                         method={order.payment_method}
                         status={order.payment_status}
+                        reported={order.payment_reported_at}
                       />
                     </td>
                     <td>

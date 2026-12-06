@@ -321,6 +321,28 @@ export function OrderDetailView({
                 <dt>Số tiền cần thanh toán</dt>
                 <dd>{currency.format(order.total)}</dd>
               </div>
+              {order.payment_reference ? (
+                <div>
+                  <dt>Nội dung chuyển khoản</dt>
+                  <dd>{order.payment_reference}</dd>
+                </div>
+              ) : null}
+              {order.payment_bank_snapshot ? (
+                <div>
+                  <dt>Tài khoản nhận</dt>
+                  <dd>
+                    {order.payment_bank_snapshot.bankName} ·{" "}
+                    {order.payment_bank_snapshot.accountNumber} ·{" "}
+                    {order.payment_bank_snapshot.accountName}
+                  </dd>
+                </div>
+              ) : null}
+              {order.payment_reported_at ? (
+                <div>
+                  <dt>Khách đã báo chuyển khoản</dt>
+                  <dd>{date(order.payment_reported_at)}</dd>
+                </div>
+              ) : null}
               {order.payment ? (
                 <>
                   <div>

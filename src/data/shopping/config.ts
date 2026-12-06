@@ -66,7 +66,7 @@ export const paymentMethods: {
   },
   {
     id: "bank_transfer",
-    name: "Chuyển khoản ngân hàng",
+    name: "Chuyển khoản ngân hàng (VietQR)",
     description: "Xem hướng dẫn chuyển khoản minh họa sau khi đặt hàng.",
   },
   {

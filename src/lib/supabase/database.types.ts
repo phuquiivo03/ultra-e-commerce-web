@@ -247,14 +247,14 @@ isOneToOne: false
                   ]
                 },"order_payment_confirmations": {
                   Row: {
-                    "actor_name_snapshot": string,"amount": number,"confirmation_source": string,"confirmed_at": string,"confirmed_by": string | null,"created_at": string,"id": string,"order_id": string,"payment_method": string,"receiving_account_scope": string | null,"transaction_reference": string | null,"verification_note": string | null
+                    "actor_name_snapshot": string,"amount": number,"confirmation_source": string,"confirmed_at": string,"confirmed_by": string | null,"created_at": string,"id": string,"order_id": string,"payment_method": string,"receiving_account_scope": string | null,"transaction_at": string | null,"transaction_reference": string | null,"verification_note": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "actor_name_snapshot": string,"amount": number,"confirmation_source"?: string,"confirmed_at"?: string,"confirmed_by"?: string | null,"created_at"?: string,"id"?: string,"order_id": string,"payment_method": string,"receiving_account_scope"?: string | null,"transaction_reference"?: string | null,"verification_note"?: string | null
+                    "actor_name_snapshot": string,"amount": number,"confirmation_source"?: string,"confirmed_at"?: string,"confirmed_by"?: string | null,"created_at"?: string,"id"?: string,"order_id": string,"payment_method": string,"receiving_account_scope"?: string | null,"transaction_at"?: string | null,"transaction_reference"?: string | null,"verification_note"?: string | null
                   }
                   Update: {
-                    "actor_name_snapshot"?: string,"amount"?: number,"confirmation_source"?: string,"confirmed_at"?: string,"confirmed_by"?: string | null,"created_at"?: string,"id"?: string,"order_id"?: string,"payment_method"?: string,"receiving_account_scope"?: string | null,"transaction_reference"?: string | null,"verification_note"?: string | null
+                    "actor_name_snapshot"?: string,"amount"?: number,"confirmation_source"?: string,"confirmed_at"?: string,"confirmed_by"?: string | null,"created_at"?: string,"id"?: string,"order_id"?: string,"payment_method"?: string,"receiving_account_scope"?: string | null,"transaction_at"?: string | null,"transaction_reference"?: string | null,"verification_note"?: string | null
                   }
                   Relationships: [
                     {
@@ -287,14 +287,14 @@ isOneToOne: true
                   ]
                 },"orders": {
                   Row: {
-                    "address": string,"cancellation_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"confirmed_at": string | null,"created_at": string,"customer_name": string,"delivered_at": string | null,"discount": number,"email": string | null,"guest_proof_hash": string | null,"guest_session_hash": string | null,"id": string,"idempotency_key": string | null,"inventory_status": string,"lookup_code": string,"note": string | null,"packed_at": string | null,"packed_by": string | null,"packing_at": string | null,"payment_method": string,"payment_status": string,"phone": string,"request_hash": string | null,"shipped_at": string | null,"shipping_fee": number,"shipping_method_id": string | null,"status": string,"subtotal": number,"total": number,"updated_at": string | null,"user_id": string | null,"version": number
+                    "address": string,"cancellation_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"confirmed_at": string | null,"created_at": string,"customer_name": string,"delivered_at": string | null,"discount": number,"email": string | null,"guest_proof_hash": string | null,"guest_session_hash": string | null,"id": string,"idempotency_key": string | null,"inventory_status": string,"lookup_code": string,"note": string | null,"packed_at": string | null,"packed_by": string | null,"packing_at": string | null,"payment_bank_snapshot": Json | null,"payment_method": string,"payment_reference": string | null,"payment_reported_at": string | null,"payment_status": string,"phone": string,"request_hash": string | null,"shipped_at": string | null,"shipping_fee": number,"shipping_method_id": string | null,"status": string,"subtotal": number,"total": number,"updated_at": string | null,"user_id": string | null,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "address": string,"cancellation_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"confirmed_at"?: string | null,"created_at"?: string,"customer_name": string,"delivered_at"?: string | null,"discount"?: number,"email"?: string | null,"guest_proof_hash"?: string | null,"guest_session_hash"?: string | null,"id"?: string,"idempotency_key"?: string | null,"inventory_status"?: string,"lookup_code": string,"note"?: string | null,"packed_at"?: string | null,"packed_by"?: string | null,"packing_at"?: string | null,"payment_method": string,"payment_status"?: string,"phone": string,"request_hash"?: string | null,"shipped_at"?: string | null,"shipping_fee"?: number,"shipping_method_id"?: string | null,"status"?: string,"subtotal"?: number,"total"?: number,"updated_at"?: string | null,"user_id"?: string | null,"version"?: number
+                    "address": string,"cancellation_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"confirmed_at"?: string | null,"created_at"?: string,"customer_name": string,"delivered_at"?: string | null,"discount"?: number,"email"?: string | null,"guest_proof_hash"?: string | null,"guest_session_hash"?: string | null,"id"?: string,"idempotency_key"?: string | null,"inventory_status"?: string,"lookup_code": string,"note"?: string | null,"packed_at"?: string | null,"packed_by"?: string | null,"packing_at"?: string | null,"payment_bank_snapshot"?: Json | null,"payment_method": string,"payment_reference"?: string | null,"payment_reported_at"?: string | null,"payment_status"?: string,"phone": string,"request_hash"?: string | null,"shipped_at"?: string | null,"shipping_fee"?: number,"shipping_method_id"?: string | null,"status"?: string,"subtotal"?: number,"total"?: number,"updated_at"?: string | null,"user_id"?: string | null,"version"?: number
                   }
                   Update: {
-                    "address"?: string,"cancellation_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"confirmed_at"?: string | null,"created_at"?: string,"customer_name"?: string,"delivered_at"?: string | null,"discount"?: number,"email"?: string | null,"guest_proof_hash"?: string | null,"guest_session_hash"?: string | null,"id"?: string,"idempotency_key"?: string | null,"inventory_status"?: string,"lookup_code"?: string,"note"?: string | null,"packed_at"?: string | null,"packed_by"?: string | null,"packing_at"?: string | null,"payment_method"?: string,"payment_status"?: string,"phone"?: string,"request_hash"?: string | null,"shipped_at"?: string | null,"shipping_fee"?: number,"shipping_method_id"?: string | null,"status"?: string,"subtotal"?: number,"total"?: number,"updated_at"?: string | null,"user_id"?: string | null,"version"?: number
+                    "address"?: string,"cancellation_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"confirmed_at"?: string | null,"created_at"?: string,"customer_name"?: string,"delivered_at"?: string | null,"discount"?: number,"email"?: string | null,"guest_proof_hash"?: string | null,"guest_session_hash"?: string | null,"id"?: string,"idempotency_key"?: string | null,"inventory_status"?: string,"lookup_code"?: string,"note"?: string | null,"packed_at"?: string | null,"packed_by"?: string | null,"packing_at"?: string | null,"payment_bank_snapshot"?: Json | null,"payment_method"?: string,"payment_reference"?: string | null,"payment_reported_at"?: string | null,"payment_status"?: string,"phone"?: string,"request_hash"?: string | null,"shipped_at"?: string | null,"shipping_fee"?: number,"shipping_method_id"?: string | null,"status"?: string,"subtotal"?: number,"total"?: number,"updated_at"?: string | null,"user_id"?: string | null,"version"?: number
                   }
                   Relationships: [
                     {
@@ -720,7 +720,7 @@ isOneToOne: false
 { Args: { "p_bucket": string,"p_limit": number,"p_seconds": number }; Returns: boolean
                            },
 "create_order":
-{ Args: { "p_actor_user": string,"p_allow_test"?: boolean,"p_guest_proof_hash": string,"p_guest_session_hash": string,"p_request": Json }; Returns: Json
+{ Args: { "p_actor_user": string,"p_allow_test"?: boolean,"p_guest_proof_hash": string,"p_guest_session_hash": string,"p_payment_config"?: Json,"p_request": Json }; Returns: Json
                            },
 "get_order":
 { Args: { "p_actor_user": string,"p_code": string,"p_proof_hash": string,"p_session_hash": string }; Returns: Json
@@ -739,6 +739,9 @@ isOneToOne: false
                            },
 "recompute_product_stats":
 { Args: { "p_id": string }; Returns: undefined
+                           },
+"report_bank_transfer":
+{ Args: { "p_actor_user": string,"p_code": string,"p_proof_hash": string,"p_session_hash": string }; Returns: Json
                            }
           }
           Enums: {

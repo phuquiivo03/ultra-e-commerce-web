@@ -1,3 +1,4 @@
+import type { PaymentBank } from "@/lib/payments/vietqr";
 import { orderStatuses, type OrderStatus } from "@/lib/orders";
 import type { Permission } from "@/lib/auth/permissions";
 
@@ -8,7 +9,7 @@ export const paymentLabels: Record<string, string> = {
 };
 export const methodLabels: Record<string, string> = {
   cod: "Thanh toán khi nhận hàng",
-  bank_transfer: "Chuyển khoản ngân hàng",
+  bank_transfer: "Chuyển khoản ngân hàng (VietQR)",
   store: "Thanh toán tại cửa hàng",
 };
 export const sortLabels = {
@@ -46,6 +47,7 @@ export const nextSteps: Partial<
   },
 };
 export const eventLabels: Record<string, string> = {
+  payment_reported: "Khách hàng đã báo chuyển khoản",
   packing_checked: "Đã kiểm đủ sản phẩm",
   packing_discrepancy: "Báo sai lệch kiểm hàng",
   packing_resolved: "Giải quyết sai lệch",
@@ -88,6 +90,8 @@ export type OrderFilters = {
   status?: string;
   paymentStatus?: string;
   paymentMethod?: string;
+  paymentReported?: string;
+  paymentReview?: string;
   shippingMethod?: string;
   from?: string;
   to?: string;
@@ -122,6 +126,8 @@ export function parseOrderFilters(raw: Record<string, unknown>): OrderFilters {
   return {
     status: pick("status", orderStatuses),
     paymentStatus: pick("paymentStatus", ["pending", "paid", "failed"]),
+    paymentReview: pick("paymentReview", ["due"]),
+    paymentReported: pick("paymentReported", ["yes"]),
     paymentMethod: pick("paymentMethod", ["cod", "bank_transfer", "store"]),
     shippingMethod:
       typeof raw.shippingMethod === "string" &&
@@ -160,10 +166,14 @@ export type OrderRow = {
   shipping_name: string | null;
   version: number;
   inventory_status: string;
+  payment_reference?: string | null;
+  payment_reported_at?: string | null;
+  payment_bank_snapshot?: PaymentBank | null;
   item_count: number;
   quantity: number;
 };
 export type OrderListResult = {
+  reviewAfterHours?: number | null;
   orders: OrderRow[];
   total: number;
   counts: Partial<Record<OrderStatus, number>>;

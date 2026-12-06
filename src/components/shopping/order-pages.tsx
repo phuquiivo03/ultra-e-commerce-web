@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type RefObject,
+} from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useStorefront } from "@/components/storefront-interactions";
@@ -13,6 +19,8 @@ import {
   cancelOrder,
   type OrderSummary,
 } from "@/lib/checkout-client";
+
+import { BankTransferPayment } from "./bank-transfer-payment";
 
 const DemoConfirmation = dynamic(() =>
   import("./fixture-order-pages").then((m) => m.OrderConfirmation),
@@ -63,7 +71,9 @@ function OrderReference({ code }: { code: string }) {
               await navigator.clipboard.writeText(code);
               setMessage("Đã sao chép mã đơn hàng");
             } catch {
-              setMessage("Không thể sao chép mã đơn hàng. Vui lòng sao chép thủ công.");
+              setMessage(
+                "Không thể sao chép mã đơn hàng. Vui lòng sao chép thủ công.",
+              );
             }
           }}
         >
@@ -85,35 +95,58 @@ function OrderStatusTimeline({ order }: { order: OrderSummary }) {
   const cancelled = order.status === "cancelled";
   const currentIndex = Math.max(
     0,
-    ["new", "confirmed", "packing", "shipping", "delivered"].indexOf(order.status),
+    ["new", "confirmed", "packing", "shipping", "delivered"].indexOf(
+      order.status,
+    ),
   );
   return (
-    <section className="shopping-card order-panel order-status-panel" aria-labelledby="order-status-title">
+    <section
+      className="shopping-card order-panel order-status-panel"
+      aria-labelledby="order-status-title"
+    >
       <div className="order-panel__heading">
         <div>
           <p className="eyebrow">TIẾN TRÌNH ĐƠN HÀNG</p>
           <h2 id="order-status-title">Trạng thái đơn hàng</h2>
         </div>
-        <span className={`order-status-badge order-status-badge--${cancelled ? "cancelled" : order.status}`}>
+        <span
+          className={`order-status-badge order-status-badge--${cancelled ? "cancelled" : order.status}`}
+        >
           {statusLabels[order.status] ?? "Đang cập nhật"}
         </span>
       </div>
       <p className="order-status-description">
-        {statusDescriptions[order.status] ?? "Trạng thái đơn hàng sẽ được cập nhật tại đây."}
+        {statusDescriptions[order.status] ??
+          "Trạng thái đơn hàng sẽ được cập nhật tại đây."}
       </p>
       {cancelled ? (
         <div className="order-cancelled-state" role="status">
           <Icon name="close" size={19} />
           <div>
             <strong>Đơn hàng đã hủy</strong>
-            <span>{order.cancellationReason ?? "Đơn hàng sẽ không tiếp tục được giao."}</span>
-            {order.cancelledAt ? <small><time dateTime={order.cancelledAt}>{dateTime(order.cancelledAt)}</time></small> : null}
+            <span>
+              {order.cancellationReason ??
+                "Đơn hàng sẽ không tiếp tục được giao."}
+            </span>
+            {order.cancelledAt ? (
+              <small>
+                <time dateTime={order.cancelledAt}>
+                  {dateTime(order.cancelledAt)}
+                </time>
+              </small>
+            ) : null}
           </div>
         </div>
       ) : (
-        <ol className="order-status-timeline" aria-label="Các bước xử lý đơn hàng">
+        <ol
+          className="order-status-timeline"
+          aria-label="Các bước xử lý đơn hàng"
+        >
           {progressSteps.map((label, index) => {
-            const complete = index === 0 || order.status === "delivered" || index < currentIndex;
+            const complete =
+              index === 0 ||
+              order.status === "delivered" ||
+              index < currentIndex;
             const current = index === currentIndex;
             return (
               <li
@@ -126,9 +159,35 @@ function OrderStatusTimeline({ order }: { order: OrderSummary }) {
                 </span>
                 <span className="order-status-timeline__label">
                   <strong>{label}</strong>
-                  {[order.createdAt, order.confirmedAt, order.packingAt, order.shippedAt, order.deliveredAt][index] ? (
+                  {[
+                    order.createdAt,
+                    order.confirmedAt,
+                    order.packingAt,
+                    order.shippedAt,
+                    order.deliveredAt,
+                  ][index] ? (
                     <small>
-                      <time dateTime={[order.createdAt, order.confirmedAt, order.packingAt, order.shippedAt, order.deliveredAt][index] ?? undefined}>{dateTime([order.createdAt, order.confirmedAt, order.packingAt, order.shippedAt, order.deliveredAt][index]!)}</time>
+                      <time
+                        dateTime={
+                          [
+                            order.createdAt,
+                            order.confirmedAt,
+                            order.packingAt,
+                            order.shippedAt,
+                            order.deliveredAt,
+                          ][index] ?? undefined
+                        }
+                      >
+                        {dateTime(
+                          [
+                            order.createdAt,
+                            order.confirmedAt,
+                            order.packingAt,
+                            order.shippedAt,
+                            order.deliveredAt,
+                          ][index]!,
+                        )}
+                      </time>
                     </small>
                   ) : null}
                 </span>
@@ -163,7 +222,9 @@ function OrderSummaryCard({
       <div className="order-summary-live__heading">
         <div>
           <h2 id="order-summary-title">Chi tiết đơn hàng</h2>
-          <p>{order.items.length} mặt hàng · Tổng số lượng: {quantity}</p>
+          <p>
+            {order.items.length} mặt hàng · Tổng số lượng: {quantity}
+          </p>
         </div>
         <Icon name="shopping-bag" size={19} />
       </div>
@@ -171,7 +232,9 @@ function OrderSummaryCard({
         {order.items.map((item, index) => {
           const variant = item.variant?.trim();
           return (
-            <li key={`${item.productId ?? "legacy"}-${item.variantId ?? "item"}-${index}`}>
+            <li
+              key={`${item.productId ?? "legacy"}-${item.variantId ?? "item"}-${index}`}
+            >
               <OrderItemImage
                 src={item.variantId ? images[item.variantId] : undefined}
                 alt={item.name}
@@ -355,15 +418,19 @@ function OrderPaymentCard({ order }: { order: OrderSummary }) {
       ? "Thanh toán đã được xác nhận."
       : order.paymentStatus === "failed"
         ? "Thanh toán chưa hoàn tất. Vui lòng liên hệ cửa hàng để được hỗ trợ."
-      : order.paymentMethod === "cod"
-        ? "Khoản thanh toán sẽ được thu khi đơn hàng được giao."
-        : order.paymentMethod === "bank_transfer" && order.paymentStatus === "pending"
-          ? "Thông tin chuyển khoản đã xác minh hiện chưa được cấu hình trên trang này. Vui lòng liên hệ cửa hàng để xác nhận trước khi chuyển khoản."
-          : order.paymentMethod === "bank_transfer"
-            ? "Cửa hàng chưa ghi nhận khoản chuyển khoản. Vui lòng liên hệ để được xác minh."
-            : "Vui lòng thanh toán theo phương thức đã chọn.";
+        : order.paymentMethod === "cod"
+          ? "Khoản thanh toán sẽ được thu khi đơn hàng được giao."
+          : order.paymentMethod === "bank_transfer" &&
+              order.paymentStatus === "pending"
+            ? "Thông tin chuyển khoản đã xác minh hiện chưa được cấu hình trên trang này. Vui lòng liên hệ cửa hàng để xác nhận trước khi chuyển khoản."
+            : order.paymentMethod === "bank_transfer"
+              ? "Cửa hàng chưa ghi nhận khoản chuyển khoản. Vui lòng liên hệ để được xác minh."
+              : "Vui lòng thanh toán theo phương thức đã chọn.";
   return (
-    <section className="shopping-card order-panel" aria-labelledby="order-payment-title">
+    <section
+      className="shopping-card order-panel"
+      aria-labelledby="order-payment-title"
+    >
       <div className="order-panel__heading">
         <div>
           <p className="eyebrow">THANH TOÁN</p>
@@ -411,7 +478,9 @@ function OrderPageHeader({
         ? "Thông tin thanh toán"
         : "Chi tiết đơn hàng";
   return (
-    <header className={`order-page-header${confirmation ? " order-page-header--confirmation" : ""}`}>
+    <header
+      className={`order-page-header${confirmation ? " order-page-header--confirmation" : ""}`}
+    >
       {confirmation ? (
         <span className="order-success-icon" aria-hidden="true">
           <Icon name="check" size={25} />
@@ -431,14 +500,18 @@ function OrderPageHeader({
         </p>
         <OrderReference code={order.code} />
         <p className="order-page-header__date">
-          Ngày đặt <time dateTime={order.createdAt}>{dateTime(order.createdAt)}</time>
+          Ngày đặt{" "}
+          <time dateTime={order.createdAt}>{dateTime(order.createdAt)}</time>
         </p>
         {confirmation ? (
           <div className="order-page-header__actions">
             <Link href="/products" className="button button--primary">
               Tiếp tục mua sắm
             </Link>
-            <Link href={`/orders/${encodeURIComponent(order.code)}`} className="button shopping-outline">
+            <Link
+              href={`/orders/${encodeURIComponent(order.code)}`}
+              className="button shopping-outline"
+            >
               Theo dõi đơn hàng
             </Link>
           </div>
@@ -470,7 +543,8 @@ function LiveOrder({
   confirmation?: boolean;
   backToOrders?: boolean;
 }) {
-  const { orderProofs } = useStorefront();
+  const { orderProofs, saveAccessProof } = useStorefront();
+  const storedProof = id ? (orderProofs[id] ?? "") : "";
   const [code, setCode] = useState(id ?? "");
   const [proof, setProof] = useState("");
   const [order, setOrder] = useState<OrderSummary | null>(null);
@@ -517,13 +591,15 @@ function LiveOrder({
   useEffect(() => {
     if (!id) return;
     let active = true;
-    lookupOrder(id)
+    lookupOrder(id, storedProof)
       .then((data) => {
         if (active) setOrder(data.order);
       })
       .catch((error) => {
         if (active)
-          setProblem(error instanceof Error ? error.message : "Không thể tải đơn hàng.");
+          setProblem(
+            error instanceof Error ? error.message : "Không thể tải đơn hàng.",
+          );
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -531,13 +607,17 @@ function LiveOrder({
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, storedProof]);
 
-  const variantKey = [...new Set(
-    (order?.items ?? [])
-      .map((item) => item.variantId)
-      .filter((value): value is string => Boolean(value && /^[-a-f0-9]{36}$/i.test(value))),
-  )].join(",");
+  const variantKey = [
+    ...new Set(
+      (order?.items ?? [])
+        .map((item) => item.variantId)
+        .filter((value): value is string =>
+          Boolean(value && /^[-a-f0-9]{36}$/i.test(value)),
+        ),
+    ),
+  ].join(",");
   useEffect(() => {
     if (!variantKey) return;
     let active = true;
@@ -558,7 +638,10 @@ function LiveOrder({
           images: Object.fromEntries(
             (data.products ?? [])
               .filter((product) => product.image)
-              .map((product) => [product.variantId ?? product.id, product.image!]),
+              .map((product) => [
+                product.variantId ?? product.id,
+                product.image!,
+              ]),
           ),
         });
       })
@@ -583,13 +666,18 @@ function LiveOrder({
     const summary = summaryRef.current;
     if (!summary) return;
     const updateSticky = () => {
-      const headerHeight = Number.parseFloat(
-        getComputedStyle(document.documentElement).getPropertyValue("--site-header-height"),
-      ) || 0;
+      const headerHeight =
+        Number.parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue(
+            "--site-header-height",
+          ),
+        ) || 0;
       const offset = headerHeight + 24;
-      const next = window.innerWidth > 1023 &&
-        summary.getBoundingClientRect().height <= window.innerHeight - offset - 24;
-      setStickySummary((current) => current === next ? current : next);
+      const next =
+        window.innerWidth > 1023 &&
+        summary.getBoundingClientRect().height <=
+          window.innerHeight - offset - 24;
+      setStickySummary((current) => (current === next ? current : next));
     };
     updateSticky();
     const observer = new ResizeObserver(updateSticky);
@@ -609,8 +697,11 @@ function LiveOrder({
     try {
       const data = await lookupOrder(code.trim().toUpperCase(), proof.trim());
       setOrder(data.order);
+      if (proof.trim()) saveAccessProof(data.order.code, proof.trim());
     } catch (error) {
-      setProblem(error instanceof Error ? error.message : "Không thể tra cứu đơn hàng.");
+      setProblem(
+        error instanceof Error ? error.message : "Không thể tra cứu đơn hàng.",
+      );
       setOrder(null);
     } finally {
       setLoading(false);
@@ -624,12 +715,17 @@ function LiveOrder({
     setCancelProblem("");
     setProblem("");
     try {
-      const data = await cancelOrder(order.code, proof.trim());
+      const data = await cancelOrder(
+        order.code,
+        proof.trim() || orderProofs[order.code] || "",
+      );
       setOrder(data.order);
       setCancelDialogOpen(false);
       setNotice("Đơn hàng đã được hủy.");
     } catch (error) {
-      setCancelProblem(error instanceof Error ? error.message : "Không thể hủy đơn hàng.");
+      setCancelProblem(
+        error instanceof Error ? error.message : "Không thể hủy đơn hàng.",
+      );
     } finally {
       cancellationLock.current = false;
       setCancelling(false);
@@ -652,15 +748,33 @@ function LiveOrder({
             createdHere={createdHere}
             payment={payment}
           />
-          {problem ? <p className="shopping-warning" role="alert">{problem}</p> : null}
-          {notice ? <p className="order-cancel-notice" role="status">{notice}</p> : null}
+          {problem ? (
+            <p className="shopping-warning" role="alert">
+              {problem}
+            </p>
+          ) : null}
+          {notice ? (
+            <p className="order-cancel-notice" role="status">
+              {notice}
+            </p>
+          ) : null}
           {orderProofs[currentOrder.code] ? (
             <div className="shopping-warning order-proof-notice">
               <p>
-                Lưu mã bảo mật này để tra cứu trên thiết bị khác. Mã chỉ được hiển thị trong phiên đặt hàng hiện tại.
+                Lưu mã bảo mật này để tra cứu trên thiết bị khác. Mã chỉ được
+                hiển thị trong phiên đặt hàng hiện tại.
               </p>
               <code>{orderProofs[currentOrder.code]}</code>
             </div>
+          ) : null}
+          {payment && currentOrder.paymentMethod === "bank_transfer" ? (
+            <BankTransferPayment
+              key={currentOrder.code}
+              order={currentOrder}
+              proof={proof.trim() || orderProofs[currentOrder.code] || ""}
+              full
+              onUpdate={setOrder}
+            />
           ) : null}
           <div className="order-details-grid">
             <OrderStatusTimeline order={currentOrder} />
@@ -671,12 +785,29 @@ function LiveOrder({
               sticky={stickySummary}
             />
             <OrderShippingCard order={currentOrder} />
-            <OrderPaymentCard order={currentOrder} />
-            <section className="shopping-card order-panel order-support-panel" aria-labelledby="order-support-title">
+            {currentOrder.paymentMethod === "bank_transfer" ? (
+              payment ? null : (
+                <BankTransferPayment
+                  key={currentOrder.code}
+                  order={currentOrder}
+                  proof={proof.trim() || orderProofs[currentOrder.code] || ""}
+                  onUpdate={setOrder}
+                />
+              )
+            ) : (
+              <OrderPaymentCard order={currentOrder} />
+            )}
+            <section
+              className="shopping-card order-panel order-support-panel"
+              aria-labelledby="order-support-title"
+            >
               <div>
                 <p className="eyebrow">HỖ TRỢ</p>
                 <h2 id="order-support-title">Cần hỗ trợ đơn hàng?</h2>
-                <p>Vui lòng cung cấp mã đơn hàng khi liên hệ để được hỗ trợ nhanh hơn.</p>
+                <p>
+                  Vui lòng cung cấp mã đơn hàng khi liên hệ để được hỗ trợ nhanh
+                  hơn.
+                </p>
                 <a className="text-link" href="mailto:dienpromax@no1.ultra">
                   Liên hệ qua email
                 </a>
@@ -693,7 +824,9 @@ function LiveOrder({
                   Hủy đơn hàng
                 </button>
               ) : null}
-              <Link className="text-link" href="/products">Tiếp tục mua sắm</Link>
+              <Link className="text-link" href="/products">
+                Tiếp tục mua sắm
+              </Link>
             </section>
           </div>
           <dialog
@@ -715,9 +848,14 @@ function LiveOrder({
             </span>
             <h2 id="order-cancel-title">Bạn có chắc muốn hủy đơn hàng?</h2>
             <p id="order-cancel-description">
-              Đơn hàng sẽ không tiếp tục được xử lý sau khi hủy.
+              Đơn hàng sẽ không tiếp tục được xử lý sau khi hủy. Nếu đã chuyển
+              khoản, vui lòng liên hệ shop để kiểm tra khoản tiền trước khi hủy.
             </p>
-            {cancelProblem ? <p className="field-error" role="alert">{cancelProblem}</p> : null}
+            {cancelProblem ? (
+              <p className="field-error" role="alert">
+                {cancelProblem}
+              </p>
+            ) : null}
             <div className="order-cancel-dialog__actions">
               <button
                 className="button shopping-outline"
@@ -746,12 +884,27 @@ function LiveOrder({
           <div className="shopping-page-heading order-lookup-heading">
             <div>
               <p className="eyebrow">ĐƠN HÀNG</p>
-              <h1>{payment ? "Thông tin thanh toán" : id ? "Chi tiết đơn hàng" : "Tra cứu đơn hàng"}</h1>
+              <h1>
+                {payment
+                  ? "Thông tin thanh toán"
+                  : id
+                    ? "Chi tiết đơn hàng"
+                    : "Tra cứu đơn hàng"}
+              </h1>
             </div>
-            <Link href="/products" className="text-link">Tiếp tục mua sắm</Link>
+            <Link href="/products" className="text-link">
+              Tiếp tục mua sắm
+            </Link>
           </div>
-          {problem ? <p className="shopping-warning" role="alert">{problem}</p> : null}
-          <form className="shopping-card checkout-fields order-lookup-form" onSubmit={(event) => void load(event)}>
+          {problem ? (
+            <p className="shopping-warning" role="alert">
+              {problem}
+            </p>
+          ) : null}
+          <form
+            className="shopping-card checkout-fields order-lookup-form"
+            onSubmit={(event) => void load(event)}
+          >
             <label>
               Mã đơn hàng
               <input
@@ -776,7 +929,8 @@ function LiveOrder({
               Tra cứu an toàn
             </button>
             <p className="shopping-muted">
-              Đơn hàng chỉ được mở bằng phiên đặt hàng hiện tại, tài khoản chủ đơn hoặc mã bảo mật đã cấp.
+              Đơn hàng chỉ được mở bằng phiên đặt hàng hiện tại, tài khoản chủ
+              đơn hoặc mã bảo mật đã cấp.
             </p>
           </form>
         </>
@@ -787,7 +941,11 @@ function LiveOrder({
 
 export function OrderConfirmation({ id }: { id: string }) {
   const { fixture } = useStorefront();
-  return fixture ? <DemoConfirmation id={id} /> : <LiveOrder id={id} confirmation />;
+  return fixture ? (
+    <DemoConfirmation id={id} />
+  ) : (
+    <LiveOrder id={id} confirmation />
+  );
 }
 
 export function PaymentPage({ id }: { id: string }) {
@@ -795,7 +953,17 @@ export function PaymentPage({ id }: { id: string }) {
   return fixture ? <DemoPayment id={id} /> : <LiveOrder id={id} payment />;
 }
 
-export function TrackOrderPage({ id, backToOrders = false }: { id?: string; backToOrders?: boolean }) {
+export function TrackOrderPage({
+  id,
+  backToOrders = false,
+}: {
+  id?: string;
+  backToOrders?: boolean;
+}) {
   const { fixture } = useStorefront();
-  return fixture ? <DemoTracking id={id} /> : <LiveOrder id={id} backToOrders={backToOrders} />;
+  return fixture ? (
+    <DemoTracking id={id} />
+  ) : (
+    <LiveOrder id={id} backToOrders={backToOrders} />
+  );
 }

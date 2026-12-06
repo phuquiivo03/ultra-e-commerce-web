@@ -201,6 +201,9 @@ type ActionOrder = Pick<
   | "total"
   | "version"
   | "inventory_status"
+  | "payment_reference"
+  | "payment_reported_at"
+  | "payment_bank_snapshot"
 > & {
   packed_at?: string | null;
   customer_name?: string;
@@ -229,6 +232,17 @@ export function OrderActions({
   const [message, setMessage] = useState("");
   const ref = useRef<HTMLDialogElement>(null);
   const step = nextSteps[order.status];
+  const combined =
+    order.status === "new" &&
+    order.payment_method === "bank_transfer" &&
+    order.payment_status === "pending";
+  const canCombine =
+    combined &&
+    capabilities["orders.payment.manage"] &&
+    capabilities["orders.confirm"] &&
+    order.inventory_status === "deducted";
+  const paymentDialog =
+    dialog === "payment" || dialog === "confirm_bank_transfer";
   const blocked =
     operationBlock(order) ??
     (!compact && order.status === "packing" && !order.packed_at
@@ -241,6 +255,7 @@ export function OrderActions({
     capabilities["orders.payment.manage"] &&
     order.payment_status !== "paid" &&
     order.status !== "cancelled" &&
+    (!combined || capabilities["orders.confirm"]) &&
     (order.payment_method === "bank_transfer" ||
       (order.payment_method === "cod" && order.status === "delivered")),
   );
@@ -251,7 +266,9 @@ export function OrderActions({
   const open = (value: string) => {
     setError("");
     setMessage("");
-    setDialog(value);
+    setDialog(
+      value === "payment" && combined ? "confirm_bank_transfer" : value,
+    );
   };
   const close = () => {
     if (!submitting.current) setDialog(null);
@@ -260,19 +277,24 @@ export function OrderActions({
     event.preventDefault();
     if (!dialog || submitting.current) return;
     const data = new FormData(event.currentTarget);
-    const payload =
-      dialog === "payment"
+    const payload = paymentDialog
+      ? {
+          amount: Number(data.get("amount")),
+          reference: String(data.get("reference") ?? ""),
+          note: String(data.get("note") ?? ""),
+          transactionAt: data.get("transactionAt")
+            ? new Date(String(data.get("transactionAt"))).toISOString()
+            : null,
+          verified: data.get("verified") === "on",
+        }
+      : dialog === "cancel"
         ? {
-            amount: Number(data.get("amount")),
-            reference: String(data.get("reference") ?? ""),
-            note: String(data.get("note") ?? ""),
-            verified: data.get("verified") === "on",
+            reason: String(data.get("reason") ?? "").trim(),
+            fundsChecked: data.get("fundsChecked") === "on",
           }
-        : dialog === "cancel"
-          ? { reason: String(data.get("reason") ?? "").trim() }
-          : dialog === "ship"
-            ? shipmentPayload(data)
-            : {};
+        : dialog === "ship"
+          ? shipmentPayload(data)
+          : {};
     submitting.current = true;
     setBusy(true);
     setError("");
@@ -285,8 +307,8 @@ export function OrderActions({
       });
       setDialog(null);
       setMessage(
-        dialog === "payment"
-          ? "Đã xác nhận thanh toán."
+        paymentDialog
+          ? "Đã xác nhận thanh toán và cập nhật đơn hàng."
           : dialog === "cancel"
             ? "Đã hủy đơn và khôi phục tồn kho."
             : "Đã cập nhật trạng thái đơn hàng.",
@@ -301,11 +323,13 @@ export function OrderActions({
     }
   };
   const title =
-    dialog === "payment"
-      ? "Xác nhận tiền thực nhận"
-      : dialog === "cancel"
-        ? "Hủy đơn hàng"
-        : (step?.label ?? "Xác nhận thao tác");
+    dialog === "confirm_bank_transfer"
+      ? "Xác nhận thanh toán & đơn hàng"
+      : dialog === "payment"
+        ? "Xác nhận tiền thực nhận"
+        : dialog === "cancel"
+          ? "Hủy đơn hàng"
+          : (step?.label ?? "Xác nhận thao tác");
   const paidCancellationBlocked =
     !compact &&
     capabilities["orders.cancel"] &&
@@ -332,19 +356,25 @@ export function OrderActions({
             compact ? "admin-button admin-button--quiet" : "admin-button"
           }
           type="button"
-          disabled={busy || Boolean(blocked)}
-          title={blocked ?? undefined}
+          disabled={busy || (combined ? !canCombine : Boolean(blocked))}
+          title={
+            canCombine
+              ? "Xác nhận thanh toán & đơn hàng"
+              : (blocked ?? undefined)
+          }
           onClick={() =>
             compact && step.action === "ship"
               ? router.push(detailHref ?? `/admin/orders/${order.id}`)
-              : open(step.action)
+              : open(canCombine ? "confirm_bank_transfer" : step.action)
           }
         >
           {compact
             ? step.action === "ship"
               ? "Kiểm hàng"
               : (compactStepLabels[step.action] ?? step.label)
-            : step.label}
+            : combined
+              ? "Xác nhận thanh toán & đơn hàng"
+              : step.label}
         </button>
       ) : null}
       {compact ? (
@@ -360,7 +390,7 @@ export function OrderActions({
           }
         />
       ) : null}
-      {!compact && canPay ? (
+      {!compact && canPay && !combined ? (
         <button
           className="admin-button admin-button--quiet"
           type="button"
@@ -382,7 +412,7 @@ export function OrderActions({
           Hủy đơn hàng
         </button>
       ) : null}
-      {!compact && blocked && step ? (
+      {!compact && blocked && step && !canCombine ? (
         <p className="oms-notice">{blocked}</p>
       ) : null}
       {paidCancellationBlocked ? (
@@ -426,11 +456,43 @@ export function OrderActions({
                 <dd>{currency.format(order.total)}</dd>
               </div>
             </dl>
-            {dialog === "payment" ? (
+            {paymentDialog ? (
               <>
                 <p>
                   {methodLabels[order.payment_method]}. Chỉ xác nhận sau khi
                   kiểm tra đã nhận đủ tiền thực tế.
+                </p>
+                {order.customer_name ? (
+                  <p>Khách hàng: {order.customer_name}</p>
+                ) : null}
+                <p>
+                  Nội dung chuyển khoản:{" "}
+                  {order.payment_reference ?? "Đơn lịch sử chưa được cấp"}
+                </p>
+                {order.payment_bank_snapshot ? (
+                  <p>
+                    Tài khoản nhận: {order.payment_bank_snapshot.bankName} ·{" "}
+                    {order.payment_bank_snapshot.accountNumber} ·{" "}
+                    {order.payment_bank_snapshot.accountName}
+                  </p>
+                ) : (
+                  <p>
+                    Đơn lịch sử: đối chiếu tài khoản nhận thực tế trước khi xác
+                    nhận.
+                  </p>
+                )}
+                {order.payment_reported_at ? (
+                  <p>
+                    Khách đã báo chuyển khoản:{" "}
+                    {new Date(order.payment_reported_at).toLocaleString(
+                      "vi-VN",
+                      { timeZone: "Asia/Ho_Chi_Minh" },
+                    )}
+                  </p>
+                ) : null}
+                <p>
+                  Ảnh giao dịch qua Zalo chỉ là thông tin hỗ trợ. Cần kiểm tra
+                  khoản ghi có thực tế tại ngân hàng.
                 </p>
                 <label className="admin-field">
                   Số tiền thực nhận (₫)
@@ -458,13 +520,21 @@ export function OrderActions({
                     </small>
                   </label>
                 ) : null}
+                {order.payment_method === "bank_transfer" ? (
+                  <label className="admin-field">
+                    Thời điểm giao dịch thực tế (tùy chọn)
+                    <input name="transactionAt" type="datetime-local" />
+                  </label>
+                ) : null}
                 <label className="admin-field">
                   Ghi chú xác minh (tùy chọn)
                   <textarea name="note" rows={3} maxLength={2000} />
                 </label>
                 <label className="oms-check">
                   <input type="checkbox" name="verified" required />
-                  Tôi đã kiểm tra và xác nhận đã nhận đủ số tiền trên.
+                  {order.payment_method === "bank_transfer"
+                    ? "Tôi đã kiểm tra giao dịch thực nhận tại BIDV và xác nhận khoản tiền thuộc đơn hàng này."
+                    : "Tôi đã kiểm tra và xác nhận đã nhận đủ số tiền trên."}
                 </label>
                 {order.payment_method === "cod" ? (
                   <p className="oms-muted">
@@ -479,6 +549,18 @@ export function OrderActions({
                   Thao tác sẽ dừng xử lý đơn và hoàn lại số lượng đã trừ vào tồn
                   kho. Không thể khôi phục trạng thái đơn sau khi hủy.
                 </p>
+                {order.payment_reported_at ? (
+                  <>
+                    <p className="oms-notice">
+                      Khách đã báo chuyển khoản. Kiểm tra khoản tiền thực nhận
+                      trước khi hủy; tiền đến sau khi hủy cần đối soát thủ công.
+                    </p>
+                    <label className="oms-check">
+                      <input type="checkbox" name="fundsChecked" required />
+                      Tôi đã kiểm tra tài khoản ngân hàng trước khi hủy đơn.
+                    </label>
+                  </>
+                ) : null}
                 <label className="admin-field">
                   Lý do hủy đơn hàng
                   <textarea
@@ -537,7 +619,7 @@ export function OrderActions({
                   ? "Đang xử lý…"
                   : dialog === "cancel"
                     ? "Xác nhận hủy"
-                    : dialog === "payment"
+                    : paymentDialog
                       ? "Xác nhận đã nhận tiền"
                       : "Xác nhận"}
               </button>

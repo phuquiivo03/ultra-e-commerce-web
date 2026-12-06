@@ -169,3 +169,6 @@ Không thực hiện hoàn tiền, hủy đơn đã trả tiền, đối soát t
 - Tạo scripts: `scripts/{apply-order-migration,setup-order-test-db,stop-order-test-db,test-admin-orders,validate-admin-orders}.mjs`; thêm planner whitelist `scripts/database/order-migrations.mjs` và regression tests `tests/order-migrations.test.mjs` cho migration phụ thuộc.
 - Tạo test: `tests/admin-orders.test.mjs`, `tests/admin-orders/{browser-entry.tsx,next-navigation.ts,next-link.tsx,next-image.tsx,load-server.mjs}`; cập nhật `tests/auth.test.mjs`, cleanup DB fixture `scripts/test-database.mjs` và whitelist/matrix `scripts/test-rbac-sql.mjs`.
 - Cập nhật `package.json`, `package-lock.json`; thêm tài liệu này và các artifacts kiểm chứng nêu trên. Không sửa checkout, cart hoặc email transport/template.
+
+
+Quy trình chuyển khoản VietQR, cấu hình nhận tiền, migration và xác nhận thanh toán kết hợp: [Chuyển khoản VietQR thủ công](vietqr-payments.md).

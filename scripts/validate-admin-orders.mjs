@@ -235,8 +235,18 @@ try {
     };
     const o = (
       await db.query(
-        "select public.create_order($1::jsonb,null,$2,$2,true) result",
-        [JSON.stringify(request), scope],
+        "select public.create_order($1::jsonb,null,$2,$2,true,$3::jsonb) result",
+        [
+          JSON.stringify(request),
+          scope,
+          JSON.stringify({
+            bankBin: "970418",
+            bankName: "BIDV",
+            accountNumber: "7110428482",
+            accountName: "TEST ACCOUNT ONLY",
+            zaloUrl: "https://zalo.me/test-fixture",
+          }),
+        ],
       )
     ).rows[0].result;
     orders.push(o);
@@ -526,7 +536,7 @@ try {
     .selectOption("bank_transfer");
   await expect(page.locator(".oms-table tbody tr")).toHaveCount(1);
   await page
-    .getByRole("button", { name: "Bỏ bộ lọc Chuyển khoản ngân hàng" })
+    .getByRole("button", { name: "Bỏ bộ lọc Chuyển khoản ngân hàng (VietQR)" })
     .click();
   await expect(page.locator(".oms-table tbody tr")).toHaveCount(20);
   await page.getByRole("combobox", { name: "Sắp xếp" }).selectOption("oldest");
@@ -683,10 +693,16 @@ try {
   await expect(page).toHaveURL(/status=new.*page=2/);
   await page.goto(`${origin}/admin/orders/${orders[1].id}`);
   await expect(
-    page.getByRole("button", { name: "Xác nhận đơn hàng", exact: true }),
-  ).toBeDisabled();
+    page.getByRole("button", {
+      name: "Xác nhận thanh toán & đơn hàng",
+      exact: true,
+    }),
+  ).toBeEnabled();
   await page
-    .getByRole("button", { name: "Xác nhận chuyển khoản", exact: true })
+    .getByRole("button", {
+      name: "Xác nhận thanh toán & đơn hàng",
+      exact: true,
+    })
     .click();
   await page
     .getByRole("spinbutton", { name: "Số tiền thực nhận" })
@@ -706,8 +722,17 @@ try {
     .getByRole("button", { name: "Xác nhận đã nhận tiền", exact: true })
     .click();
   await expect(
-    page.getByRole("button", { name: "Xác nhận đơn hàng", exact: true }),
+    page.getByRole("button", { name: "Bắt đầu đóng gói", exact: true }),
   ).toBeEnabled();
+  assert.equal(
+    (
+      await db.query(
+        "select count(*)::int n from public.order_email_outbox where order_id=$1 and email_type='confirmed'",
+        [orders[1].id],
+      )
+    ).rows[0].n,
+    1,
+  );
   checked(
     "escaped private notes, preserved return filters and bank amount-mismatch recovery",
   );

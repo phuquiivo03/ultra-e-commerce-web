@@ -1,3 +1,4 @@
+import type { PaymentBank } from "./payments/vietqr";
 import type { CheckoutFields, CheckoutSession } from "./shopping";
 export type ShippingMethod = {
   id: string;
@@ -14,6 +15,10 @@ export type OrderSummary = {
   createdAt: string;
   status: string;
   paymentMethod: "cod" | "bank_transfer" | "store";
+  paymentReference?: string | null;
+  paymentBank?: PaymentBank | null;
+  paymentReportedAt?: string | null;
+  paymentVerifiedAt?: string | null;
   paymentStatus: "pending" | "paid" | "failed";
   recipientName?: string;
   phone?: string;
@@ -64,7 +69,7 @@ async function post<T>(url: string, body: unknown): Promise<T> {
   return data;
 }
 export const checkoutContext = () =>
-  post<{ shippingMethods: ShippingMethod[]; test: boolean }>(
+  post<{ shippingMethods: ShippingMethod[]; test: boolean; paymentMethods: string[]; bankTransferError: string | null }>(
     "/api/checkout/context",
     {},
   );
@@ -101,3 +106,6 @@ export const lookupOrder = (code: string, proof = "") =>
   post<{ order: OrderSummary }>("/api/orders/lookup", { code, proof });
 export const cancelOrder = (code: string, proof = "") =>
   post<{ order: OrderSummary }>("/api/orders/cancel", { code, proof });
+
+export const reportBankTransfer = (code: string, proof = "") =>
+  post<{ order: OrderSummary }>("/api/orders/payment/report", { code, proof });

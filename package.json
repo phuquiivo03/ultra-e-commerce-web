@@ -38,6 +38,7 @@
     "db:orders:setup-test": "node scripts/setup-order-test-db.mjs",
     "test:orders:db": "node scripts/test-admin-orders.mjs",
     "test:orders:p1:upgrade": "node scripts/test-order-p1-upgrade.mjs",
+    "test:payments:browser": "node scripts/validate-vietqr.mjs",
     "test:orders:admin:browser": "node scripts/validate-admin-orders.mjs",
     "db:orders:stop-test": "node scripts/stop-order-test-db.mjs",
     "db:orders:plan": "node scripts/apply-order-migration.mjs",
