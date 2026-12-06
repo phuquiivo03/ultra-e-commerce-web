@@ -281,19 +281,14 @@ export const getDetail = cache(async (slug: string) => {
     databaseError(r.error);
   const categories = await getCategories();
   const cat = categories.find((c) => c.id === row.category?.slug);
-  const ancestorSlugs = cat
-    ? [cat, ...categoryAncestors(cat, categories).reverse()].map((c) => c.id)
+  const hierarchy = cat
+    ? [cat, ...categoryAncestors(cat, categories).reverse()]
     : [];
-  const categoryIds = await client
-    .from("categories")
-    .select("id,slug")
-    .in("slug", ancestorSlugs);
-  databaseError(categoryIds.error);
+  // Category DTOs already carry the database IDs. Keep nearest-category precedence.
   const order = new Map(
-    ancestorSlugs.map((s, i) => [
-      categoryIds.data?.find((c) => c.slug === s)?.id,
-      i,
-    ]),
+    hierarchy.flatMap((category, index) =>
+      category.databaseId ? [[category.databaseId, index] as const] : [],
+    ),
   );
   const seen = new Set<string>();
   const inherited = (definitions.data ?? [])
