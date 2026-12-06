@@ -1,0 +1,17 @@
+{
+  "environment": "staging",
+  "migration": "20261206070852",
+  "migrationApplied": true,
+  "postgrestSignatureAvailable": true,
+  "paymentConfigurationValid": true,
+  "checkoutVerified": true,
+  "initialState": "new + pending",
+  "paymentDestinationSnapshotVerified": true,
+  "qrAmountAndReferenceVerified": true,
+  "idempotencyVerified": true,
+  "stockDeductedOnce": true,
+  "testTransactionRolledBack": true,
+  "testOrderPersisted": false,
+  "stockRestoredByRollback": true,
+  "testEmailsSent": 0
+}

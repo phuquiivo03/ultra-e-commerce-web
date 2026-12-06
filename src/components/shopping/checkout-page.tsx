@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useStorefront } from "@/components/storefront-interactions";
 import { Icon } from "@/components/ui/icon";
 import {
-  mockLocations,
   paymentMethods,
   shippingMethods as fixtureShippingMethods,
   type PaymentMethod,
@@ -20,6 +19,14 @@ import {
 } from "@/lib/shopping";
 import { lineTotal } from "@/lib/pricing";
 import { currency } from "@/lib/format";
+import {
+  loadProvinces,
+  loadWards,
+  provinceCityId,
+  shippingRegion,
+  type Province,
+  type Ward,
+} from "@/lib/locations";
 import {
   checkoutContext,
   submitOrder,
@@ -118,12 +125,62 @@ export function CheckoutPageClient({
     ...defaults,
   }));
   const [errors, setErrors] = useState<Errors>({});
+  const [provinces, setProvinces] = useState<Province[]>([]);
+  const [wardData, setWardData] = useState<{
+    provinceCode: number;
+    wards: Ward[];
+  } | null>(null);
+  const location = provinces.find(
+    (item) => provinceCityId(item) === fields.city,
+  );
+  const provinceCode = location?.code;
+  const wards =
+    wardData && wardData.provinceCode === provinceCode ? wardData.wards : [];
+  const wardsLoading =
+    provinceCode !== undefined && wardData?.provinceCode !== provinceCode;
   const [shipping, setShipping] = useState("");
   const [payment, setPayment] = useState<PaymentMethod>("cod");
   const [couponDraft, setCouponDraft] = useState("");
   const [coupon, setCoupon] = useState("");
   const [couponMessage, setCouponMessage] = useState("");
   const [problem, setProblem] = useState("");
+  useEffect(() => {
+    let active = true;
+    loadProvinces()
+      .then((data) => {
+        if (active) setProvinces(data);
+      })
+      .catch(() => {
+        if (active)
+          setErrors((current) => ({
+            ...current,
+            city: "Không thể tải danh sách tỉnh / thành phố. Hãy tải lại trang.",
+          }));
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (provinceCode === undefined) return;
+    let active = true;
+    loadWards(provinceCode)
+      .then((data) => {
+        if (active) setWardData({ provinceCode, wards: data });
+      })
+      .catch(() => {
+        if (active) {
+          setWardData({ provinceCode, wards: [] });
+          setErrors((current) => ({
+            ...current,
+            ward: "Không thể tải danh sách phường / xã. Hãy chọn lại tỉnh / thành phố.",
+          }));
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [provinceCode]);
   useEffect(() => {
     if (fixture) return;
     let active = true;
@@ -159,18 +216,10 @@ export function CheckoutPageClient({
         : item,
     ) ?? [];
   const stockError = selectionError(items);
-  const locations = testContext
-    ? mockLocations
-    : [...new Set(liveShipping.flatMap((s) => s.regions))].map((id) => ({
-        id,
-        name: id,
-        wards: [] as string[],
-      }));
-  const location = locations.find((item) => item.id === fields.city);
   const method = shippingMethods.find(
     (item) =>
-      item.id === shipping &&
-      item.regions.includes(fields.city) &&
+      (item.id === shipping || !shipping) &&
+      shippingRegion(location, item.regions) !== undefined &&
       Boolean(fields.ward),
   );
   const totals = checkoutTotals(items, method?.fee ?? 0, coupon);
@@ -188,8 +237,13 @@ export function CheckoutPageClient({
     }));
     if (name === "city")
       setShipping(
-        shippingMethods.find((item) => item.regions.includes(String(value)))
-          ?.id ?? "",
+        shippingMethods.find(
+          (item) =>
+            shippingRegion(
+              provinces.find((province) => provinceCityId(province) === value),
+              item.regions,
+            ) !== undefined,
+        )?.id ?? "",
       );
   }
   const field = (
@@ -215,6 +269,9 @@ export function CheckoutPageClient({
     event.preventDefault();
     if (lock.current || !checkoutSession) return;
     const validation = validateCheckout(fields);
+    if (fields.city && !location) validation.city = "Chọn tỉnh / thành phố.";
+    if (fields.ward && !wards.some((ward) => ward.name === fields.ward))
+      validation.ward = "Chọn phường / xã thuộc tỉnh / thành phố đã chọn.";
     setErrors(validation);
     const firstError = Object.keys(validation)[0];
     if (firstError) {
@@ -236,6 +293,10 @@ export function CheckoutPageClient({
     setProblem("");
     try {
       const session = { ...checkoutSession, items };
+      const recipient = {
+        ...fields,
+        city: shippingRegion(location, method.regions)!,
+      };
       if (!fixture) {
         if (!contextReady)
           throw new Error(
@@ -243,7 +304,7 @@ export function CheckoutPageClient({
           );
         const result = await submitOrder({
           session,
-          fields,
+          fields: recipient,
           shippingId: method.id,
           paymentMethod: payment,
           expectedTotal: totals.total,
@@ -273,7 +334,7 @@ export function CheckoutPageClient({
       const { submitMockOrder } = await import("@/lib/mock-shopping-service");
       const order = await submitMockOrder({
         session,
-        fields,
+        fields: recipient,
         shippingId: method.id,
         paymentMethod: payment,
         coupon,
@@ -374,13 +435,15 @@ export function CheckoutPageClient({
                   name="city"
                   value={fields.city}
                   onChange={(event) => change("city", event.target.value)}
+                  disabled={!provinces.length}
+                  aria-busy={!provinces.length && !errors.city}
                   required
                   aria-invalid={Boolean(errors.city)}
                   aria-describedby={errors.city ? "error-city" : "address-demo"}
                 >
                   <option value="">Chọn tỉnh / thành phố</option>
-                  {locations.map((item) => (
-                    <option key={item.id} value={item.id}>
+                  {provinces.map((item) => (
+                    <option key={item.code} value={provinceCityId(item)}>
                       {item.name}
                     </option>
                   ))}
@@ -393,34 +456,24 @@ export function CheckoutPageClient({
               </div>
               <div className="checkout-field">
                 <label htmlFor="checkout-ward">Phường / Xã *</label>
-                {!testContext ? (
-                  <input
-                    id="checkout-ward"
-                    name="ward"
-                    value={fields.ward}
-                    onChange={(event) => change("ward", event.target.value)}
-                    maxLength={120}
-                    required
-                  />
-                ) : (
-                  <select
-                    id="checkout-ward"
-                    name="ward"
-                    required
-                    value={fields.ward}
-                    disabled={!location}
-                    onChange={(event) => change("ward", event.target.value)}
-                    aria-invalid={Boolean(errors.ward)}
-                    aria-describedby={errors.ward ? "error-ward" : undefined}
-                  >
-                    <option value="">Chọn phường / xã</option>
-                    {location?.wards.map((ward) => (
-                      <option value={ward} key={ward}>
-                        {ward}
-                      </option>
-                    ))}
-                  </select>
-                )}
+                <select
+                  id="checkout-ward"
+                  name="ward"
+                  required
+                  value={fields.ward}
+                  disabled={!location || wardsLoading || !wards.length}
+                  aria-busy={wardsLoading}
+                  onChange={(event) => change("ward", event.target.value)}
+                  aria-invalid={Boolean(errors.ward)}
+                  aria-describedby={errors.ward ? "error-ward" : undefined}
+                >
+                  <option value="">Chọn phường / xã</option>
+                  {wards.map((ward) => (
+                    <option value={ward.name} key={ward.code}>
+                      {ward.name}
+                    </option>
+                  ))}
+                </select>
                 {errors.ward ? (
                   <p className="field-error" id="error-ward">
                     ! {errors.ward}
@@ -449,9 +502,8 @@ export function CheckoutPageClient({
               </div>
             </div>
             <p className="shopping-muted" id="address-demo">
-              Danh sách địa chỉ mẫu giới hạn để thử giao diện; chưa phải dữ liệu
-              hành chính đầy đủ. Thông tin người nhận không được lưu trên trình
-              duyệt.
+              Chọn tỉnh / thành phố, sau đó chọn phường / xã tương ứng. Thông
+              tin người nhận không được lưu trên trình duyệt.
             </p>
           </section>
           <section
@@ -472,17 +524,18 @@ export function CheckoutPageClient({
               </legend>
               {shippingMethods.map((item) => {
                 const available =
-                  item.regions.includes(fields.city) && Boolean(fields.ward);
+                  shippingRegion(location, item.regions) !== undefined &&
+                  Boolean(fields.ward);
                 return (
                   <label
-                    className={`checkout-option${shipping === item.id && available ? " is-selected" : ""}${!available ? " is-disabled" : ""}`}
+                    className={`checkout-option${method?.id === item.id && available ? " is-selected" : ""}${!available ? " is-disabled" : ""}`}
                     key={item.id}
                   >
                     <input
                       name="shipping"
                       type="radio"
                       value={item.id}
-                      checked={shipping === item.id && available}
+                      checked={method?.id === item.id && available}
                       onChange={() => setShipping(item.id)}
                       disabled={!available}
                     />
@@ -500,10 +553,10 @@ export function CheckoutPageClient({
                 );
               })}
             </fieldset>
-            {fields.city === "remote" ? (
+            {fields.city && fields.ward && !method ? (
               <p className="shopping-warning">
-                Chưa hỗ trợ vận chuyển tới khu vực thử nghiệm này. Chọn khu vực
-                khác để tiếp tục; thông tin và giỏ vẫn được giữ.
+                Chưa hỗ trợ vận chuyển tới khu vực này. Chọn khu vực khác để
+                tiếp tục; thông tin và giỏ vẫn được giữ.
               </p>
             ) : null}
           </section>

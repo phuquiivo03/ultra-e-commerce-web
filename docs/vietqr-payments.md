@@ -25,7 +25,7 @@ Audit kho mã và Cloud staging ngày 06/12/2026 cho thấy:
 | `PAYMENT_ZALO_URL` | Địa chỉ chính thức dạng `https://zalo.me/<identifier>`, 3–100 ký tự chữ/số/`_`/`-`, không query/fragment |
 | `PAYMENT_REVIEW_AFTER_HOURS` | Tùy chọn, số nguyên 1–8760: ngưỡng đưa đơn vào danh sách cần rà soát, **không** tự hủy |
 
-Tên chủ tài khoản và Zalo **chưa được cung cấp**, nên `.env.example` để trống. Không điền tên hoặc liên hệ phỏng đoán. Các tệp `.env` và `.env.local` thật không được sửa. Thiếu/sai một trường nhận tiền hoặc Zalo sẽ vô hiệu hóa lựa chọn VietQR; RPC cũng từ chối tạo mới với `PAYMENT_CONFIGURATION_REQUIRED`. COD vẫn hoạt động. DTO checkout chỉ trả danh sách phương thức và thông báo vận hành.
+`.env.example` để trống tên chủ tài khoản và Zalo để tránh điền thông tin phỏng đoán. Môi trường staging hiện đã có đủ cấu hình hợp lệ về định dạng; shop vẫn cần đối chiếu tên đăng ký và liên hệ chính thức. Các tệp `.env` và `.env.local` thật không được agent sửa. Thiếu/sai một trường nhận tiền hoặc Zalo sẽ vô hiệu hóa lựa chọn VietQR; RPC cũng từ chối tạo mới với `PAYMENT_CONFIGURATION_REQUIRED`. COD vẫn hoạt động. DTO checkout chỉ trả danh sách phương thức và thông báo vận hành.
 
 Cấu hình phải được xác minh với chủ shop và triển khai sau migration. Thay đổi tài khoản/Zalo chỉ áp dụng cho đơn mới; đơn đang chờ dùng bản chụp đã lưu. Không cập nhật hàng loạt bản chụp của đơn cũ.
 
@@ -92,9 +92,9 @@ Không có chính sách hết hạn đơn tự động trong kho mã. Chọn `PA
 
 ## Triển khai và trạng thái migration
 
-Đã áp dụng và kiểm thử migration trên PostgreSQL 17 **cách ly tại loopback**. Đã rehearsal trên schema Cloud staging trong transaction rồi **ROLLBACK**; kiểm tra quyền và dependency thành công. Migration **chưa được commit lên Cloud staging/production**, chưa triển khai web, và chưa bật phương thức với dữ liệu ngân hàng/Zalo thật.
+Đã áp dụng và kiểm thử migration trên PostgreSQL 17 **cách ly tại loopback**. Ngày 06/12/2026, sau khi xác định lỗi đặt VietQR do staging thiếu RPC mới (`PGRST202`), đã rehearsal lại rồi **áp dụng migration `20261206070852` lên Cloud staging** bằng `npm run db:orders:apply`. Đã xác minh schema cache REST nhận chữ ký mới và tạo đơn bằng service role trong giao dịch có rollback: tài khoản nhận, số tiền, tham chiếu, idempotency và trừ tồn kho một lần đều đúng. Không lưu đơn thử, không gửi email hoặc chuyển tiền thật. Production và triển khai web không được thay đổi trong lần sửa này.
 
-Sau khi review và điền cấu hình thực:
+Đối với môi trường staging mới chưa có migration, sau khi review và điền cấu hình thực:
 
 ```sh
 npm run db:orders:plan
@@ -102,7 +102,7 @@ npm run db:orders:plan
 npm run db:orders:apply
 ```
 
-Lệnh operator hiện có chỉ chấp nhận staging đã cấu hình đúng project ref và TLS; không dùng credential chủ database trong runtime web. Production dùng quy trình migration đã được chủ dự án phê duyệt. Áp dụng migration trước khi triển khai ứng dụng mới. Không reset remote database. `artifacts/database/order-migration-plan.json` chứa hash của migration đã rehearsal và kiểm tra quyền.
+Lệnh operator hiện có chỉ chấp nhận staging đã cấu hình đúng project ref và TLS; không dùng credential chủ database trong runtime web. Production dùng quy trình migration đã được chủ dự án phê duyệt. Áp dụng migration trước khi triển khai ứng dụng mới. Không reset remote database. `artifacts/database/order-migration-plan.json` chứa hash của migration đã rehearsal và kiểm tra quyền. `order-migration-apply.json` ghi nhận áp dụng thành công; `vietqr-staging-checkout-verification.json` ghi nhận kiểm tra tạo đơn có rollback.
 
 Khi cần bật VNPay về sau: hoàn tất merchant verification, audit lại giao dịch đang bay ở **đúng** môi trường, triển khai gateway/khởi tạo/signature verification/return/IPN có kiểm tra số tiền và idempotency, migration bổ sung nếu cần, rồi mới mở whitelist máy chủ và UI. Đổi `paymentPolicy.vnpay` sang true đơn thuần **không đủ**, vì kho hiện tại không có gateway và RPC checkout vẫn từ chối phương thức này. Không chuyển đổi đơn cũ thành bank transfer hoặc chấp nhận callback không xác thực.
 
@@ -124,7 +124,7 @@ Kết quả thực tế của lượt chạy cuối:
 
 | Kiểm tra | Kết quả |
 | --- | --- |
-| `npm test` | **89/89** unit test |
+| `npm test` | **90/90** unit test, gồm kiểm tra thông báo an toàn khi thiếu RPC |
 | `npm run typecheck` | Thành công |
 | `npm run lint` | 0 lỗi; 3 warning có sẵn ở homepage / product preview / product table |
 | `npm run build` với distDir cách ly | Thành công; gồm hai payment API mới |
@@ -133,7 +133,7 @@ Kết quả thực tế của lượt chạy cuối:
 | `npm run test:payments:browser` | **6/6**, QR thật từ provider, PNG, clipboard, Zalo, báo/refresh, lỗi provider, paid/cancelled; 1440/768/390/360px và axe A/AA |
 | Nâng cấp P0/P1/VietQR trên DB tạm riêng | **5/5**, bảo toàn từng giá trị của đơn COD/chuyển khoản lịch sử |
 | Supabase advisors trên DB local | 0 phát hiện security; 7 cảnh báo hiệu năng `auth_rls_initplan` ở các policy cũ |
-| Cloud staging migration rehearsal | Thành công, kiểm tra dependency/grant rồi ROLLBACK; chưa áp dụng remote |
+| Cloud staging migration và checkout | Rehearsal thành công, đã áp dụng migration; REST nhận RPC mới; tạo đơn đúng và rollback toàn bộ đơn thử |
 | Giải mã độc lập QR provider | macOS Vision xác nhận BIN, tài khoản, `27000` VND và toàn bộ tham chiếu 22 ký tự của fixture công khai |
 
 Harness trình bày cũ `scripts/validate-admin-order-list.mjs` cũng được thử và dừng tại kỳ vọng 6 tiêu đề cột; P1 hiện có thêm ô chọn hàng nên trả 7 ô. Tệp harness đó được giữ nguyên. Harness Admin có database ở trên đã kiểm tra chọn hàng P1, các cột, thao tác và responsive thành công.
@@ -142,7 +142,7 @@ Harness trình bày cũ `scripts/validate-admin-order-list.mjs` cũng được t
 
 Kết quả/màn hình nằm ở `artifacts/database/{admin-orders,order-p1-upgrade,order-migration-plan,vietqr-advisors}.json`, `artifacts/vietqr/` và screenshot Admin hiện có. Các bài browser dùng component/route thực với adapter cho routing/session; các chuyển trạng thái quan trọng chạy trên RPC Postgres thật tại localhost. Browser khách dùng tài khoản nhận từ ví dụ công khai của provider, không phải cấu hình shop chưa được cung cấp. Không coi đây là kiểm thử production, Supabase Auth hosted, ứng dụng ngân hàng thực hoặc gửi Zalo/Resend thực. Không thực hiện chuyển tiền thật.
 
-Blocker vận hành còn lại: tên chủ tài khoản đăng ký thực tế, Zalo chính thức và áp dụng migration/triển khai theo quy trình của dự án. Shop cũng cần chọn lịch rà soát tồn kho/đơn chưa trả tiền; chưa có tự động đối soát hoặc hoàn tiền.
+Staging đã áp dụng migration và có cấu hình đúng định dạng. Khi triển khai production vẫn cần đối chiếu tên chủ tài khoản/Zalo thực tế, áp dụng migration và triển khai theo quy trình của dự án. Shop cũng cần chọn lịch rà soát tồn kho/đơn chưa trả tiền; chưa có tự động đối soát hoặc hoàn tiền.
 
 
 ## Danh sách thay đổi đầy đủ

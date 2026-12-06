@@ -363,7 +363,7 @@ try {
         true,
       );
       await fillCheckout();
-      await page.getByLabel("Tỉnh / Thành phố").selectOption("remote");
+      await page.getByLabel("Tỉnh / Thành phố").selectOption("4");
       await page.getByLabel("Phường / Xã").selectOption({ index: 1 });
       await page.getByRole("button", { name: "Đặt hàng", exact: true }).click();
       assert.match(

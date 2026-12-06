@@ -1,0 +1,240 @@
+[
+  {
+    "name": "Thành phố Hà Nội",
+    "code": 1,
+    "codename": "ha_noi",
+    "division_type": "thành phố trung ương",
+    "phone_code": 24
+  },
+  {
+    "name": "Tỉnh Cao Bằng",
+    "code": 4,
+    "codename": "cao_bang",
+    "division_type": "tỉnh",
+    "phone_code": 206
+  },
+  {
+    "name": "Tỉnh Tuyên Quang",
+    "code": 8,
+    "codename": "tuyen_quang",
+    "division_type": "tỉnh",
+    "phone_code": 207
+  },
+  {
+    "name": "Tỉnh Điện Biên",
+    "code": 11,
+    "codename": "dien_bien",
+    "division_type": "tỉnh",
+    "phone_code": 215
+  },
+  {
+    "name": "Tỉnh Lai Châu",
+    "code": 12,
+    "codename": "lai_chau",
+    "division_type": "tỉnh",
+    "phone_code": 213
+  },
+  {
+    "name": "Tỉnh Sơn La",
+    "code": 14,
+    "codename": "son_la",
+    "division_type": "tỉnh",
+    "phone_code": 212
+  },
+  {
+    "name": "Tỉnh Lào Cai",
+    "code": 15,
+    "codename": "lao_cai",
+    "division_type": "tỉnh",
+    "phone_code": 214
+  },
+  {
+    "name": "Tỉnh Thái Nguyên",
+    "code": 19,
+    "codename": "thai_nguyen",
+    "division_type": "tỉnh",
+    "phone_code": 208
+  },
+  {
+    "name": "Tỉnh Lạng Sơn",
+    "code": 20,
+    "codename": "lang_son",
+    "division_type": "tỉnh",
+    "phone_code": 205
+  },
+  {
+    "name": "Tỉnh Quảng Ninh",
+    "code": 22,
+    "codename": "quang_ninh",
+    "division_type": "tỉnh",
+    "phone_code": 203
+  },
+  {
+    "name": "Tỉnh Bắc Ninh",
+    "code": 24,
+    "codename": "bac_ninh",
+    "division_type": "tỉnh",
+    "phone_code": 222
+  },
+  {
+    "name": "Tỉnh Phú Thọ",
+    "code": 25,
+    "codename": "phu_tho",
+    "division_type": "tỉnh",
+    "phone_code": 210
+  },
+  {
+    "name": "Thành phố Hải Phòng",
+    "code": 31,
+    "codename": "hai_phong",
+    "division_type": "thành phố trung ương",
+    "phone_code": 225
+  },
+  {
+    "name": "Tỉnh Hưng Yên",
+    "code": 33,
+    "codename": "hung_yen",
+    "division_type": "tỉnh",
+    "phone_code": 221
+  },
+  {
+    "name": "Tỉnh Ninh Bình",
+    "code": 37,
+    "codename": "ninh_binh",
+    "division_type": "tỉnh",
+    "phone_code": 229
+  },
+  {
+    "name": "Tỉnh Thanh Hóa",
+    "code": 38,
+    "codename": "thanh_hoa",
+    "division_type": "tỉnh",
+    "phone_code": 237
+  },
+  {
+    "name": "Tỉnh Nghệ An",
+    "code": 40,
+    "codename": "nghe_an",
+    "division_type": "tỉnh",
+    "phone_code": 238
+  },
+  {
+    "name": "Tỉnh Hà Tĩnh",
+    "code": 42,
+    "codename": "ha_tinh",
+    "division_type": "tỉnh",
+    "phone_code": 239
+  },
+  {
+    "name": "Tỉnh Quảng Trị",
+    "code": 44,
+    "codename": "quang_tri",
+    "division_type": "tỉnh",
+    "phone_code": 233
+  },
+  {
+    "name": "Thành phố Huế",
+    "code": 46,
+    "codename": "hue",
+    "division_type": "thành phố trung ương",
+    "phone_code": 234
+  },
+  {
+    "name": "Thành phố Đà Nẵng",
+    "code": 48,
+    "codename": "da_nang",
+    "division_type": "thành phố trung ương",
+    "phone_code": 236
+  },
+  {
+    "name": "Tỉnh Quảng Ngãi",
+    "code": 51,
+    "codename": "quang_ngai",
+    "division_type": "tỉnh",
+    "phone_code": 255
+  },
+  {
+    "name": "Tỉnh Gia Lai",
+    "code": 52,
+    "codename": "gia_lai",
+    "division_type": "tỉnh",
+    "phone_code": 269
+  },
+  {
+    "name": "Tỉnh Khánh Hòa",
+    "code": 56,
+    "codename": "khanh_hoa",
+    "division_type": "tỉnh",
+    "phone_code": 258
+  },
+  {
+    "name": "Tỉnh Đắk Lắk",
+    "code": 66,
+    "codename": "dak_lak",
+    "division_type": "tỉnh",
+    "phone_code": 262
+  },
+  {
+    "name": "Tỉnh Lâm Đồng",
+    "code": 68,
+    "codename": "lam_dong",
+    "division_type": "tỉnh",
+    "phone_code": 263
+  },
+  {
+    "name": "Tỉnh Đồng Nai",
+    "code": 75,
+    "codename": "dong_nai",
+    "division_type": "tỉnh",
+    "phone_code": 251
+  },
+  {
+    "name": "Thành phố Hồ Chí Minh",
+    "code": 79,
+    "codename": "ho_chi_minh",
+    "division_type": "thành phố trung ương",
+    "phone_code": 28
+  },
+  {
+    "name": "Tỉnh Tây Ninh",
+    "code": 80,
+    "codename": "tay_ninh",
+    "division_type": "tỉnh",
+    "phone_code": 276
+  },
+  {
+    "name": "Tỉnh Đồng Tháp",
+    "code": 82,
+    "codename": "dong_thap",
+    "division_type": "tỉnh",
+    "phone_code": 277
+  },
+  {
+    "name": "Tỉnh Vĩnh Long",
+    "code": 86,
+    "codename": "vinh_long",
+    "division_type": "tỉnh",
+    "phone_code": 270
+  },
+  {
+    "name": "Tỉnh An Giang",
+    "code": 91,
+    "codename": "an_giang",
+    "division_type": "tỉnh",
+    "phone_code": 296
+  },
+  {
+    "name": "Thành phố Cần Thơ",
+    "code": 92,
+    "codename": "can_tho",
+    "division_type": "thành phố trung ương",
+    "phone_code": 292
+  },
+  {
+    "name": "Tỉnh Cà Mau",
+    "code": 96,
+    "codename": "ca_mau",
+    "division_type": "tỉnh",
+    "phone_code": 290
+  }
+]
