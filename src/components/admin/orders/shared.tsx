@@ -3,6 +3,7 @@ import { useState } from "react";
 import { orderStatusLabels } from "@/lib/orders";
 import { paymentLabels } from "@/lib/admin/orders/model";
 import { Icon } from "@/components/ui/icon";
+import { invalidateAdminCache } from "@/lib/admin/cache-events";
 
 export async function orderPost<T>(
   body: unknown,
@@ -17,8 +18,15 @@ export async function orderPost<T>(
     signal,
   });
   const result = await response.json();
-  if (!response.ok)
+  if (!response.ok) {
+    if (response.status === 401 || response.status === 403)
+      invalidateAdminCache("order-capabilities");
     throw new Error(result.error ?? "Không thể hoàn tất thao tác.");
+  }
+  const action = (body as { action?: unknown })?.action;
+  if (typeof action === "string" && !["list", "history", "email_history", "capabilities"].includes(action)) {
+    invalidateAdminCache("orders");
+  }
   return result as T;
 }
 export function StatusBadge({

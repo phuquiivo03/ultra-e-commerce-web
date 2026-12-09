@@ -1,7 +1,8 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@/components/ui/icon";
 import { SourcingStatusBadge } from "@/components/sourcing/shared";
 import {
@@ -15,6 +16,7 @@ import {
   type SourcingFilters,
   type SourcingList,
 } from "@/lib/sourcing/model";
+import { adminQueryKeys } from "@/lib/admin/query-keys";
 
 export function AdminSourcingList({
   initial,
@@ -25,40 +27,44 @@ export function AdminSourcingList({
   filters: SourcingFilters;
   canReadImages: boolean;
 }) {
-  const [data, setData] = useState(initial),
-    [filters, setFilters] = useState(original),
-    [search, setSearch] = useState(""),
-    [busy, setBusy] = useState(false),
+  const queryClient = useQueryClient();
+  const previous = queryClient.getQueryCache().findAll({ queryKey: adminQueryKeys.sourcing.all })
+    .filter((query) => query.queryKey[2] === "list")
+    .sort((a, b) => b.state.dataUpdatedAt - a.state.dataUpdatedAt)[0];
+  const [filters, setFilters] = useState<SourcingFilters>(() =>
+      previous?.queryKey[3] && typeof previous.queryKey[3] === "object"
+        ? previous.queryKey[3] as SourcingFilters
+        : original,
+    ),
+    [search, setSearch] = useState(() =>
+      typeof previous?.queryKey[4] === "string" ? previous.queryKey[4] : "",
+    ),
     [error, setError] = useState("");
-  const controller = useRef<AbortController | null>(null),
-    form = useRef<HTMLFormElement>(null);
-  useEffect(() => () => controller.current?.abort(), []);
-  async function load(next: SourcingFilters, q = search) {
-    controller.current?.abort();
-    const active = new AbortController();
-    controller.current = active;
-    setBusy(true);
-    setError("");
-    try {
+  const form = useRef<HTMLFormElement>(null);
+  const sourcingQuery = useQuery({
+    queryKey: adminQueryKeys.sourcing.list(filters, search),
+    queryFn: async ({ signal }) => {
       const response = await fetch("/api/admin/sourcing", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "list", filters: next, search: q }),
+        body: JSON.stringify({ action: "list", filters, search }),
         cache: "no-store",
-        signal: active.signal,
+        signal,
       });
       const result = await response.json();
       if (!response.ok) throw Error(result.error);
-      if (!active.signal.aborted) {
-        setData(result);
-        setFilters(next);
-        setSearch(q);
-      }
-    } catch (e) {
-      if (!active.signal.aborted) setError((e as Error).message);
-    } finally {
-      if (!active.signal.aborted) setBusy(false);
-    }
+      return result as SourcingList & { canReadImages: boolean };
+    },
+    staleTime: 10 * 1000,
+  });
+  const data = sourcingQuery.data ?? { requests: [], total: 0, stats: initial.stats, staff: initial.staff };
+  const busy = sourcingQuery.isFetching;
+  const queryError = sourcingQuery.error instanceof Error ? sourcingQuery.error.message : "";
+  const canDisplayImages = sourcingQuery.data?.canReadImages ?? canReadImages;
+  function load(next: SourcingFilters, q = search) {
+    setError("");
+    setFilters(next);
+    setSearch(q);
   }
   const filtered =
       !!search ||
@@ -160,7 +166,7 @@ export function AdminSourcingList({
                 <select name="assigned" defaultValue={original.assigned}>
                   <option value="">Tất cả nhân viên</option>
                   <option value="unassigned">Chưa phân công</option>
-                  {initial.staff?.map((staff) => (
+                  {data.staff?.map((staff) => (
                     <option value={staff.id} key={staff.id}>
                       {staff.name}
                     </option>
@@ -230,10 +236,10 @@ export function AdminSourcingList({
           </span>
           <span>Trao đổi, báo giá và đồng ý được ghi nhận từ Zalo.</span>
         </div>
-        {error ? (
+        {error || queryError ? (
           <div className="sourcing-form-error" role="alert">
-            <p>{error}</p>
-            <button type="button" onClick={() => void load(filters)}>
+            <p>{error || queryError}</p>
+            <button type="button" onClick={() => void sourcingQuery.refetch()}>
               Thử lại
             </button>
           </div>
@@ -270,7 +276,7 @@ export function AdminSourcingList({
                   </td>
                   <td data-label="Linh kiện">
                     <div className="sourcing-table-component">
-                      {r.images[0] && canReadImages ? (
+                      {r.images[0] && canDisplayImages ? (
                         <Image
                           src={`/api/sourcing/images/${r.images[0].id}`}
                           alt=""

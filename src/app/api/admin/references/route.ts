@@ -5,6 +5,7 @@ import { requirePermission } from "@/lib/auth/authorization";
 import { createPrivilegedSupabase } from "@/lib/supabase/server";
 import { checkOrigin, privateHeaders, publicError, readJson, RequestError } from "@/lib/server/security";
 import { slugify } from "@/lib/admin/types";
+import { getAdminReferences } from "@/lib/admin/queries";
 
 function id(value: unknown) { return typeof value === "string" && /^[-a-f0-9]{36}$/i.test(value) ? value : null; }
 function text(value: unknown, max: number) { return typeof value === "string" ? value.trim().slice(0, max) : ""; }
@@ -13,6 +14,10 @@ function auditPayload(value: unknown): any { return value && typeof value === "o
 export async function POST(request: Request) {
   try {
     checkOrigin(request); const body = await readJson(request, 32_000); const action = text(body.action, 30); const entityId = id(body.id); const client = createPrivilegedSupabase();
+    if (action === "list") {
+      await requirePermission("products.read");
+      return NextResponse.json(await getAdminReferences(), { headers: privateHeaders });
+    }
     if (action === "category-save") {
       const context = await requirePermission("categories.manage"); const name = text(body.name, 160); const slug = slugify(text(body.slug, 160) || name); const parentId = id(body.parent_id);
       if (!name || !slug) throw new RequestError("Tên và đường dẫn danh mục là bắt buộc.");

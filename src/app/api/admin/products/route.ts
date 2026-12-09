@@ -5,6 +5,7 @@ import { requirePermission } from "@/lib/auth/authorization";
 import { createPrivilegedSupabase } from "@/lib/supabase/server";
 import { checkOrigin, privateHeaders, publicError, readJson, RequestError } from "@/lib/server/security";
 import { slugify } from "@/lib/admin/types";
+import { getAdminProducts, getAdminReferences } from "@/lib/admin/queries";
 
 function uuid(value: unknown) {
   return typeof value === "string" && /^[-a-f0-9]{36}$/i.test(value) ? value : null;
@@ -79,6 +80,22 @@ export async function POST(request: Request) {
     checkOrigin(request);
     const body = await readJson(request, 750_000);
     const action = typeof body.action === "string" ? body.action : "save";
+
+    if (action === "list") {
+      await requirePermission("products.read");
+      const filters = body.filters && typeof body.filters === "object" && !Array.isArray(body.filters)
+        ? body.filters
+        : {};
+      const [result, references] = await Promise.all([
+        getAdminProducts(filters),
+        getAdminReferences(),
+      ]);
+      return NextResponse.json({
+        ...result,
+        categories: references.categories.map(({ id, name }) => ({ id, name })),
+        brands: references.brands.map(({ id, name }) => ({ id, name })),
+      }, { headers: privateHeaders });
+    }
 
     if (action === "save") {
       const id = uuid(body.id);

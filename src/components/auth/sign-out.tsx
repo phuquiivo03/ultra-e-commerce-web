@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { createBrowserSupabase } from "@/lib/supabase/client";
+import { clearAdminCache } from "@/lib/admin/cache-events";
 
 export function SignOut({ label = "Đăng xuất" }: { label?: string }) {
   const [pending, setPending] = useState(false);
@@ -14,6 +15,7 @@ export function SignOut({ label = "Đăng xuất" }: { label?: string }) {
       try {
         const { error } = await createBrowserSupabase().auth.signOut({ scope: "local" });
         if (error) throw error;
+        clearAdminCache();
         // A document navigation discards all private React/router state, keeping the guest cart.
         window.location.replace("/");
       } catch {

@@ -37,7 +37,9 @@
     ".next-machmo-v2/types/**/*.ts",
     ".next-machmo-v2/dev/types/**/*.ts",
     ".next-machmo-v2-build/types/**/*.ts",
-    ".next-machmo-v2-build/dev/types/**/*.ts"
+    ".next-machmo-v2-build/dev/types/**/*.ts",
+    ".next-machmo-v2-admin-performance/types/**/*.ts",
+    ".next-machmo-v2-admin-performance/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

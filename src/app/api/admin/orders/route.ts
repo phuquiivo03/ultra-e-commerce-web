@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import type { Json } from "@/lib/supabase/database.types";
-import { orderContext, getOrderList } from "@/lib/admin/orders/queries";
+import { orderContext, getOrderList, orderCapabilities } from "@/lib/admin/orders/queries";
 import { parseOrderFilters, uuidPattern } from "@/lib/admin/orders/model";
 import {
   p1Errors,
@@ -53,6 +53,8 @@ export async function POST(request: Request) {
     checkOrigin(request);
     const context = await orderContext();
     const body = await readJson(request, 160000);
+    if (body.action === "capabilities")
+      return NextResponse.json(await orderCapabilities(context), { headers: privateHeaders });
     if (body.action === "bulk") {
       if (
         !["confirm", "pack"].includes(String(body.operation)) ||

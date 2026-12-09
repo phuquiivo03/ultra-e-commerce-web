@@ -22,6 +22,7 @@ import {
   type SourcingStatus,
   type SourcingDetail,
 } from "@/lib/sourcing/model";
+import { invalidateAdminCache } from "@/lib/admin/cache-events";
 async function post(body: unknown) {
   const response = await fetch("/api/admin/sourcing", {
     method: "POST",
@@ -79,6 +80,7 @@ export function AdminSourcingDetail({
         operation: pending.current.id,
       });
       setDetail(result);
+      invalidateAdminCache("sourcing");
       setOffset(0);
       setFeedback("Đã cập nhật yêu cầu.");
       pending.current = null;

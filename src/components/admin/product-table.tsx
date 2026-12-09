@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@/components/ui/icon";
 import { money, type AdminProduct } from "@/lib/admin/types";
+import { adminQueryKeys } from "@/lib/admin/query-keys";
 
 const labels = { active: "Đang bán", draft: "Bản nháp", hidden: "Đã ẩn" } as const;
 
@@ -15,15 +17,32 @@ function queryLink(current: URLSearchParams, key: string, value?: string) {
   return `/admin/products${next.toString() ? `?${next}` : ""}`;
 }
 
-export function ProductTable({ products, total, page, pageSize, stats, query, categories, brands }: { products: AdminProduct[]; total: number; page: number; pageSize: number; stats: { total: number; active: number; draft: number; lowStock: number }; query: string; categories: Array<{ id: string; name: string }>; brands: Array<{ id: string; name: string }> }) {
+type ProductListData = { products: AdminProduct[]; total: number; page: number; pageSize: number; stats: { total: number; active: number; draft: number; lowStock: number }; categories: Array<{ id: string; name: string }>; brands: Array<{ id: string; name: string }> };
+
+export function ProductTable({ query }: { query: string }) {
   const [selected, setSelected] = useState<string[]>([]);
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
   const searchParams = new URLSearchParams(query);
+  const filters = Object.fromEntries(searchParams.entries());
+  const productQuery = useQuery({
+    queryKey: adminQueryKeys.products.list(filters),
+    queryFn: async (): Promise<ProductListData> => {
+      const response = await fetch("/api/admin/products", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "list", filters }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Không thể tải danh sách sản phẩm.");
+      return data;
+    },
+    staleTime: 2 * 60 * 1000,
+  });
+  const cached = productQuery.data;
+  if (!cached) return <div className="admin-card" role={productQuery.error ? "alert" : "status"}>{productQuery.error instanceof Error ? productQuery.error.message : "Đang tải sản phẩm…"}</div>;
+  const { products, total, page, pageSize, stats, categories, brands } = cached;
   const allSelected = products.length > 0 && products.every((product) => selected.includes(product.id));
   const pages = Math.max(1, Math.ceil(total / pageSize));
-  const selectedProducts = useMemo(() => products.filter((product) => selected.includes(product.id)), [products, selected]);
+  const selectedProducts = products.filter((product) => selected.includes(product.id));
   const toggleAll = () => setSelected(allSelected ? [] : products.map((product) => product.id));
   const performRowAction = async (action: "hide" | "duplicate", id: string) => {
     if (pending || (action === "hide" && !window.confirm("Ẩn sản phẩm khỏi cửa hàng?"))) return;
@@ -32,8 +51,8 @@ export function ProductTable({ products, total, page, pageSize, stats, query, ca
       const response = await fetch("/api/admin/products", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action, id }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Không thể thực hiện thao tác.");
+      await queryClient.invalidateQueries({ queryKey: adminQueryKeys.products.all });
       if (action === "duplicate") router.push(`/admin/products/${data.id}/edit`);
-      else window.location.reload();
     } catch (error) { setMessage(error instanceof Error ? error.message : "Không thể thực hiện thao tác."); }
     finally { setPending(false); }
   };
@@ -47,7 +66,8 @@ export function ProductTable({ products, total, page, pageSize, stats, query, ca
       if (!response.ok) throw new Error(data.error ?? "Không thể cập nhật.");
       const failed = Array.isArray(data.results) ? data.results.filter((item: { ok: boolean }) => !item.ok).length : 0;
       setMessage(failed ? `Đã xử lý, ${failed} sản phẩm bị bỏ qua do chưa đủ điều kiện.` : "Đã cập nhật sản phẩm.");
-      setSelected([]); window.location.reload();
+      setSelected([]);
+      await queryClient.invalidateQueries({ queryKey: adminQueryKeys.products.all });
     } catch (error) { setMessage(error instanceof Error ? error.message : "Không thể cập nhật."); }
     finally { setPending(false); }
   };

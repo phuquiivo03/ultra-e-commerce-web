@@ -37,12 +37,17 @@ export async function POST(request: Request) {
         Array.isArray(body.filters)
       )
         throw new RequestError("Bộ lọc không hợp lệ.");
-      return NextResponse.json(
-        await sourcingAdminList(
+      const [list, images] = await Promise.all([
+        sourcingAdminList(
           ctx,
           parseSourcingFilters(body.filters as Record<string, unknown>),
           body.search.trim(),
         ),
+        ctx.client.rpc("has_permission", { p_permission: "sourcing.images.read" }),
+      ]);
+      if (images.error) throw new Error("Không thể kiểm tra quyền xem ảnh yêu cầu.");
+      return NextResponse.json(
+        { ...list, canReadImages: images.data === true },
         { headers: privateHeaders },
       );
     }

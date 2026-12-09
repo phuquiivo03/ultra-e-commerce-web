@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requireAdminPage } from "@/lib/auth/authorization";
 import type { Permission } from "@/lib/auth/permissions";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { AdminQueryProvider } from "@/components/admin/admin-query-provider";
 import "./admin.css";
 
 export const metadata: Metadata = {
@@ -48,14 +49,16 @@ export default async function AdminLayout({
         ? metadata.name
         : (user.email ?? "Quản trị viên");
   return (
-    <AdminShell
+    <AdminQueryProvider userId={user.id}>
+      <AdminShell
       allowedNavigation={allowedNavigation}
       canReadOrders={allowedNavigation.includes("/admin/orders")}
       sourcingCount={sourcingCount}
       name={name}
       email={user.email ?? ""}
-    >
-      {children}
-    </AdminShell>
+      >
+        {children}
+      </AdminShell>
+    </AdminQueryProvider>
   );
 }

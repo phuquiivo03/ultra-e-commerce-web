@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import type { Permission } from "@/lib/auth/permissions";
 import { currency } from "@/lib/format";
@@ -25,6 +26,7 @@ import {
 import { OrderActions } from "./order-actions";
 import { OrderBulkActions, OrderExportButton } from "./bulk-actions";
 import { OrderTableHead, OrderTableSkeletonRows } from "./order-table";
+import { adminQueryKeys } from "@/lib/admin/query-keys";
 
 const compactMethodLabels: Record<string, string> = {
   cod: "COD",
@@ -66,21 +68,22 @@ function OrderPaymentCell({
 export function OrderList({
   initial,
   filters,
-  capabilities,
+  reviewAfterHours,
+  capabilities: initialCapabilities,
 }: {
-  initial: OrderListResult;
+  initial?: OrderListResult;
   filters: OrderFilters;
-  capabilities: Partial<Record<Permission, boolean>>;
+  reviewAfterHours?: number | null;
+  capabilities?: Partial<Record<Permission, boolean>>;
 }) {
   const router = useRouter();
-  const [search, setSearch] = useState("");
-  const [privateResult, setPrivateResult] = useState<{
-    key: string;
-    data: OrderListResult;
-  } | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [revision, setRevision] = useState(0);
+  const queryClient = useQueryClient();
+  const cachedQueries = queryClient.getQueryCache().findAll({ queryKey: adminQueryKeys.orders.all });
+  const cachedSearch = cachedQueries
+      .filter((query) => query.queryKey[2] === "list")
+      .sort((a, b) => b.state.dataUpdatedAt - a.state.dataUpdatedAt)[0]?.queryKey[4];
+  const [search, setSearch] = useState(() => typeof cachedSearch === "string" ? cachedSearch : "");
+  const [debouncedSearch, setDebouncedSearch] = useState(() => typeof cachedSearch === "string" ? cachedSearch : "");
   const lastSearch = useRef("");
   const query = orderFilterQuery(filters);
   const key = `${query}|${search.trim()}`;
@@ -98,40 +101,34 @@ export function OrderList({
     );
   };
   useEffect(() => {
-    if (!search.trim()) return;
-    const controller = new AbortController();
-    const timer = window.setTimeout(async () => {
-      setLoading(true);
-      setError("");
-      try {
-        const result = await orderPost<OrderListResult>(
-          {
-            action: "list",
-            filters: JSON.parse(JSON.stringify(filters)),
-            search: search.trim(),
-          },
-          controller.signal,
-        );
-        setPrivateResult({ key, data: result });
-      } catch (e) {
-        if (!controller.signal.aborted)
-          setError(e instanceof Error ? e.message : "Không thể tìm kiếm.");
-      } finally {
-        if (!controller.signal.aborted) setLoading(false);
-      }
-    }, 350);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-    // query is the canonical serialized filter dependency.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, search, revision]);
-  const current = search.trim()
-    ? privateResult?.key === key
-      ? privateResult.data
-      : null
-    : initial;
+    const timer = window.setTimeout(() => setDebouncedSearch(search.trim()), 350);
+    return () => window.clearTimeout(timer);
+  }, [search]);
+  const orderQuery = useQuery({
+    queryKey: adminQueryKeys.orders.list(filters, debouncedSearch),
+    queryFn: ({ signal }) => orderPost<OrderListResult>({ action: "list", filters: JSON.parse(JSON.stringify(filters)), search: debouncedSearch }, signal),
+    initialData: initial,
+    staleTime: 10 * 1000,
+  });
+  const capabilityQuery = useQuery({
+    queryKey: adminQueryKeys.orders.capabilities,
+    queryFn: async () => {
+      const response = await fetch("/api/admin/orders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "capabilities" }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Không thể kiểm tra quyền xử lý đơn hàng.");
+      return data as Partial<Record<Permission, boolean>>;
+    },
+    initialData: initialCapabilities,
+    staleTime: 5 * 60 * 1000,
+  });
+  const capabilities = capabilityQuery.data ?? {};
+  const initialDefaults: Pick<OrderListResult, "stats" | "shippingMethods"> & { reviewAfterHours?: number | null } = {
+    stats: initial?.stats ?? { created_today: 0, new: 0, confirmed: 0, packing: 0, shipping: 0, delivered_today: 0, delivered_unknown: 0 },
+    shippingMethods: initial?.shippingMethods ?? [],
+    reviewAfterHours: initial?.reviewAfterHours ?? reviewAfterHours,
+  };
+  const error = orderQuery.error instanceof Error ? orderQuery.error.message : "";
+  const current = search.trim() && search.trim() !== debouncedSearch ? null : orderQuery.data ?? null;
   const total = current?.total ?? 0;
   const pageIds = current?.orders.map((o) => o.id) ?? [];
   const selected = selectedIds.filter((id) => pageIds.includes(id));
@@ -142,12 +139,10 @@ export function OrderList({
   }, [selected.length, pageIds.length]);
   const pages = Math.max(1, Math.ceil(total / filters.pageSize));
   const refresh = () => {
-    if (search.trim()) setRevision((v) => v + 1);
-    router.refresh();
+    void orderQuery.refetch();
   };
   const clear = () => {
     setSearch("");
-    setError("");
     router.replace("/admin/orders", { scroll: false });
   };
   const chips: Array<{ key: keyof OrderFilters; label: string }> = [
@@ -175,7 +170,7 @@ export function OrderList({
           {
             key: "shippingMethod" as const,
             label:
-              initial.shippingMethods.find(
+              initialDefaults.shippingMethods.find(
                 (s) => s.id === filters.shippingMethod,
               )?.name ?? "Vận chuyển",
           },
@@ -189,7 +184,7 @@ export function OrderList({
       ? [{ key: "metric" as const, label: metricLabels[filters.metric] }]
       : []),
   ];
-  const stats = current?.stats ?? initial.stats;
+  const stats = current?.stats ?? initialDefaults.stats;
   const statCards: Array<{
     label: string;
     count: number | null;
@@ -320,7 +315,6 @@ export function OrderList({
               onChange={(event) => {
                 const value = event.target.value;
                 setSearch(value);
-                setError("");
                 if (value !== lastSearch.current && filters.page !== 1)
                   change({ page: 1 });
                 lastSearch.current = value;
@@ -357,7 +351,7 @@ export function OrderList({
               </option>
             ))}
           </select>
-          {initial.reviewAfterHours ? (
+          {initialDefaults.reviewAfterHours ? (
             <select
               className="admin-select"
               aria-label="Rà soát chuyển khoản"
@@ -368,7 +362,7 @@ export function OrderList({
             >
               <option value="">Mọi thời điểm thanh toán</option>
               <option value="due">
-                Chuyển khoản cần rà soát · sau {initial.reviewAfterHours} giờ
+                Chuyển khoản cần rà soát · sau {initialDefaults.reviewAfterHours} giờ
               </option>
             </select>
           ) : null}
@@ -392,7 +386,7 @@ export function OrderList({
             }
           >
             <option value="">Mọi phương thức vận chuyển</option>
-            {initial.shippingMethods.map((s) => (
+            {initialDefaults.shippingMethods.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
               </option>
@@ -473,7 +467,7 @@ export function OrderList({
         ) : null}
         <div
           className="oms-table-scroll"
-          aria-busy={loading || (Boolean(search.trim()) && !current && !error)}
+          aria-busy={orderQuery.isFetching || (Boolean(search.trim()) && !current && !error)}
           role="region"
           aria-label="Bảng đơn hàng, cuộn ngang để xem thêm"
           tabIndex={0}

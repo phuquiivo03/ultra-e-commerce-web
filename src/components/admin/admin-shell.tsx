@@ -2,10 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { SourcingNewIndicator } from "@/components/admin/sourcing/new-indicator";
 import { SignOut } from "@/components/auth/sign-out";
+import { adminQueryKeys } from "@/lib/admin/query-keys";
+import { parseOrderFilters } from "@/lib/admin/orders/model";
+import { parseSourcingFilters } from "@/lib/sourcing/model";
 
 const navigation: Array<{ href: string; label: string; icon: IconName }> = [
   { href: "/admin/products", label: "Sản phẩm", icon: "box" },
@@ -18,6 +22,8 @@ const future = ["Tồn kho", "Khách hàng", "Khuyến mãi", "Bài viết", "C�
 
 export function AdminShell({ children, name, email, canReadOrders = false, sourcingCount = null, allowedNavigation }: { children: React.ReactNode; name: string; email: string; canReadOrders?: boolean; sourcingCount?: number | null; allowedNavigation?: string[] }) {
   const pathname = usePathname();
+  const queryClient = useQueryClient();
+  const prefetchTimer = useRef<number | null>(null);
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
   useEffect(() => {
@@ -34,12 +40,54 @@ export function AdminShell({ children, name, email, canReadOrders = false, sourc
   const items = canReadOrders ? [...baseNavigation, { href: "/admin/orders", label: "Đơn hàng", icon: "box" as const }] : baseNavigation;
   if (allowedNavigation?.includes("/admin/sourcing")) items.push({ href: "/admin/sourcing", label: "Yêu cầu tìm linh kiện", icon: "cpu" });
   const current = items.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
+  const prefetchOnIntent = (href: string) => {
+    if (prefetchTimer.current !== null) window.clearTimeout(prefetchTimer.current);
+    prefetchTimer.current = window.setTimeout(() => {
+      if (["/admin/categories", "/admin/brands", "/admin/spec-definitions"].includes(href)) {
+        void queryClient.prefetchQuery({
+          queryKey: adminQueryKeys.references.all,
+          queryFn: async () => {
+            const response = await fetch("/api/admin/references", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "list" }) });
+            if (!response.ok) throw new Error("Unable to prefetch admin references");
+            return response.json();
+          },
+          staleTime: 5 * 60 * 1000,
+        });
+      } else if (href === "/admin/orders" && canReadOrders) {
+        const filters = parseOrderFilters({});
+        void queryClient.prefetchQuery({
+          queryKey: adminQueryKeys.orders.list(filters, ""),
+          queryFn: async () => {
+            const response = await fetch("/api/admin/orders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "list", filters, search: "" }) });
+            if (!response.ok) throw new Error("Unable to prefetch admin orders");
+            return response.json();
+          },
+          staleTime: 10 * 1000,
+        });
+      } else if (href === "/admin/sourcing" && allowedNavigation?.includes(href)) {
+        const filters = parseSourcingFilters({});
+        void queryClient.prefetchQuery({
+          queryKey: adminQueryKeys.sourcing.list(filters, ""),
+          queryFn: async () => {
+            const response = await fetch("/api/admin/sourcing", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "list", filters, search: "" }), cache: "no-store" });
+            if (!response.ok) throw new Error("Unable to prefetch admin sourcing");
+            return response.json();
+          },
+          staleTime: 10 * 1000,
+        });
+      }
+    }, 150);
+  };
+  const cancelPrefetch = () => {
+    if (prefetchTimer.current !== null) window.clearTimeout(prefetchTimer.current);
+    prefetchTimer.current = null;
+  };
   return <div className={`admin-shell ${collapsed ? "admin-shell--collapsed" : ""}`}>
     <aside className={`admin-sidebar ${drawer ? "admin-sidebar--open" : ""}`} aria-label="Điều hướng quản trị">
       <div className="admin-sidebar__brand"><span className="admin-mark">M</span><span className="admin-sidebar__brand-text"><strong>MạchMở</strong><small>QUẢN TRỊ</small></span><button type="button" className="admin-sidebar__close" aria-label="Đóng menu" onClick={() => setDrawer(false)}><Icon name="close" size={18} /></button></div>
       <nav className="admin-nav">
         <p className="admin-nav__label">Danh mục</p>
-        {items.map((item) => <Link key={item.href} href={item.href} className={`admin-nav__item ${pathname === item.href || pathname.startsWith(`${item.href}/`) ? "is-active" : ""}`} title={collapsed ? item.label : undefined} onClick={() => setDrawer(false)}><Icon name={item.icon} size={18} /><span>{item.label}</span>{item.href === "/admin/sourcing" ? <SourcingNewIndicator initial={sourcingCount} /> : null}</Link>)}
+        {items.map((item) => <Link key={item.href} href={item.href} className={`admin-nav__item ${pathname === item.href || pathname.startsWith(`${item.href}/`) ? "is-active" : ""}`} title={collapsed ? item.label : undefined} onPointerEnter={() => prefetchOnIntent(item.href)} onFocus={() => prefetchOnIntent(item.href)} onPointerLeave={cancelPrefetch} onBlur={cancelPrefetch} onClick={() => setDrawer(false)}><Icon name={item.icon} size={18} /><span>{item.label}</span>{item.href === "/admin/sourcing" ? <SourcingNewIndicator initial={sourcingCount} /> : null}</Link>)}
         <p className="admin-nav__label admin-nav__label--future">Sắp ra mắt</p>
         {future.map((item) => <span key={item} className="admin-nav__item admin-nav__item--disabled" aria-disabled="true"><Icon name="chevron-right" size={16} /><span>{item}</span></span>)}
       </nav>
