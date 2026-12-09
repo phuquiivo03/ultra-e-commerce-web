@@ -7,6 +7,7 @@ import { Icon } from "@/components/ui/icon";
 const links = [
   { label: "Trang chủ", href: "/" },
   { label: "Sản phẩm", href: "/products" },
+  { label: "Tìm linh kiện", href: "/sourcing?source=navigation" },
   { label: "Dự án & Review", href: "/#goc-maker" },
   { label: "Thương hiệu", href: "/#thuong-hieu" },
 ];
@@ -21,7 +22,8 @@ export function PrimaryNavigation() {
           key={link.label}
           aria-current={
             (link.href === "/" && pathname === "/") ||
-            (link.href === "/products" && pathname.startsWith("/products"))
+            (link.href === "/products" && pathname.startsWith("/products")) ||
+            (link.href.startsWith("/sourcing") && pathname.startsWith("/sourcing"))
               ? "page"
               : undefined
           }

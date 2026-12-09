@@ -1,0 +1,18 @@
+{
+  "checks": [
+    "Admin permissions added; warehouse and read-only roles retain least privilege",
+    "Anonymous enumeration and direct browser insertion denied",
+    "Guest finalization is idempotent and emits one PII-free notification event",
+    "Customer A/B ownership and guest receipt scopes remain isolated",
+    "Banned staff and soft-deleted customers cannot bypass active identity checks via direct RPC",
+    "Assignment checks eligible staff and optimistic version without hidden status changes",
+    "Append-only notes deduplicate; customers and read-only staff cannot read internal notes or mutate requests",
+    "Status forward/reversal/terminal rules enforced and customer timeline contains only public milestones",
+    "Image-only identification and image ownership enforced; private images require explicit staff permission",
+    "Staged image count limit is authoritative in PostgreSQL",
+    "Expired abandoned intents cannot finalize; cleanup never claims finalized attachments",
+    "Concurrent finalization returns exactly one request",
+    "Admin search, filters, bounded pagination and aggregates use persisted data"
+  ],
+  "passed": 13
+}

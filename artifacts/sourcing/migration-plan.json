@@ -1,0 +1,28 @@
+{
+  "migrations": [
+    {
+      "migration": "20261206140726_product_sourcing_p0.sql",
+      "sha256": "d5cd883e76e7e4fbec3ba1e380e42461ab3e8d4e80e6f738a309d282ee4dd8eb",
+      "alreadyApplied": true
+    },
+    {
+      "migration": "20261206154821_sourcing_actor_hardening.sql",
+      "sha256": "bce9ef7782272efb6e003ed3e4cfd3237c5060e21fb3306206f7773ff5148fa7",
+      "alreadyApplied": false
+    }
+  ],
+  "environment": "staging",
+  "alreadyApplied": false,
+  "applied": false,
+  "rehearsedAndRolledBack": true,
+  "tables": [
+    "sourcing_notification_events",
+    "sourcing_request_activity",
+    "sourcing_request_images",
+    "sourcing_request_notes",
+    "sourcing_requests",
+    "sourcing_upload_intents"
+  ],
+  "privateBucket": true,
+  "adminPermissions": 7
+}

@@ -4,6 +4,7 @@ import { loadLocalTypeScript } from "./load-typescript.mjs";
 
 const profile = loadLocalTypeScript("src/lib/auth/profile.ts");
 const navigation = loadLocalTypeScript("src/lib/auth/navigation.ts");
+const { sourcingPermissions } = loadLocalTypeScript("src/lib/sourcing/model.ts");
 const { p1Permissions } = loadLocalTypeScript("src/lib/admin/orders/operations.ts");
 const { permissions } = loadLocalTypeScript("src/lib/auth/permissions.ts");
 
@@ -15,7 +16,7 @@ test("RBAC permission identifiers are unique and match the seeded capability set
     "products.pricing.manage", "inventory.manage", "categories.manage", "brands.manage",
     "specifications.manage", "media.manage", "roles.manage",
     "orders.read", "orders.confirm", "orders.pack", "orders.ship", "orders.complete", "orders.cancel",
-    "orders.notes.read", "orders.notes.manage", "orders.payment.manage", "orders.activity.read", ...p1Permissions,
+    "orders.notes.read", "orders.notes.manage", "orders.payment.manage", "orders.activity.read", ...p1Permissions, ...sourcingPermissions,
   ]);
 });
 

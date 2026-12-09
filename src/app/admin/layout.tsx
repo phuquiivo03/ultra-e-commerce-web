@@ -21,6 +21,7 @@ export default async function AdminLayout({
     ["/admin/brands", "brands.manage"],
     ["/admin/spec-definitions", "specifications.manage"],
     ["/admin/orders", "orders.read"],
+    ["/admin/sourcing", "sourcing.read"],
   ];
   const allowedNavigation = (
     await Promise.all(
@@ -34,6 +35,11 @@ export default async function AdminLayout({
       }),
     )
   ).filter((href): href is string => href !== null);
+  let sourcingCount: number | null = null;
+  if (allowedNavigation.includes("/admin/sourcing")) {
+    const count = await client.rpc("sourcing_new_count");
+    if (!count.error) sourcingCount = count.data;
+  }
   const metadata = user.user_metadata as Record<string, unknown>;
   const name =
     typeof metadata.full_name === "string"
@@ -45,6 +51,7 @@ export default async function AdminLayout({
     <AdminShell
       allowedNavigation={allowedNavigation}
       canReadOrders={allowedNavigation.includes("/admin/orders")}
+      sourcingCount={sourcingCount}
       name={name}
       email={user.email ?? ""}
     >

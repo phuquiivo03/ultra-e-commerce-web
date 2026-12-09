@@ -105,6 +105,7 @@ export function CategoryDrawer({
           Xem tất cả{current ? ` ${current.name}` : " danh mục"}
           <Icon name="arrow-right" size={16} />
         </Link>
+        {!current ? <Link className="category-drawer__all" href="/sourcing?source=navigation" onNavigate={onClose}><Icon name="cpu" size={19} /> Tìm linh kiện <Icon name="arrow-right" size={16} /></Link> : null}
         <ul className="category-drawer__items">
           {items.map((category) => (
             <li key={category.id}>

@@ -44,7 +44,13 @@
     "db:orders:stop-test": "node scripts/stop-order-test-db.mjs",
     "db:orders:plan": "node scripts/apply-order-migration.mjs",
     "db:orders:apply": "node scripts/apply-order-migration.mjs --apply",
-    "jobs:order-emails": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/run-order-email-worker.mjs"
+    "jobs:order-emails": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/run-order-email-worker.mjs",
+    "test:sourcing:db": "node scripts/test-sourcing-db.mjs",
+    "test:sourcing:browser": "node scripts/validate-sourcing.mjs",
+    "db:sourcing:plan": "node scripts/apply-sourcing-migration.mjs",
+    "db:sourcing:apply": "node scripts/apply-sourcing-migration.mjs --apply",
+    "jobs:sourcing-cleanup": "node scripts/cleanup-sourcing-uploads.mjs",
+    "test:sourcing:carousel": "node scripts/validate-sourcing-carousel.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

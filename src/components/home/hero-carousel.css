@@ -1,0 +1,182 @@
+.home-hero-carousel {
+  display: grid;
+  min-width: 0;
+  position: relative;
+  border-radius: 6px;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: pan-y;
+}
+.home-hero-slide {
+  grid-area: 1 / 1;
+  min-width: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.4s ease,
+    visibility 0.4s;
+}
+.home-hero-slide.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+.home-hero-slide .hero-panel {
+  height: 100%;
+}
+.home-hero-controls {
+  position: absolute;
+  z-index: 3;
+  top: 10px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  padding: 2px;
+  border: 1px solid color-mix(in srgb, var(--background) 20%, transparent);
+  border-radius: 6px;
+  background: var(--foreground);
+  color: var(--background);
+}
+.home-hero-controls button {
+  display: grid;
+  min-width: 30px;
+  height: 30px;
+  place-items: center;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border-radius: 3px;
+}
+.home-hero-controls button:hover {
+  background: color-mix(in srgb, var(--background) 15%, transparent);
+}
+.home-hero-controls button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.home-hero-dots {
+  display: flex;
+}
+.home-hero-dots button {
+  min-width: 20px;
+}
+.home-hero-dots span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--background);
+  opacity: 0.4;
+}
+.home-hero-dots button[aria-current] span {
+  width: 14px;
+  border-radius: 4px;
+  background: var(--accent);
+  opacity: 1;
+}
+.hero-panel--sourcing {
+  grid-template-columns: 1.35fr 1fr;
+}
+.hero-panel--sourcing h2 {
+  margin: 0;
+  font-size: clamp(36px, 3.2vw, 46px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.13;
+}
+.hero-panel--sourcing h2 em {
+  color: var(--accent);
+  font-style: normal;
+}
+.hero-panel--sourcing .hero-panel__description {
+  max-width: 410px;
+}
+.hero-sourcing-trust {
+  font-size: 11px;
+  margin: 10px 0 0;
+  opacity: 0.8;
+}
+.hero-sourcing-art {
+  color: var(--background);
+  min-width: 0;
+  height: 270px;
+}
+.hero-sourcing-art > .sourcing-art {
+  height: 100%;
+}
+.sourcing-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@media (max-width: 1279px) {
+  .hero-panel--sourcing h2 {
+    font-size: 36px;
+  }
+  .main-navigation__links {
+    gap: 16px;
+  }
+}
+@media (max-width: 767px) {
+  .home-hero-controls {
+    top: auto;
+    bottom: 12px;
+    right: 12px;
+  }
+  .hero-sourcing-art {
+    display: none;
+  }
+  .hero-panel--sourcing {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero-panel--sourcing h2 {
+    font-size: clamp(31px, 8.7vw, 42px);
+  }
+  .hero-sourcing-trust {
+    padding-bottom: 30px;
+  }
+  .search-sourcing {
+    gap: 10px;
+    padding: 14px;
+  }
+  .search-sourcing__icon {
+    width: 40px;
+    height: 40px;
+  }
+  .search-sourcing strong {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-hero-slide {
+    transition: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .home-hero-controls {
+    top: 8px;
+    right: 8px;
+    bottom: auto;
+  }
+  .home-hero-controls > button {
+    min-width: 26px;
+    height: 26px;
+  }
+  .home-hero-dots button {
+    min-width: 16px;
+    height: 26px;
+  }
+  .hero-sourcing-trust {
+    position: absolute;
+    left: 0;
+    bottom: -28px;
+    margin: 0;
+    padding: 0;
+    font-size: 10px;
+  }
+  .hero-panel--sourcing .hero-panel__description {
+    margin-block: 12px;
+  }
+  .hero-panel--sourcing .hero-panel__copy {
+    padding-bottom: 4px;
+  }
+}

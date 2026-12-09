@@ -1,0 +1,13 @@
+{
+  "checks": [
+    "Autoplay advances after 7.5 seconds",
+    "Hover pauses autoplay",
+    "Keyboard focus pauses autoplay",
+    "Hidden page pauses autoplay",
+    "Mobile touch swipe, original height and reduced motion work"
+  ],
+  "mobileHero": {
+    "total": 297,
+    "original": 297
+  }
+}

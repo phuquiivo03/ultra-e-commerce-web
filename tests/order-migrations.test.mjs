@@ -6,8 +6,10 @@ import {
   pendingOrderMigrations,
 } from "../scripts/database/order-migrations.mjs";
 
+// Rehearse the historical OMS upgrade against the migration set available then.
+// Later features must not be treated as already applied OMS prerequisites.
 const files = (await readdir("supabase/migrations"))
-  .filter((file) => file.endsWith(".sql"))
+  .filter((file) => file.endsWith(".sql") && file.split("_")[0] <= orderMigrationFiles.at(-1).split("_")[0])
   .sort();
 const versions = files.map((file) => file.split("_")[0]);
 const base = files

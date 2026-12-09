@@ -75,6 +75,7 @@ export default async function OrdersPage({
                 Đơn hàng của tôi
                 <Icon name="chevron-right" size={15} />
               </Link>
+              <Link href="/account/sourcing"><Icon name="cpu" size={19} />Yêu cầu tìm linh kiện</Link>
             </nav>
             <div className="orders-sidebar__support">
               <span className="orders-support-icon">

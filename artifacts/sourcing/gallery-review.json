@@ -1,0 +1,31 @@
+{
+  "multipleImages": 2,
+  "galleryNavigation": true,
+  "notes": true,
+  "assignment": true,
+  "status": "reviewing",
+  "responsive": [
+    {
+      "label": "multi-image-admin-390",
+      "width": 390,
+      "scroll": 390,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "multi-image-admin-360",
+      "width": 360,
+      "scroll": 360,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "admin-list-mobile-final",
+      "width": 390,
+      "scroll": 390,
+      "passed": true,
+      "offenders": []
+    }
+  ],
+  "browserErrors": []
+}

@@ -1,7 +1,8 @@
 import { Icon } from "@/components/ui/icon";
 import { HeaderActions } from "@/components/storefront-interactions";
 import { CategoryNavigation } from "@/components/category-navigation";
-import Form from "next/form";
+import "@/components/sourcing/search.css";
+import { HeaderSearch } from "@/components/sourcing/search";
 import Link from "next/link";
 import { storefrontCategories } from "@/lib/catalog/source";
 import { categoryTree } from "@/lib/catalog/queries";
@@ -36,22 +37,7 @@ export async function SiteHeader() {
         <div className="container masthead">
           <Brand />
 
-          <Form className="search-form" action="/products" role="search">
-            <label className="visually-hidden" htmlFor="site-search">
-              Tìm sản phẩm
-            </label>
-            <Icon name="search" size={19} />
-            <input
-              autoComplete="off"
-              id="site-search"
-              name="q"
-              placeholder="Tìm linh kiện, mã IC, SKU..."
-              type="search"
-            />
-            <button aria-label="Tìm kiếm" type="submit">
-              Tìm kiếm
-            </button>
-          </Form>
+          <HeaderSearch />
 
           <a className="masthead__contact" href="tel:02866704455">
             <span className="masthead__contact-icon">

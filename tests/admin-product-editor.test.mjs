@@ -26,6 +26,21 @@ test("default selection promotes an active variant and preserves a manually assi
   assert.equal(syncPrimaryVariantSku(normalized, "PRODUCT-001", "PRODUCT-002")[0].sku, "CUSTOM-001");
 });
 
+test("reloaded variants keep the saved default first regardless of database row order", () => {
+  const variants = [
+    { ...defaultVariant(), id: "removed", sku: "REMOVED", is_active: false, is_default: false },
+    { ...defaultVariant(), id: "extra", sku: "EXTRA", is_default: false },
+    { ...defaultVariant(), id: "primary", sku: "PRODUCT-001", stock: 7, expected_stock: 7 },
+  ];
+  const normalized = normalizeDefaultVariant(variants);
+
+  assert.deepEqual(normalized.map((variant) => variant.id), ["primary", "removed", "extra"]);
+  assert.deepEqual(normalized.map((variant) => variant.is_default), [true, false, false]);
+  assert.equal(normalized[0].expected_stock, 7);
+  assert.equal(syncPrimaryVariantSku(normalized, "PRODUCT-001", "PRODUCT-002")[0].sku, "PRODUCT-002");
+  assert.deepEqual(variants.map((variant) => variant.id), ["removed", "extra", "primary"]);
+});
+
 test("uploaded JPEG and PNG bytes are encoded as WebP before Storage upload", async () => {
   const image = sharp({ create: { width: 2, height: 3, channels: 3, background: "#e35b20" } });
   for (const source of [await image.clone().jpeg().toBuffer(), await image.clone().png().toBuffer()]) {

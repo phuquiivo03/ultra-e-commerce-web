@@ -41,6 +41,7 @@ export function AccountMenu({ customer }: { customer: CustomerDisplay | null }) 
     {open ? <div id="customer-menu" className="account-menu__panel">
       <Link href="/account/profile" onClick={() => setOpen(false)}>Thông tin tài khoản</Link>
       <Link href="/account/orders" onClick={() => setOpen(false)}>Đơn hàng của tôi</Link>
+      <Link href="/account/sourcing" onClick={() => setOpen(false)}>Yêu cầu tìm linh kiện</Link>
       <button type="button" onClick={() => { setOpen(false); openPanel("favorites"); }}>Sản phẩm yêu thích</button>
       <SignOut />
     </div> : null}

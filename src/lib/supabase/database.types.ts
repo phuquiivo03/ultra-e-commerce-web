@@ -599,6 +599,126 @@ isOneToOne: false
                   Relationships: [
 
                   ]
+                },"sourcing_notification_events": {
+                  Row: {
+                    "created_at": string,"description": string,"event_type": string,"href": string,"request_id": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description": string,"event_type"?: string,"href": string,"request_id": string,"title"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string,"event_type"?: string,"href"?: string,"request_id"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sourcing_notification_events_request_id_fkey"
+      columns: ["request_id"]
+isOneToOne: true
+      referencedRelation: "sourcing_requests"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"sourcing_request_activity": {
+                  Row: {
+                    "actor_id": string | null,"actor_name": string,"actor_type": string,"created_at": string,"event_type": string,"fingerprint": string | null,"id": string,"metadata": NonNullable<Json>,"new_status": string | null,"operation_id": string | null,"previous_status": string | null,"request_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string | null,"actor_name": string,"actor_type": string,"created_at"?: string,"event_type": string,"fingerprint"?: string | null,"id"?: string,"metadata"?: NonNullable<Json>,"new_status"?: string | null,"operation_id"?: string | null,"previous_status"?: string | null,"request_id": string
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"actor_name"?: string,"actor_type"?: string,"created_at"?: string,"event_type"?: string,"fingerprint"?: string | null,"id"?: string,"metadata"?: NonNullable<Json>,"new_status"?: string | null,"operation_id"?: string | null,"previous_status"?: string | null,"request_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sourcing_request_activity_request_id_fkey"
+      columns: ["request_id"]
+isOneToOne: false
+      referencedRelation: "sourcing_requests"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"sourcing_request_images": {
+                  Row: {
+                    "created_at": string,"file_size": number,"height": number,"id": string,"intent_id": string,"mime_type": string,"original_filename": string,"original_size": number,"request_id": string | null,"sort_order": number,"storage_path": string,"width": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"file_size": number,"height": number,"id": string,"intent_id": string,"mime_type": string,"original_filename": string,"original_size": number,"request_id"?: string | null,"sort_order"?: number,"storage_path": string,"width": number
+                  }
+                  Update: {
+                    "created_at"?: string,"file_size"?: number,"height"?: number,"id"?: string,"intent_id"?: string,"mime_type"?: string,"original_filename"?: string,"original_size"?: number,"request_id"?: string | null,"sort_order"?: number,"storage_path"?: string,"width"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sourcing_request_images_intent_id_fkey"
+      columns: ["intent_id"]
+isOneToOne: false
+      referencedRelation: "sourcing_upload_intents"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sourcing_request_images_request_id_fkey"
+      columns: ["request_id"]
+isOneToOne: false
+      referencedRelation: "sourcing_requests"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"sourcing_request_notes": {
+                  Row: {
+                    "author_id": string | null,"author_name": string,"content": string,"created_at": string,"id": string,"request_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id"?: string | null,"author_name": string,"content": string,"created_at"?: string,"id"?: string,"request_id": string
+                  }
+                  Update: {
+                    "author_id"?: string | null,"author_name"?: string,"content"?: string,"created_at"?: string,"id"?: string,"request_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sourcing_request_notes_request_id_fkey"
+      columns: ["request_id"]
+isOneToOne: false
+      referencedRelation: "sourcing_requests"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"sourcing_requests": {
+                  Row: {
+                    "additional_requirements": string,"assigned_to": string | null,"closed_at": string | null,"created_at": string,"customer_email": string,"customer_name": string,"customer_phone": string,"description": string,"estimated_budget": number | null,"id": string,"product_name": string,"quantity": number,"reference_url": string,"request_code": string,"search_query": string,"session_hash": string,"source": string,"status": string,"updated_at": string,"user_id": string | null,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "additional_requirements"?: string,"assigned_to"?: string | null,"closed_at"?: string | null,"created_at"?: string,"customer_email"?: string,"customer_name": string,"customer_phone": string,"description"?: string,"estimated_budget"?: number | null,"id"?: string,"product_name"?: string,"quantity": number,"reference_url"?: string,"request_code"?: string,"search_query"?: string,"session_hash": string,"source": string,"status"?: string,"updated_at"?: string,"user_id"?: string | null,"version"?: number
+                  }
+                  Update: {
+                    "additional_requirements"?: string,"assigned_to"?: string | null,"closed_at"?: string | null,"created_at"?: string,"customer_email"?: string,"customer_name"?: string,"customer_phone"?: string,"description"?: string,"estimated_budget"?: number | null,"id"?: string,"product_name"?: string,"quantity"?: number,"reference_url"?: string,"request_code"?: string,"search_query"?: string,"session_hash"?: string,"source"?: string,"status"?: string,"updated_at"?: string,"user_id"?: string | null,"version"?: number
+                  }
+                  Relationships: [
+
+                  ]
+                },"sourcing_upload_intents": {
+                  Row: {
+                    "cleanup_started_at": string | null,"created_at": string,"expires_at": string,"id": string,"idempotency_key": string,"payload": NonNullable<Json>,"payload_hash": string,"request_id": string | null,"session_hash": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cleanup_started_at"?: string | null,"created_at"?: string,"expires_at"?: string,"id"?: string,"idempotency_key": string,"payload": NonNullable<Json>,"payload_hash": string,"request_id"?: string | null,"session_hash": string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "cleanup_started_at"?: string | null,"created_at"?: string,"expires_at"?: string,"id"?: string,"idempotency_key"?: string,"payload"?: NonNullable<Json>,"payload_hash"?: string,"request_id"?: string | null,"session_hash"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sourcing_upload_intents_request_id_fkey"
+      columns: ["request_id"]
+isOneToOne: false
+      referencedRelation: "sourcing_requests"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"spec_definitions": {
                   Row: {
                     "allowed_values": NonNullable<Json>,"category_id": string,"data_type": string,"group_name": string | null,"id": string,"is_filterable": boolean,"is_highlighted": boolean,"is_required": boolean,"key": string,"label": string,"sort_order": number,"unit": string | null
@@ -671,6 +791,9 @@ isOneToOne: false
 "admin_mutate_order":
 { Args: { "p_action": string,"p_id": string,"p_payload": Json,"p_version": number }; Returns: Json
                            },
+"admin_mutate_sourcing":
+{ Args: { "p_action": string,"p_id": string,"p_operation": string,"p_payload": Json,"p_version": number }; Returns: Json
+                           },
 "admin_order_detail":
 { Args: { "p_id": string }; Returns: Json
                            },
@@ -695,8 +818,20 @@ isOneToOne: false
 "admin_save_product":
 { Args: { "p_expected_updated_at": string,"p_product": Json,"p_product_id": string,"p_variants": Json }; Returns: string
                            },
+"admin_sourcing_detail":
+{ Args: { "p_id": string,"p_offset"?: number }; Returns: Json
+                           },
+"admin_sourcing_image":
+{ Args: { "p_id": string }; Returns: string
+                           },
+"admin_sourcing_list":
+{ Args: { "p_filters": Json,"p_search"?: string }; Returns: Json
+                           },
 "admin_submit_order_packing":
 { Args: { "p_checks": Json,"p_id": string,"p_version": number }; Returns: Json
+                           },
+"begin_sourcing_submission":
+{ Args: { "p_hash"?: string,"p_key": string,"p_payload"?: Json,"p_session": string,"p_user"?: string }; Returns: Json
                            },
 "cancel_order":
 { Args: { "p_actor_user": string,"p_code": string,"p_proof_hash": string,"p_session_hash": string }; Returns: Json
@@ -713,6 +848,9 @@ isOneToOne: false
 "claim_order_email_jobs":
 { Args: { "p_limit"?: number,"p_max_attempts"?: number }; Returns: Json
                            },
+"claim_sourcing_cleanup":
+{ Args: Record<PropertyKey, never>; Returns: string[]
+                           },
 "complete_order_email_job":
 { Args: { "p_error": string,"p_id": string,"p_max_attempts"?: number,"p_provider_id": string,"p_retryable": boolean,"p_token": string }; Returns: boolean
                            },
@@ -721,6 +859,18 @@ isOneToOne: false
                            },
 "create_order":
 { Args: { "p_actor_user": string,"p_allow_test"?: boolean,"p_guest_proof_hash": string,"p_guest_session_hash": string,"p_payment_config"?: Json,"p_request": Json }; Returns: Json
+                           },
+"customer_sourcing_detail":
+{ Args: { "p_id": string,"p_session"?: string,"p_user"?: string }; Returns: Json
+                           },
+"customer_sourcing_image":
+{ Args: { "p_id": string,"p_session"?: string,"p_user"?: string }; Returns: string
+                           },
+"customer_sourcing_list":
+{ Args: { "p_page"?: number }; Returns: Json
+                           },
+"finalize_sourcing_submission":
+{ Args: { "p_hash"?: string,"p_images"?: (string)[],"p_intent": string,"p_session": string,"p_user"?: string }; Returns: string
                            },
 "get_order":
 { Args: { "p_actor_user": string,"p_code": string,"p_proof_hash": string,"p_session_hash": string }; Returns: Json
@@ -740,8 +890,20 @@ isOneToOne: false
 "recompute_product_stats":
 { Args: { "p_id": string }; Returns: undefined
                            },
+"remove_staged_sourcing_image":
+{ Args: { "p_image"?: string,"p_intent": string,"p_session": string,"p_user"?: string }; Returns: string
+                           },
 "report_bank_transfer":
 { Args: { "p_actor_user": string,"p_code": string,"p_proof_hash": string,"p_session_hash": string }; Returns: Json
+                           },
+"sourcing_new_count":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"sourcing_upload_context":
+{ Args: { "p_intent": string,"p_session": string,"p_user"?: string }; Returns: boolean
+                           },
+"stage_sourcing_image":
+{ Args: { "p_image"?: string,"p_intent": string,"p_max_bytes"?: number,"p_meta"?: Json,"p_session": string,"p_user"?: string }; Returns: Json
                            }
           }
           Enums: {

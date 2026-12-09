@@ -1,0 +1,22 @@
+{
+  "unitTests": 102,
+  "sourcingDatabaseGroups": 13,
+  "orderDatabaseChecks": 74,
+  "browserFlows": 12,
+  "responsiveChecks": 22,
+  "axeScans": 7,
+  "axeViolations": 0,
+  "browserErrors": 0,
+  "buildPassed": true,
+  "typecheckPassed": true,
+  "lintErrors": 0,
+  "existingLintWarnings": 2,
+  "migrationsAppliedTo": "staging",
+  "fixturesRemaining": {
+    "requests": 0,
+    "intents": 0,
+    "identities": 0
+  },
+  "cleanupScheduled": false,
+  "applicationHostDeployed": false
+}

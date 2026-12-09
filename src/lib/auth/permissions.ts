@@ -1,4 +1,5 @@
 import { p1Permissions } from "@/lib/admin/orders/operations";
+import { sourcingPermissions } from "@/lib/sourcing/model";
 export const permissions = [
   "admin.access",
   "products.read",
@@ -26,6 +27,7 @@ export const permissions = [
   "orders.payment.manage",
   "orders.activity.read",
   ...p1Permissions,
+  ...sourcingPermissions,
 ] as const;
 
 export type Permission = (typeof permissions)[number];

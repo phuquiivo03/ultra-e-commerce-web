@@ -94,7 +94,9 @@ export const defaultVariant = (): AdminVariant => ({
 export function normalizeDefaultVariant(variants: AdminVariant[]): AdminVariant[] {
   const existingDefault = variants.findIndex((variant) => variant.is_active && variant.is_default);
   const defaultIndex = existingDefault >= 0 ? existingDefault : variants.findIndex((variant) => variant.is_active);
-  return variants.map((variant, index) => ({ ...variant, is_default: index === defaultIndex }));
+  return variants
+    .map((variant, index) => ({ ...variant, is_default: index === defaultIndex }))
+    .sort((left, right) => Number(right.is_default) - Number(left.is_default));
 }
 
 export function syncPrimaryVariantSku(

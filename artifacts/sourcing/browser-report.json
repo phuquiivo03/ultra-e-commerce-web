@@ -1,0 +1,206 @@
+{
+  "checks": [
+    "Original server-rendered hero preserved; slide controls, keyboard, inert inactive content and reduced motion work",
+    "Empty autocomplete transfers editable search context",
+    "Missing identification and contacts rejected with focus on first invalid field",
+    "Guest form submits persistent private reference image; failed upload recovers without losing selected files; receipt and gallery work",
+    "Guest request and private image cannot be accessed by another browser or public Storage URL",
+    "Authenticated contact prefill and history work; request edits do not overwrite profile; cross-customer access and direct private-table reads denied",
+    "Admin search, claim, notes, status confirmation and explicit consultation persist; customer sees milestones without internal notes",
+    "Warehouse and anonymous users cannot access sourcing management",
+    "Mobile drawer sourcing link navigates and closes accessibly",
+    "A partial upload session restores fields and authorized staged images after refresh, then finalizes once",
+    "Admin detail fits all seven target widths after existing sidebar transitions settle",
+    "Search loading, error, matching-result and stale-response behavior verified with isolated transport fixtures"
+  ],
+  "responsive": [
+    {
+      "label": "home-1440",
+      "width": 1440,
+      "scroll": 1440,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "sourcing-1920",
+      "width": 1920,
+      "scroll": 1920,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "sourcing-1440",
+      "width": 1440,
+      "scroll": 1440,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "sourcing-1280",
+      "width": 1280,
+      "scroll": 1280,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "sourcing-1024",
+      "width": 1024,
+      "scroll": 1024,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "sourcing-768",
+      "width": 768,
+      "scroll": 768,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "sourcing-390",
+      "width": 390,
+      "scroll": 390,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "sourcing-360",
+      "width": 360,
+      "scroll": 360,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "admin-detail-1920",
+      "width": 1920,
+      "scroll": 1920,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "admin-detail-1440",
+      "width": 1440,
+      "scroll": 1440,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "admin-detail-1280",
+      "width": 1280,
+      "scroll": 1280,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "admin-detail-1024",
+      "width": 1024,
+      "scroll": 1024,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "admin-detail-768",
+      "width": 768,
+      "scroll": 768,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "admin-detail-360",
+      "width": 360,
+      "scroll": 360,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "admin-list-mobile",
+      "width": 390,
+      "scroll": 390,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "admin-detail-settled-1920",
+      "width": 1920,
+      "scroll": 1920,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "admin-detail-settled-1440",
+      "width": 1440,
+      "scroll": 1440,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "admin-detail-settled-1280",
+      "width": 1280,
+      "scroll": 1280,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "admin-detail-settled-1024",
+      "width": 1024,
+      "scroll": 1024,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "admin-detail-settled-768",
+      "width": 768,
+      "scroll": 768,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "admin-detail-settled-390",
+      "width": 390,
+      "scroll": 390,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "admin-detail-settled-360",
+      "width": 360,
+      "scroll": 360,
+      "passed": true,
+      "offenders": []
+    }
+  ],
+  "accessibility": [
+    {
+      "label": "mobile form",
+      "violations": []
+    },
+    {
+      "label": "success",
+      "violations": []
+    },
+    {
+      "label": "customer history",
+      "violations": []
+    },
+    {
+      "label": "admin list",
+      "violations": []
+    },
+    {
+      "label": "admin detail",
+      "violations": []
+    },
+    {
+      "label": "mobile admin detail",
+      "violations": []
+    },
+    {
+      "label": "mobile admin detail after settling",
+      "violations": []
+    }
+  ],
+  "browserErrors": [],
+  "temporaryUsers": 1,
+  "temporaryRequests": 1,
+  "continuedFrom": "browser-partial-report.json"
+}

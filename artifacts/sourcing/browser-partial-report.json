@@ -1,0 +1,427 @@
+{
+  "checks": [
+    "Original server-rendered hero preserved; slide controls, keyboard, inert inactive content and reduced motion work",
+    "Empty autocomplete transfers editable search context",
+    "Missing identification and contacts rejected with focus on first invalid field",
+    "Guest form submits persistent private reference image; failed upload recovers without losing selected files; receipt and gallery work",
+    "Guest request and private image cannot be accessed by another browser or public Storage URL",
+    "Authenticated contact prefill and history work; request edits do not overwrite profile; cross-customer access and direct private-table reads denied",
+    "Admin search, claim, notes, status confirmation and explicit consultation persist; customer sees milestones without internal notes",
+    "Warehouse and anonymous users cannot access sourcing management",
+    "Mobile drawer sourcing link navigates and closes accessibly"
+  ],
+  "responsive": [
+    {
+      "label": "home-1440",
+      "width": 1440,
+      "scroll": 1440,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "sourcing-1920",
+      "width": 1920,
+      "scroll": 1920,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "sourcing-1440",
+      "width": 1440,
+      "scroll": 1440,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "sourcing-1280",
+      "width": 1280,
+      "scroll": 1280,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "sourcing-1024",
+      "width": 1024,
+      "scroll": 1024,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "sourcing-768",
+      "width": 768,
+      "scroll": 768,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "sourcing-390",
+      "width": 390,
+      "scroll": 390,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "sourcing-360",
+      "width": 360,
+      "scroll": 360,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "admin-detail-1920",
+      "width": 1920,
+      "scroll": 1920,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "admin-detail-1440",
+      "width": 1440,
+      "scroll": 1440,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "admin-detail-1280",
+      "width": 1280,
+      "scroll": 1280,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "admin-detail-1024",
+      "width": 1024,
+      "scroll": 1024,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "admin-detail-768",
+      "width": 768,
+      "scroll": 768,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "admin-detail-390",
+      "width": 390,
+      "scroll": 514,
+      "passed": false,
+      "offenders": [
+        {
+          "tag": "DIV",
+          "cls": "admin-breadcrumb",
+          "rect": {
+            "x": 337.1875,
+            "y": 0,
+            "width": 85.296875,
+            "height": 90,
+            "top": 0,
+            "right": 422.484375,
+            "bottom": 90,
+            "left": 337.1875
+          },
+          "position": "static",
+          "overflow": "visible"
+        },
+        {
+          "tag": "STRONG",
+          "cls": "",
+          "rect": {
+            "x": 387.09375,
+            "y": 0,
+            "width": 35.390625,
+            "height": 90,
+            "top": 0,
+            "right": 422.484375,
+            "bottom": 90,
+            "left": 387.09375
+          },
+          "position": "static",
+          "overflow": "visible"
+        },
+        {
+          "tag": "DIV",
+          "cls": "admin-header__account",
+          "rect": {
+            "x": 442.484375,
+            "y": 28,
+            "width": 72,
+            "height": 34,
+            "top": 28,
+            "right": 514.484375,
+            "bottom": 62,
+            "left": 442.484375
+          },
+          "position": "static",
+          "overflow": "visible"
+        },
+        {
+          "tag": "SPAN",
+          "cls": "admin-avatar",
+          "rect": {
+            "x": 442.484375,
+            "y": 28,
+            "width": 34,
+            "height": 34,
+            "top": 28,
+            "right": 476.484375,
+            "bottom": 62,
+            "left": 442.484375
+          },
+          "position": "static",
+          "overflow": "visible"
+        },
+        {
+          "tag": "DETAILS",
+          "cls": "admin-account-menu",
+          "rect": {
+            "x": 486.484375,
+            "y": 31,
+            "width": 28,
+            "height": 28,
+            "top": 31,
+            "right": 514.484375,
+            "bottom": 59,
+            "left": 486.484375
+          },
+          "position": "relative",
+          "overflow": "visible"
+        },
+        {
+          "tag": "SUMMARY",
+          "cls": "",
+          "rect": {
+            "x": 486.484375,
+            "y": 31,
+            "width": 28,
+            "height": 28,
+            "top": 31,
+            "right": 514.484375,
+            "bottom": 59,
+            "left": 486.484375
+          },
+          "position": "static",
+          "overflow": "visible"
+        },
+        {
+          "tag": "svg",
+          "cls": "[object SVGAnimatedString]",
+          "rect": {
+            "x": 492.984375,
+            "y": 37.5,
+            "width": 15,
+            "height": 15,
+            "top": 37.5,
+            "right": 507.984375,
+            "bottom": 52.5,
+            "left": 492.984375
+          },
+          "position": "static",
+          "overflow": "hidden"
+        },
+        {
+          "tag": "path",
+          "cls": "[object SVGAnimatedString]",
+          "rect": {
+            "x": 496.734375,
+            "y": 43.125,
+            "width": 7.5,
+            "height": 3.75,
+            "top": 43.125,
+            "right": 504.234375,
+            "bottom": 46.875,
+            "left": 496.734375
+          },
+          "position": "static",
+          "overflow": "visible"
+        },
+        {
+          "tag": "DIV",
+          "cls": "admin-account-menu__panel",
+          "rect": {
+            "x": 294.484375,
+            "y": 93,
+            "width": 220,
+            "height": 167.5,
+            "top": 93,
+            "right": 514.484375,
+            "bottom": 260.5,
+            "left": 294.484375
+          },
+          "position": "absolute",
+          "overflow": "visible"
+        },
+        {
+          "tag": "STRONG",
+          "cls": "",
+          "rect": {
+            "x": 309.484375,
+            "y": 108,
+            "width": 190,
+            "height": 18,
+            "top": 108,
+            "right": 499.484375,
+            "bottom": 126,
+            "left": 309.484375
+          },
+          "position": "static",
+          "overflow": "visible"
+        },
+        {
+          "tag": "SPAN",
+          "cls": "",
+          "rect": {
+            "x": 309.484375,
+            "y": 130,
+            "width": 190,
+            "height": 49.5,
+            "top": 130,
+            "right": 499.484375,
+            "bottom": 179.5,
+            "left": 309.484375
+          },
+          "position": "static",
+          "overflow": "hidden"
+        },
+        {
+          "tag": "DIV",
+          "cls": "sign-out-control",
+          "rect": {
+            "x": 309.484375,
+            "y": 191.5,
+            "width": 190,
+            "height": 54,
+            "top": 191.5,
+            "right": 499.484375,
+            "bottom": 245.5,
+            "left": 309.484375
+          },
+          "position": "static",
+          "overflow": "visible"
+        },
+        {
+          "tag": "DIV",
+          "cls": "",
+          "rect": {
+            "x": 290,
+            "y": -5638,
+            "width": 187.03125,
+            "height": 240.5,
+            "top": -5638,
+            "right": 477.03125,
+            "bottom": -5397.5,
+            "left": 290
+          },
+          "position": "static",
+          "overflow": "visible"
+        },
+        {
+          "tag": "A",
+          "cls": "sourcing-back",
+          "rect": {
+            "x": 290,
+            "y": -5638,
+            "width": 187.03125,
+            "height": 18,
+            "top": -5638,
+            "right": 477.03125,
+            "bottom": -5620,
+            "left": 290
+          },
+          "position": "static",
+          "overflow": "visible"
+        },
+        {
+          "tag": "P",
+          "cls": "sourcing-eyebrow",
+          "rect": {
+            "x": 290,
+            "y": -5602,
+            "width": 187.03125,
+            "height": 36,
+            "top": -5602,
+            "right": 477.03125,
+            "bottom": -5566,
+            "left": 290
+          },
+          "position": "static",
+          "overflow": "visible"
+        },
+        {
+          "tag": "H1",
+          "cls": "",
+          "rect": {
+            "x": 290,
+            "y": -5560,
+            "width": 187.03125,
+            "height": 134.5,
+            "top": -5560,
+            "right": 477.03125,
+            "bottom": -5425.5,
+            "left": 290
+          },
+          "position": "static",
+          "overflow": "visible"
+        },
+        {
+          "tag": "P",
+          "cls": "",
+          "rect": {
+            "x": 290,
+            "y": -5419.5,
+            "width": 187.03125,
+            "height": 18,
+            "top": -5419.5,
+            "right": 477.03125,
+            "bottom": -5401.5,
+            "left": 290
+          },
+          "position": "static",
+          "overflow": "visible"
+        }
+      ]
+    },
+    {
+      "label": "admin-detail-360",
+      "width": 360,
+      "scroll": 360,
+      "passed": true,
+      "offenders": []
+    },
+    {
+      "label": "admin-list-mobile",
+      "width": 390,
+      "scroll": 390,
+      "passed": true,
+      "offenders": []
+    }
+  ],
+  "accessibility": [
+    {
+      "label": "mobile form",
+      "violations": []
+    },
+    {
+      "label": "success",
+      "violations": []
+    },
+    {
+      "label": "customer history",
+      "violations": []
+    },
+    {
+      "label": "admin list",
+      "violations": []
+    },
+    {
+      "label": "admin detail",
+      "violations": []
+    },
+    {
+      "label": "mobile admin detail",
+      "violations": []
+    }
+  ],
+  "browserErrors": []
+}

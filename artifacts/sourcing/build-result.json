@@ -1,0 +1,6 @@
+{
+  "command": "MACHMO_DIST_DIR=.next-machmo-v2-sourcing-build npm run build",
+  "passed": true,
+  "compiler": "Next.js 16.4.6",
+  "productionHostDeployed": false
+}

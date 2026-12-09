@@ -30,6 +30,7 @@ type ProductIllustrationProps = {
   compact?: boolean;
   label?: string;
   placeholder?: boolean;
+  priority?: boolean;
 };
 
 export function ProductIllustration({
@@ -38,6 +39,7 @@ export function ProductIllustration({
   compact = false,
   label,
   placeholder = false,
+  priority = false,
 }: ProductIllustrationProps) {
   return (
     <div
@@ -50,6 +52,7 @@ export function ProductIllustration({
           alt=""
           className="product-art__image"
           fill
+          preload={priority}
           sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"
           src={image}
         />

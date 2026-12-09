@@ -14,6 +14,7 @@ export default async function Profile() {
       <p>Quản lý thông tin liên hệ và địa chỉ nhận hàng mặc định.</p>
       <CustomerIdentity customer={customerDisplay(customer)} />
       <p className="profile-orders-link"><Link className="text-link" href="/account/orders">Xem đơn hàng của tôi →</Link></p>
+      <p className="profile-orders-link"><Link className="text-link" href="/account/sourcing">Yêu cầu tìm linh kiện của tôi →</Link></p>
       <ProfileForm initialValues={{ full_name: customer.profile!.full_name!, phone: customer.profile!.phone!, address: customer.profile!.address! }} />
       <div className="auth-switch"><SignOut /></div>
     </section>
