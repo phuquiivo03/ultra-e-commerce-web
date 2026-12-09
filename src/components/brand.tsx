@@ -1,9 +1,15 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
+import Image from "next/image";
 
 export function Brand() {
   return <Link className="brand" href="/" aria-label="MạchMở — Trang chủ">
-    <span className="brand__mark"><Icon name="cpu" size={25} strokeWidth={1.7} /></span>
-    <span className="brand__copy"><strong>Mạch<span>Ultra</span></strong><small>LINH KIỆN & ROBOTICS</small></span>
+    <Image
+      src="/logo.svg"
+      alt="MạchMở"
+      width={360}
+      height={240}
+      style={{ width: '120px', height: 'auto' }}
+    />
   </Link>;
 }
