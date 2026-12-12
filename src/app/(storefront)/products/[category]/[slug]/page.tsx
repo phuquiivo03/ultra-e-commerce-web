@@ -98,7 +98,7 @@ export default async function ProductDetailPage({ params }: Props) {
         support={<ProductSupportCard />}
         afterTechnical={
           <>
-            <ProductReviews reviews={product.reviews} />
+            {/* <ProductReviews reviews={product.reviews} /> */}
             <ProductQuestions product={product} />
           </>
         }

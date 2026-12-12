@@ -92,7 +92,7 @@ export function sectionLinks(product: ProductDetail, content: ProductContent) {
     ...(product.tutorials?.length
       ? [{ id: "huong-dan", label: "Hướng dẫn" }]
       : []),
-    { id: "danh-gia", label: "Đánh giá" },
+    // { id: "danh-gia", label: "Đánh giá" },
     ...(product.questions?.length ? [{ id: "hoi-dap", label: "Hỏi đáp" }] : []),
   ];
 }

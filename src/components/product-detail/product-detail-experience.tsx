@@ -212,7 +212,7 @@ export function ProductDetailExperience({
             ) : (
               <span>Chọn cấu hình để xem SKU.</span>
             )}
-            {product.reviews?.length ? (
+            {/* {product.reviews?.length ? (
               <a href="#danh-gia">
                 ★{" "}
                 {(
@@ -225,7 +225,7 @@ export function ProductDetailExperience({
               </a>
             ) : (
               <a href="#danh-gia">Chưa có đánh giá</a>
-            )}
+            )} */}
           </div>
           <div className="pdp-price-block">
             <div className="pdp-price">

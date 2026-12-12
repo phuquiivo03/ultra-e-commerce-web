@@ -9,7 +9,7 @@ Trang chủ là cửa hàng điện tử chuyên về linh kiện, thiết bị 
 ## Cấu trúc trang theo thứ tự
 
 1. **Thanh tiện ích đầu trang** — tìm kiếm sản phẩm/bài viết, truy cập tài khoản, yêu thích, so sánh và liên hệ.
-2. **Điều hướng chính** — nhóm Sản phẩm, Dự án & Review, thông tin cửa hàng/chính sách và menu danh mục nhiều cấp. Các nhóm nổi bật gồm Arduino, máy tính nhúng, STEM & Robotics, kit phát triển, cảm biến, module chức năng, RF, robot DIY, phụ kiện và dụng cụ.
+2. **Điều hướng chính** — nhóm Sản phẩm, Đề tài theo đồ án, thông tin cửa hàng/chính sách và menu danh mục nhiều cấp. Các nhóm nổi bật gồm Arduino, máy tính nhúng, STEM & Robotics, kit phát triển, cảm biến, module chức năng, RF, robot DIY, phụ kiện và dụng cụ.
 3. **Thông điệp giới thiệu cửa hàng** — định vị cửa hàng về mạch lập trình, module, cảm biến, mạch điều khiển và linh kiện chế tạo robot.
 4. **Dải lợi ích dịch vụ** — giao hàng nhanh, tư vấn chuyên nghiệp, sản phẩm chất lượng và thanh toán linh hoạt.
 5. **Sản phẩm mới** — lưới sản phẩm có ảnh, tên dài theo thông số/model, giá và thao tác yêu thích/so sánh; đây là vùng nội dung mua sắm chính.

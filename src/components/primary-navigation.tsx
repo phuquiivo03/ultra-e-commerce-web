@@ -8,7 +8,7 @@ const links = [
   { label: "Trang chủ", href: "/" },
   { label: "Sản phẩm", href: "/products" },
   { label: "Tìm linh kiện", href: "/sourcing?source=navigation" },
-  { label: "Dự án & Review", href: "/#goc-maker" },
+  { label: "Đề tài theo đồ án", href: "/#goc-maker" },
   { label: "Thương hiệu", href: "/#thuong-hieu" },
 ];
 
