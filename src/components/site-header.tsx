@@ -18,14 +18,7 @@ export async function SiteHeader() {
       <header className="site-header" id="top">
         <div className="utility-bar">
           <div className="container utility-bar__inner">
-            <p>
-              {/* <span className="utility-bar__dot" /> */}
-              Linh kiện cho dự án của bạn
-              <span className="utility-bar__extra">
-                {" "}
-                · Hỗ trợ kỹ thuật: 0868686868
-              </span>
-            </p>
+            <div className=""></div>
             <div className="utility-bar__links">
               <a href="#footer">Trợ giúp</a>
               <Link href={customer ? "/account/orders" : "/track-order"}>{customer ? "Đơn hàng của tôi" : "Theo dõi đơn hàng"}</Link>

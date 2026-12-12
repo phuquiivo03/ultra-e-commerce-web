@@ -315,17 +315,17 @@
   --oms-status-color: var(--warning, var(--accent));
 }
 .oms-badge--compact.oms-badge--confirmed {
-  --oms-status-color: var(--primary);
+  --oms-status-color: var(--info);
 }
 .oms-badge--compact.oms-badge--packing {
   --oms-status-color: color-mix(
     in srgb,
-    var(--primary) 60%,
+    var(--info) 60%,
     var(--destructive, #b91c1c)
   );
 }
 .oms-badge--compact.oms-badge--shipping {
-  --oms-status-color: color-mix(in srgb, var(--primary) 30%, var(--secondary));
+  --oms-status-color: color-mix(in srgb, var(--info) 30%, var(--secondary));
 }
 .oms-badge--compact.oms-badge--delivered {
   --oms-status-color: var(--success, #166534);
@@ -635,9 +635,9 @@
   font-size: 11px;
 }
 .oms-milestones li.is-complete > span {
-  color: var(--foreground);
-  background: var(--primary);
-  border-color: var(--primary);
+  color: var(--on-primary);
+  background: var(--info);
+  border-color: var(--info);
 }
 .oms-milestones li.is-complete strong {
   color: var(--foreground);

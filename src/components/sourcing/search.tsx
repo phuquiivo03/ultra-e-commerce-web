@@ -98,7 +98,6 @@ export function HeaderSearch() {
       <label className="visually-hidden" htmlFor="site-search">
         Tìm sản phẩm
       </label>
-      <Icon name="search" size={19} />
       <input
         id="site-search"
         name="q"
@@ -116,7 +115,7 @@ export function HeaderSearch() {
         aria-controls={visible ? "site-search-results" : undefined}
       />
       <button aria-label="Tìm kiếm" type="submit">
-        Tìm kiếm
+        <Icon name="search" size={19} />
       </button>
       {visible ? (
         <div

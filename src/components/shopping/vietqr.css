@@ -19,7 +19,7 @@
   gap: 8px;
 }
 .vietqr-amount strong {
-  font-size: 28px;
+  font-size: var(--font-size-x-large);
   color: var(--primary);
 }
 .vietqr-image {
@@ -73,14 +73,14 @@
   flex-shrink: 0;
   border-radius: 50%;
   background: var(--muted);
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
 }
 .vietqr-instructions p {
   margin: 0;
 }
 .vietqr-instructions--compact {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  font-size: 12px;
+  font-size: var(--font-size-medium);
 }
 .vietqr-instructions--compact li {
   flex-wrap: wrap;
@@ -110,7 +110,7 @@
 }
 .vietqr-progress li[data-complete="true"] {
   color: var(--foreground);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 .vietqr-progress li[data-complete="true"] svg {
   color: var(--primary);

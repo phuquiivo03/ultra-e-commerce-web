@@ -83,7 +83,7 @@ export function HomepageHeroCarousel({ slides }: { slides: HeroSlide[] }) {
           {slide.content}
         </div>
       ))}
-      <div className="home-hero-controls">
+      {/* <div className="home-hero-controls">
         <button
           type="button"
           aria-label="Trang chiếu trước"
@@ -129,7 +129,7 @@ export function HomepageHeroCarousel({ slides }: { slides: HeroSlide[] }) {
         >
           {paused || reduced ? <Play size={14} /> : <Pause size={14} />}
         </button>
-      </div>
+      </div> */}
       <span
         className="visually-hidden"
         aria-live={paused || focused || reduced ? "polite" : "off"}
