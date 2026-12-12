@@ -388,7 +388,7 @@ summary:focus-visible {
   flex: 1;
   overflow-x: auto;
 }
-.main-navigation__links a,
+.main-navigation__links > :is(a, button),
 .main-navigation__help {
   position: relative;
   display: flex;
@@ -399,7 +399,7 @@ summary:focus-visible {
   font-weight: var(--font-weight-semibold);
   white-space: nowrap;
 }
-.main-navigation__links a::after,
+.main-navigation__links > :is(a, button)::after,
 .main-navigation__help::after {
   content: "";
   position: absolute;
@@ -410,14 +410,14 @@ summary:focus-visible {
   transform-origin: center;
   transition: transform 200ms ease;
 }
-.main-navigation__links a:hover,
-.main-navigation__links a:focus-visible,
+.main-navigation__links > :is(a, button):hover,
+.main-navigation__links > :is(a, button):focus-visible,
 .main-navigation__help:hover,
 .main-navigation__help:focus-visible {
   color: var(--link);
 }
-.main-navigation__links a:hover::after,
-.main-navigation__links a:focus-visible::after,
+.main-navigation__links > :is(a, button):hover::after,
+.main-navigation__links > :is(a, button):focus-visible::after,
 .main-navigation__links a[aria-current="page"]::after,
 .main-navigation__help:hover::after,
 .main-navigation__help:focus-visible::after {
@@ -2237,7 +2237,7 @@ summary:focus-visible {
     overflow-x: auto;
     border-top: 1px solid var(--border);
   }
-  .main-navigation__links a {
+  .main-navigation__links > :is(a, button) {
     min-height: 36px;
     font-size: var(--font-size-medium);
     font-weight: var(--font-weight-semibold);
