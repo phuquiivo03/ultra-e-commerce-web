@@ -62,7 +62,6 @@ export function MobileFilterDrawer({
           definitions={definitions}
           counts={serverCounts ?? counts}
           onChange={setDraft}
-          draftMode
         />
       </div>
       <div className="catalog-filter-drawer__footer">

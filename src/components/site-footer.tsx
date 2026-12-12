@@ -1,16 +1,7 @@
 import { Icon } from "@/components/ui/icon";
+import Image from "next/image";
 
 const footerGroups = [
-  {
-    title: "Khám phá",
-    links: [
-      "Sản phẩm mới",
-      "Mạch phát triển",
-      "Cảm biến",
-      "Robot & STEM",
-      "Thiết bị đo",
-    ],
-  },
   {
     title: "Hỗ trợ",
     links: [
@@ -22,12 +13,11 @@ const footerGroups = [
     ],
   },
   {
-    title: "Về Mạch Ultra",
+    title: "Thông tin liên hệ",
     links: [
-      "Câu chuyện của chúng tôi",
-      "Góc Maker",
-      "Đối tác thương hiệu",
-      "Tuyển dụng",
+      "Địa chỉ: Lê Thị Kỉnh, Nhà Bè, TP.HCM",
+      "Hotline: 086868686",
+      "Zalo hỗ trợ: link...",
     ],
   },
 ];
@@ -38,26 +28,17 @@ export function SiteFooter() {
       <div className="container site-footer__main">
         <div className="site-footer__about">
           <a className="brand brand--footer" href="#top">
-            <span className="brand__mark">
-              <Icon name="cpu" size={25} strokeWidth={1.7} />
-            </span>
-            <span className="brand__copy">
-              <strong>
-                Mạch<span>Ultra</span>
-              </strong>
-              <small>LINH KIỆN & ROBOTICS</small>
-            </span>
+            <Image src={"/logo.svg"}  alt="logo" width={120} height={80}/>
           </a>
           <p>
-            Một nơi dành cho những người thích mày mò, kết nối và tạo ra điều
-            mới từ những mạch điện nhỏ.
+            Nơi chuyên cung cấp bo mạch lập trình, máy tính nhúng, mô-đun, cảm biến, linh kiện điện tử và thiết bị robot cho các dự án học tập, nghiên cứu và tự chế tạo.
           </p>
-          <a className="footer-contact" href="mailto:dienpromax@no1.ultra">
+          {/* <a className="footer-contact" href="mailto:dienpromax@no1.ultra">
             <Icon name="headphones" size={18} /> linkkienpromax@no1.ultra
           </a>
           <a className="footer-contact" href="tel:0868686868">
             <Icon name="map-pin" size={18} /> TP. Hồ Chí Minh, Việt Nam
-          </a>
+          </a> */}
         </div>
         {footerGroups.map((group) => (
           <div className="footer-links" key={group.title}>
@@ -69,7 +50,7 @@ export function SiteFooter() {
             ))}
           </div>
         ))}
-        <div className="site-footer__social">
+        {/* <div className="site-footer__social">
           <h2>Theo dõi hành trình</h2>
           <p>Chia sẻ dự án và khám phá cảm hứng mới cùng cộng đồng Mạch Mở.</p>
           <div className="social-links">
@@ -83,10 +64,10 @@ export function SiteFooter() {
               ▶
             </a>
           </div>
-        </div>
+        </div> */}
       </div>
       <div className="container site-footer__bottom">
-        <p>© 2026 Mạch Ultra. Dành cho những f**king shit ideas.</p>
+        <p>© 2026 VOLT Store - Vietnam Open  Lab & Tech</p>
         <div>
           <a href="#footer">Chính sách bảo mật</a>
           <a href="#footer">Điều khoản sử dụng</a>

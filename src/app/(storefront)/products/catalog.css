@@ -276,17 +276,9 @@
 .catalog-price-inputs > span {
   padding-block: 9px;
 }
-.catalog-price-apply {
+.catalog-filter-apply {
   width: 100%;
-  min-height: 34px;
   margin-top: 8px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: var(--muted);
-  font-size: var(--font-size-small);
-}
-.catalog-price-apply:hover {
-  border-color: var(--primary);
 }
 .catalog-field-error {
   margin: 8px 0 0;

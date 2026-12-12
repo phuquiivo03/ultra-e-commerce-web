@@ -26,13 +26,13 @@ export async function CatalogPage({
           { label: category.name },
         ]}
       />
-      <CollectionBanner
+      {/* <CollectionBanner
         id="catalog-title"
         eyebrow={category.eyebrow}
         title="Khám phá"
         highlight={`${category.id === "all" ? "linh kiện" : category.name}.`}
         description={category.description}
-      />
+      /> */}
       <CatalogClient
         key={category.id}
         category={category}

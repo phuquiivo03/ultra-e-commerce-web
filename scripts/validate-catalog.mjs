@@ -71,6 +71,8 @@ async function axe(page, name) {
   assert.deepEqual(violations, [], name);
 }
 const sidebar = (page) => page.locator(".catalog-desktop-filters");
+const applyFilters = (page) =>
+  sidebar(page).getByRole("button", { name: "Lọc", exact: true }).click();
 const brand = (container, value) =>
   container
     .getByRole("group", { name: "Thương hiệu", exact: true })
@@ -105,15 +107,21 @@ try {
     await axe(page, "Desktop Arduino");
   });
   await run(
-    "Multiple brands use OR; stock and technical filters use AND",
+    "Filters wait for apply; brands use OR and stock/technical filters use AND",
     async () => {
+      const before = page.url();
       await brand(sidebar(page), "Arduino").check();
-      await total(page, 11);
       await brand(sidebar(page), "MakerEdu").check();
+      await total(page, 28);
+      assert.equal(page.url(), before);
+      await applyFilters(page);
       await total(page, 14);
       await sidebar(page)
         .getByRole("checkbox", { name: /Chỉ hiển thị/ })
         .check();
+      await total(page, 14);
+      assert.ok(!new URL(page.url()).searchParams.has("stock"));
+      await applyFilters(page);
       await total(
         page,
         logic.filterCatalogProducts(arduino, {
@@ -139,6 +147,8 @@ try {
         .getByRole("button", { name: /Xem thêm/ })
         .click();
       await group.getByRole("checkbox", { name: /^RA4M1/ }).check();
+      await total(page, 28);
+      await applyFilters(page);
       await total(page, 2);
       assert.match(page.url(), /mcu=RA4M1/);
       await page
@@ -154,15 +164,16 @@ try {
         max = sidebar(page).getByLabel("Đến (₫)", { exact: true });
       await min.fill("500000");
       await max.fill("100000");
-      await sidebar(page)
-        .getByRole("button", { name: "Áp dụng khoảng giá", exact: true })
-        .click();
+      assert.ok(
+        await sidebar(page)
+          .getByRole("button", { name: "Lọc", exact: true })
+          .isDisabled(),
+      );
       assert.ok(await sidebar(page).getByRole("alert").isVisible());
       assert.ok(!new URL(page.url()).searchParams.has("min"));
       await max.fill("1000000");
-      await sidebar(page)
-        .getByRole("button", { name: "Áp dụng khoảng giá", exact: true })
-        .click();
+      await total(page, 28);
+      await applyFilters(page);
       await total(page, 7);
       await page.getByRole("button", { name: /^Bỏ lọc 500/ }).click();
       await total(page, 28);
@@ -172,8 +183,12 @@ try {
         exact: true,
       });
       await group.getByRole("checkbox", { name: /^Dưới 100/ }).check();
+      await total(page, 28);
+      await applyFilters(page);
       await total(page, 7);
       await group.getByRole("checkbox", { name: /^100.000/ }).check();
+      await total(page, 7);
+      await applyFilters(page);
       await total(page, 14);
       await page
         .getByRole("button", { name: "Xóa tất cả bộ lọc", exact: true })

@@ -66,48 +66,22 @@ function FilterGroup({
   );
 }
 
-function PriceRangeForm({
+function PriceRangeFields({
   filters,
   onChange,
-  draftMode,
 }: {
   filters: CatalogFilters;
   onChange: (filters: CatalogFilters) => void;
-  draftMode: boolean;
 }) {
   const id = useId();
-  const [min, setMin] = useState(filters.minPrice);
-  const [max, setMax] = useState(filters.maxPrice);
-  const [submitted, setSubmitted] = useState(false);
-  const minValue = draftMode ? filters.minPrice : min;
-  const maxValue = draftMode ? filters.maxPrice : max;
-  const error = validatePriceRange(minValue, maxValue);
+  const error = validatePriceRange(filters.minPrice, filters.maxPrice);
   function changePrice(key: "minPrice" | "maxPrice", value: string) {
-    if (draftMode) {
-      const selected = { ...filters.selected };
-      delete selected.price;
-      onChange({ ...filters, selected, [key]: value });
-    } else if (key === "minPrice") setMin(value);
-    else setMax(value);
+    const selected = { ...filters.selected };
+    delete selected.price;
+    onChange({ ...filters, selected, [key]: value });
   }
   return (
-    <form
-      className="catalog-price-form"
-      noValidate
-      onSubmit={(event) => {
-        event.preventDefault();
-        setSubmitted(true);
-        if (error) return;
-        const selected = { ...filters.selected };
-        delete selected.price;
-        onChange({
-          ...filters,
-          selected,
-          minPrice: minValue,
-          maxPrice: maxValue,
-        });
-      }}
-    >
+    <div className="catalog-price-form">
       <div className="catalog-price-inputs">
         <label htmlFor={`${id}-min`}>
           Từ (₫)
@@ -118,11 +92,10 @@ function PriceRangeForm({
             min="0"
             step="1"
             placeholder="0"
-            value={minValue}
+            value={filters.minPrice}
             onChange={(event) => changePrice("minPrice", event.target.value)}
-            aria-describedby={
-              error && (submitted || draftMode) ? `${id}-error` : undefined
-            }
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? `${id}-error` : undefined}
           />
         </label>
         <span aria-hidden="true">–</span>
@@ -135,25 +108,19 @@ function PriceRangeForm({
             min="0"
             step="1"
             placeholder="Không giới hạn"
-            value={maxValue}
+            value={filters.maxPrice}
             onChange={(event) => changePrice("maxPrice", event.target.value)}
-            aria-describedby={
-              error && (submitted || draftMode) ? `${id}-error` : undefined
-            }
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? `${id}-error` : undefined}
           />
         </label>
       </div>
-      {error && (submitted || draftMode) ? (
+      {error ? (
         <p className="catalog-field-error" id={`${id}-error`} role="alert">
           {error}
         </p>
       ) : null}
-      {!draftMode ? (
-        <button className="catalog-price-apply" type="submit">
-          Áp dụng khoảng giá
-        </button>
-      ) : null}
-    </form>
+    </div>
   );
 }
 
@@ -162,66 +129,75 @@ export function ProductFilterSidebar({
   definitions,
   counts,
   onChange,
-  draftMode = false,
+  onApply,
 }: {
   filters: CatalogFilters;
   definitions: FilterDefinition[];
   counts: Record<string, Record<string, number>>;
   onChange: (filters: CatalogFilters) => void;
-  draftMode?: boolean;
+  onApply?: () => void;
 }) {
   const id = useId();
+  const error = validatePriceRange(filters.minPrice, filters.maxPrice);
   return (
     <aside className="catalog-filters" aria-labelledby={id}>
-      <div className="catalog-filters__heading">
-        <h2 id={id}>
-          <Icon name="sliders" size={17} />
-          Bộ lọc sản phẩm
-        </h2>
-        <button
-          className="catalog-link-button"
-          disabled={!countCatalogFilters(filters)}
-          onClick={() => onChange(emptyCatalogFilters())}
-          type="button"
-        >
-          Xóa tất cả
-        </button>
-      </div>
-      <label className="catalog-filter-option catalog-stock-filter">
-        <input
-          type="checkbox"
-          checked={filters.inStock}
-          onChange={(event) =>
-            onChange({ ...filters, inStock: event.target.checked })
-          }
-        />
-        <span>Chỉ hiển thị sản phẩm còn hàng</span>
-      </label>
-      {definitions.map((definition) => (
-        <div key={definition.key}>
-          <FilterGroup
-            definition={definition}
-            selected={filters.selected[definition.key] ?? []}
-            counts={counts[definition.key] ?? {}}
-            onToggle={(value) =>
-              onChange(toggleCatalogFilter(filters, definition.key, value))
-            }
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!error) onApply?.();
+        }}
+      >
+        <div className="catalog-filters__heading">
+          <h2 id={id}>
+            <Icon name="sliders" size={17} />
+            Bộ lọc sản phẩm
+          </h2>
+          <button
+            className="catalog-link-button"
+            disabled={!countCatalogFilters(filters)}
+            onClick={() => onChange(emptyCatalogFilters())}
+            type="button"
           >
-            {definition.key === "price" ? (
-              <PriceRangeForm
-                key={
-                  draftMode
-                    ? "draft"
-                    : `${filters.minPrice}:${filters.maxPrice}`
-                }
-                filters={filters}
-                onChange={onChange}
-                draftMode={draftMode}
-              />
-            ) : null}
-          </FilterGroup>
+            Xóa tất cả
+          </button>
         </div>
-      ))}
+        <label className="catalog-filter-option catalog-stock-filter">
+          <input
+            type="checkbox"
+            checked={filters.inStock}
+            onChange={(event) =>
+              onChange({ ...filters, inStock: event.target.checked })
+            }
+          />
+          <span>Chỉ hiển thị sản phẩm còn hàng</span>
+        </label>
+        {definitions.map((definition) => (
+          <div key={definition.key}>
+            <FilterGroup
+              definition={definition}
+              selected={filters.selected[definition.key] ?? []}
+              counts={counts[definition.key] ?? {}}
+              onToggle={(value) =>
+                onChange(toggleCatalogFilter(filters, definition.key, value))
+              }
+            >
+              {definition.key === "price" ? (
+                <PriceRangeFields filters={filters} onChange={onChange} />
+              ) : null}
+            </FilterGroup>
+          </div>
+        ))}
+        {onApply ? (
+          <button
+            className="button button--primary catalog-filter-apply"
+            disabled={Boolean(error)}
+            type="submit"
+          >
+            Lọc
+          </button>
+        ) : null}
+      </form>
     </aside>
   );
 }

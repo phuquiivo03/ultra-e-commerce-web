@@ -7,7 +7,12 @@ import { useStorefront } from "@/components/storefront-interactions";
 import { Icon } from "@/components/ui/icon";
 import { getCategoryChildren } from "@/data/catalog/mock-categories";
 import { technicalColumns } from "@/data/catalog/mock-filter-config";
-import type { CatalogCategory, CatalogProduct } from "@/data/catalog/types";
+import type {
+  CatalogCategory,
+  CatalogFilters,
+  CatalogProduct,
+  FilterDefinition,
+} from "@/data/catalog/types";
 import {
   countCatalogFilters,
   emptyCatalogFilters,
@@ -32,6 +37,29 @@ const ProductVariantDialog = dynamic(() =>
 import { useCatalogState } from "./use-catalog-state";
 
 import type { ServerCatalog } from "@/lib/catalog/queries";
+
+function DesktopProductFilters({
+  filters,
+  definitions,
+  counts,
+  onApply,
+}: {
+  filters: CatalogFilters;
+  definitions: FilterDefinition[];
+  counts: Record<string, Record<string, number>>;
+  onApply: (filters: CatalogFilters) => void;
+}) {
+  const [draft, setDraft] = useState(filters);
+  return (
+    <ProductFilterSidebar
+      filters={draft}
+      definitions={definitions}
+      counts={counts}
+      onChange={setDraft}
+      onApply={() => onApply(draft)}
+    />
+  );
+}
 
 function CatalogSearch({
   query,
@@ -207,11 +235,16 @@ export function CatalogClient({
       </div>
       <div className="catalog-layout">
         <div className="catalog-desktop-filters">
-          <ProductFilterSidebar
+          <DesktopProductFilters
+            key={JSON.stringify([
+              state.filters,
+              state.subcategory,
+              state.query,
+            ])}
             filters={state.filters}
             definitions={definitions}
             counts={counts}
-            onChange={(filters) => update({ filters })}
+            onApply={(filters) => update({ filters })}
           />
         </div>
         <section
