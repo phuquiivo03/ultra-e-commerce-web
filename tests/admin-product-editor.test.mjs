@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import sharp from "sharp";
 import { loadLocalTypeScript } from "./load-typescript.mjs";
 
-const { defaultVariant, normalizeDefaultVariant, syncPrimaryVariantSku } =
+const { defaultVariant, normalizeDefaultVariant, syncPrimaryVariantSku, productFromRow } =
   loadLocalTypeScript("src/lib/admin/types.ts");
 const { convertImageToWebp } =
   loadLocalTypeScript("src/lib/admin/media-processing.ts");
@@ -52,4 +52,11 @@ test("uploaded JPEG and PNG bytes are encoded as WebP before Storage upload", as
     assert.equal(metadata.width, 2);
     assert.equal(metadata.height, 3);
   }
+});
+
+test("reloaded images keep the lowest remaining sort order as the main image", () => {
+  const images = [{ id: "third", sort_order: 3 }, { id: "second", sort_order: 1 }];
+  const product = productFromRow({ product_images: images });
+  assert.deepEqual(product.images.map(({ id }) => id), ["second", "third"]);
+  assert.deepEqual(images.map(({ id }) => id), ["third", "second"]);
 });

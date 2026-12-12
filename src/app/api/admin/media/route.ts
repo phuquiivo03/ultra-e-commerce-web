@@ -3,9 +3,59 @@ import { revalidatePath } from "next/cache";
 import { requirePermission } from "@/lib/auth/authorization";
 import { createPrivilegedSupabase } from "@/lib/supabase/server";
 import { convertImageToWebp } from "@/lib/admin/media-processing";
-import { checkOrigin, privateHeaders, publicError, RequestError } from "@/lib/server/security";
+import { checkOrigin, privateHeaders, publicError, readJson, RequestError } from "@/lib/server/security";
 
 function uuid(value: unknown) { return typeof value === "string" && /^[-a-f0-9]{36}$/i.test(value) ? value : null; }
+
+export async function DELETE(request: Request) {
+  try {
+    checkOrigin(request);
+    const { user } = await requirePermission("media.manage");
+    const body = await readJson(request);
+    const productId = uuid(body.productId);
+    const imageId = uuid(body.imageId);
+    if (!productId || !imageId) throw new RequestError("Ảnh hoặc sản phẩm không hợp lệ.");
+
+    const client = createPrivilegedSupabase();
+    const result = await client.from("product_images").delete()
+      .eq("id", imageId).eq("product_id", productId)
+      .select("id,url,alt_text,sort_order").maybeSingle();
+    if (result.error) throw new RequestError("Không thể xoá ảnh khỏi sản phẩm.", 409);
+    if (!result.data) throw new RequestError("Không tìm thấy ảnh của sản phẩm.", 404);
+
+    // Unlink first so a failed database mutation never leaves a broken image.
+    // Only remove objects uploaded by this editor, and keep shared URLs intact.
+    let warning: string | undefined;
+    try {
+      const bucket = client.storage.from("product-images");
+      const prefix = bucket.getPublicUrl(`admin/${productId}/`).data.publicUrl;
+      const filename = result.data.url.startsWith(prefix) ? result.data.url.slice(prefix.length) : "";
+      if (/^[-a-f0-9]{36}\.(webp|png|jpe?g)$/i.test(filename)) {
+        const references = await client.from("product_images").select("id")
+          .eq("url", result.data.url).limit(1).maybeSingle();
+        if (references.error) throw references.error;
+        if (!references.data) {
+          const cleanup = await bucket.remove([`admin/${productId}/${filename}`]);
+          if (cleanup.error) throw cleanup.error;
+        }
+      }
+    } catch {
+      warning = "Đã xoá ảnh khỏi sản phẩm nhưng chưa thể dọn tệp trong Storage.";
+      console.error("Product image storage cleanup failed", { productId, imageId });
+    }
+
+    await client.from("admin_audit_logs").insert({ actor_id: user.id, action: "product.image_deleted", entity_type: "product", entity_id: productId, before_data: result.data });
+    revalidatePath(`/admin/products/${productId}/edit`);
+    revalidatePath(`/admin/products/${productId}/preview`);
+    revalidatePath("/admin/products");
+    revalidatePath("/products", "layout");
+    revalidatePath("/");
+    return NextResponse.json({ id: result.data.id, warning }, { headers: privateHeaders });
+  } catch (error) {
+    const e = publicError(error);
+    return NextResponse.json({ error: e.message }, { status: e.status, headers: privateHeaders });
+  }
+}
 
 export async function POST(request: Request) {
   let uploadedAsset: { bucket: "product-images" | "datasheets"; path: string } | null = null;

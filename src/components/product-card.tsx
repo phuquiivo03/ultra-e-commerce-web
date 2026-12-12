@@ -53,7 +53,7 @@ export function ProductCard({
         </Link>
       </div>
       <div className="product-card__body">
-        <p className="eyebrow product-card__brand">{product.brand}</p>
+        {/* <p className="eyebrow product-card__brand">{product.brand}</p> */}
         <h3 className="product-card__title">
           <Link href={href} className="product-card__title-link">
             {product.name}

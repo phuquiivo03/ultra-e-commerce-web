@@ -1082,7 +1082,7 @@ summary:focus-visible {
   display: block;
   display: -webkit-box;
   width: 100%;
-  min-height: 2.8em;
+  min-height: 1.8em;
   padding: 0;
   overflow: hidden;
   -webkit-line-clamp: 2;

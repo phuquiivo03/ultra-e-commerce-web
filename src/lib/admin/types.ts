@@ -157,7 +157,7 @@ export function productFromRow(row: any): AdminProduct {
     in_stock: Boolean(row.in_stock),
     updated_at: row.updated_at,
     created_at: row.created_at,
-    images: Array.isArray(row.product_images) ? row.product_images : [],
+    images: Array.isArray(row.product_images) ? [...row.product_images].sort((left, right) => left.sort_order - right.sort_order) : [],
     documents: Array.isArray(row.product_documents) ? row.product_documents : [],
     variants: variants.map((variant: any) => ({
       id: variant.id,
