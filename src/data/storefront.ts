@@ -26,6 +26,7 @@ export type Product = PurchaseRules & {
   dataVerified?: boolean;
   id: string;
   name: string;
+  tags?: string[];
   brand: string;
   category: ProductCategory;
   price: number;

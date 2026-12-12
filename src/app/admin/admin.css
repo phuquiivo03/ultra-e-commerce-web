@@ -117,3 +117,10 @@
 @media (prefers-reduced-motion: reduce) { .admin-upload-spinner { animation: none; border-style: dotted; } }
 
 .admin-nav__sourcing-count { margin-left: auto; background: var(--foreground); color: var(--background); border-radius: 4px; padding: 2px 6px; font-size: 10px; }
+
+.admin-product-tags { display: grid; gap: 8px; }
+.admin-product-tags ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.admin-product-tags li { display: flex; max-width: 100%; align-items: center; gap: 2px; }
+.admin-product-tags button { display: grid; width: 30px; height: 30px; flex-shrink: 0; place-items: center; border: 0; border-radius: 4px; background: transparent; color: var(--text-muted); cursor: pointer; }
+.admin-product-tags button:hover { background: var(--muted); color: var(--error-foreground); }
+.admin-product-tags button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }

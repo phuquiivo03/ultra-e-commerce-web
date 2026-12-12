@@ -1,6 +1,7 @@
 import type { Product } from "@/data/storefront";
 
 import { ProductIllustration } from "@/components/product-illustration";
+import { ProductBadge } from "@/components/product-badge";
 import { ProductCardControls } from "@/components/product-card-controls";
 import { Icon } from "@/components/ui/icon";
 import { currency } from "@/lib/format";
@@ -32,8 +33,11 @@ export function ProductCard({
       className={`product-card${layout === "list" ? " product-card--list" : ""}`}
     >
       <div className="product-card__visual">
-        {product.availability === "out-of-stock" ? (
-          <span className="product-card__badge">Hết hàng</span>
+        {product.tags?.length || product.availability === "out-of-stock" ? (
+          <div className="product-card__badges">
+            {product.tags?.map((tag, index) => <ProductBadge key={tag} label={tag} attached={index === 0} />)}
+            {product.availability === "out-of-stock" ? <ProductBadge label="Hết hàng" muted /> : null}
+          </div>
         ) : null}
         <Link
           href={href}

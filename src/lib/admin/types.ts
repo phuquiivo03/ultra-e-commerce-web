@@ -23,6 +23,7 @@ export type AdminVariant = {
 export type AdminProduct = {
   id: string;
   name: string;
+  tags: string[];
   sku: string;
   mpn: string | null;
   slug: string;
@@ -130,6 +131,7 @@ export function productFromRow(row: any): AdminProduct {
   return {
     id: row.id,
     name: row.name,
+    tags: Array.isArray(row.tags) ? row.tags : [],
     sku: row.sku,
     mpn: row.mpn ?? null,
     slug: row.slug,

@@ -18,6 +18,7 @@ export type CatalogRow = Pick<
   | "slug"
   | "sku"
   | "name"
+  | "tags"
   | "mpn"
   | "category_id"
   | "specs"
@@ -139,6 +140,7 @@ export function catalogDto(row: CatalogRow): CatalogProduct {
     sku: row.sku,
     mpn: row.mpn ?? undefined,
     name: row.name,
+    tags: row.tags ?? [],
     brand: row.brand?.name ?? "Chưa cập nhật",
     category: (content.category ?? "Mạch & Module") as Product["category"],
     categoryId: row.category?.slug ?? "all",

@@ -6,6 +6,7 @@ import { createPrivilegedSupabase } from "@/lib/supabase/server";
 import { checkOrigin, privateHeaders, publicError, readJson, RequestError } from "@/lib/server/security";
 import { slugify } from "@/lib/admin/types";
 import { getAdminProducts, getAdminReferences } from "@/lib/admin/queries";
+import { parseProductTags } from "@/lib/product-tags";
 
 function uuid(value: unknown) {
   return typeof value === "string" && /^[-a-f0-9]{36}$/i.test(value) ? value : null;
@@ -22,8 +23,14 @@ function cleanProduct(value: any) {
   const slug = cleanText(value.slug, 140) || slugify(name);
   if (!name || !sku || !slug) throw new RequestError("Tên, SKU và đường dẫn là bắt buộc.");
   const specs = value.specs && typeof value.specs === "object" && !Array.isArray(value.specs) ? value.specs : {};
+  let tags: string[];
+  try {
+    tags = parseProductTags(value.tags);
+  } catch (error) {
+    throw new RequestError(error instanceof Error ? error.message : "Tag sản phẩm không hợp lệ.");
+  }
   return {
-    name, sku, slug,
+    name, sku, slug, tags,
     mpn: cleanText(value.mpn, 160),
     category_id: uuid(value.category_id) ?? "",
     brand_id: uuid(value.brand_id) ?? "",
@@ -127,6 +134,7 @@ export async function POST(request: Request) {
       }
       const savedProduct = await privileged.from("products").select("updated_at").eq("id", result.data).maybeSingle();
       revalidatePath("/admin/products"); revalidatePath(`/admin/products/${result.data}/edit`);
+      revalidatePath("/");
       revalidatePath("/products", "layout");
       return NextResponse.json({ id: result.data, updatedAt: savedProduct.data?.updated_at ?? null }, { headers: privateHeaders });
     }

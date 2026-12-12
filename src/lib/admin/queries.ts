@@ -5,7 +5,7 @@ import { requirePermission } from "@/lib/auth/authorization";
 import { productFromRow, type AdminReferenceData } from "./types";
 
 export const ADMIN_PAGE_SIZE = 20;
-const productSelect = `id,name,sku,mpn,slug,category_id,brand_id,short_spec,description,specs,package_contents,technical_warnings,datasheet_url,warranty_months,is_genuine,data_verified,genuineness_evidence,is_featured,is_new,is_bestseller,status,price_from,price_to,in_stock,updated_at,created_at,brands(name),categories(name),product_images(id,url,alt_text,sort_order),product_documents(id,title,document_type,url,description,version),product_variants(id,name,sku,mpn,price,compare_at_price,stock,is_default,is_active,min_order_qty,quantity_step,low_stock_threshold,attributes,specs,price_tiers(id,min_qty,price))`;
+const productSelect = `id,name,tags,sku,mpn,slug,category_id,brand_id,short_spec,description,specs,package_contents,technical_warnings,datasheet_url,warranty_months,is_genuine,data_verified,genuineness_evidence,is_featured,is_new,is_bestseller,status,price_from,price_to,in_stock,updated_at,created_at,brands(name),categories(name),product_images(id,url,alt_text,sort_order),product_documents(id,title,document_type,url,description,version),product_variants(id,name,sku,mpn,price,compare_at_price,stock,is_default,is_active,min_order_qty,quantity_step,low_stock_threshold,attributes,specs,price_tiers(id,min_qty,price))`;
 
 export type ProductFilters = {
   q?: string;

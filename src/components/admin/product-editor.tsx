@@ -5,6 +5,8 @@ import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "nextjs-toploader/app";
 import { Icon } from "@/components/ui/icon";
+import { ProductBadge } from "@/components/product-badge";
+import { normalizeProductTags, parseProductTags } from "@/lib/product-tags";
 import { defaultVariant, normalizeDefaultVariant, slugify, syncPrimaryVariantSku, type AdminProduct, type AdminReferenceData, type AdminVariant } from "@/lib/admin/types";
 import { invalidateAdminCache } from "@/lib/admin/cache-events";
 
@@ -15,12 +17,13 @@ const sections = [
 type EditorToast = { message: string; tone: "error" | "success" };
 
 function emptyProduct(): AdminProduct {
-  return { id: "", name: "", sku: "", mpn: null, slug: "", category_id: null, category_name: null, brand_id: null, brand_name: null, short_spec: null, selling_unit: "cái", description: null, specs: {}, package_contents: [], technical_warnings: [], datasheet_url: null, warranty_months: 0, is_genuine: null, data_verified: false, genuineness_evidence: null, is_featured: false, is_new: false, is_bestseller: false, status: "draft", price_from: null, price_to: null, in_stock: false, updated_at: "", created_at: "", images: [], documents: [], variants: [defaultVariant()] };
+  return { id: "", name: "", tags: [], sku: "", mpn: null, slug: "", category_id: null, category_name: null, brand_id: null, brand_name: null, short_spec: null, selling_unit: "cái", description: null, specs: {}, package_contents: [], technical_warnings: [], datasheet_url: null, warranty_months: 0, is_genuine: null, data_verified: false, genuineness_evidence: null, is_featured: false, is_new: false, is_bestseller: false, status: "draft", price_from: null, price_to: null, in_stock: false, updated_at: "", created_at: "", images: [], documents: [], variants: [defaultVariant()] };
 }
 
 export function ProductEditor({ initialProduct, references }: { initialProduct: AdminProduct | null; references: AdminReferenceData }) {
   const router = useRouter();
   const [product, setProduct] = useState<AdminProduct>(() => initialProduct ?? emptyProduct());
+  const [tagInput, setTagInput] = useState(() => initialProduct?.tags?.join(", ") ?? "");
   const [variants, setVariants] = useState<AdminVariant[]>(() => normalizeDefaultVariant(initialProduct?.variants.length ? initialProduct.variants.map((variant) => ({ ...variant, expected_stock: variant.stock })) : [defaultVariant()]));
   const [activeSection, setActiveSection] = useState("basic");
   const [pending, setPending] = useState(false);
@@ -70,6 +73,7 @@ export function ProductEditor({ initialProduct, references }: { initialProduct: 
     try {
       const productToSave = {
         ...product,
+        tags: parseProductTags(product.tags),
         package_contents: product.package_contents.map((item) => typeof item === "string" ? item.trim() : item).filter((item) => item !== ""),
         technical_warnings: product.technical_warnings.map((item) => String(item).trim()).filter(Boolean),
       };
@@ -121,7 +125,43 @@ export function ProductEditor({ initialProduct, references }: { initialProduct: 
     <div className="admin-editor-header"><div className="admin-editor-header__state"><Link href="/admin/products" className="admin-action-link" aria-label="Quay lại danh sách"><Icon name="chevron-right" size={17} className="admin-collapse__icon" /></Link><span>{product.id ? "Chỉnh sửa sản phẩm" : "Sản phẩm mới"}</span>{dirty ? <strong>· Chưa lưu</strong> : null}</div><div className="admin-heading-actions"><Link href={product.id ? `/admin/products/${product.id}/preview` : "#"} className="admin-button admin-button--quiet">Xem trước</Link><button type="button" className="admin-button admin-button--quiet" disabled={pending || mediaBusy} onClick={save}>{pending ? "Đang lưu…" : product.id ? "Lưu thay đổi" : "Lưu bản nháp"}</button>{product.status === "active" ? <button type="button" className="admin-button admin-button--quiet" disabled={pending || mediaBusy} onClick={hide}>Ẩn sản phẩm</button> : <button type="button" className="admin-button" disabled={pending || mediaBusy} onClick={publish}>Xuất bản</button>}</div></div>
     <div className="admin-page-heading"><div><span className="admin-eyebrow">{product.id ? `SKU ${product.sku || "chưa đặt"}` : "TẠO CATALOG"}</span><h1>{product.name || "Thêm sản phẩm"}</h1><p>Nhập dữ liệu kỹ thuật theo từng phần. Bạn có thể lưu bản nháp khi chưa hoàn thiện.</p></div></div>
     <div className="admin-editor-layout"><nav className="admin-editor-nav" aria-label="Các phần sản phẩm">{sections.map(([id, label]) => <a key={id} href={`#${id}`} className={activeSection === id ? "is-active" : ""} onClick={() => setActiveSection(id)}>{label}</a>)}</nav><div className="admin-editor-content">
-      <section className="admin-editor-section" id="basic"><h2>Thông tin cơ bản</h2><p className="admin-editor-section__intro">Thông tin định danh giúp đội vận hành và khách hàng nhận biết đúng linh kiện.</p><div className="admin-form-grid"><div className="admin-field admin-field--full"><label htmlFor="product-name">Tên sản phẩm <em>*</em></label><input id="product-name" value={product.name} onChange={(event) => updateProduct({ name: event.target.value, slug: product.slug || slugify(event.target.value) })} /></div><div className="admin-field"><label htmlFor="product-sku">SKU sản phẩm <em>*</em></label><input id="product-sku" value={product.sku} onChange={(event) => updateProduct({ sku: event.target.value })} placeholder="Ví dụ: MM-ESP32-001" /></div><div className="admin-field"><label htmlFor="product-mpn">Manufacturer Part Number</label><input id="product-mpn" value={product.mpn ?? ""} onChange={(event) => updateProduct({ mpn: event.target.value })} /></div><div className="admin-field"><label htmlFor="product-category">Danh mục <em>*</em></label><select id="product-category" value={product.category_id ?? ""} onChange={(event) => updateProduct({ category_id: event.target.value || null, category_name: references.categories.find((category) => category.id === event.target.value)?.name ?? null })}><option value="">Chọn danh mục</option>{references.categories.filter((category) => category.is_active).map((category) => <option value={category.id} key={category.id}>{category.name}</option>)}</select></div><div className="admin-field"><label htmlFor="product-brand">Thương hiệu</label><select id="product-brand" value={product.brand_id ?? ""} onChange={(event) => updateProduct({ brand_id: event.target.value || null, brand_name: references.brands.find((brand) => brand.id === event.target.value)?.name ?? null })}><option value="">Chưa chọn</option>{references.brands.map((brand) => <option value={brand.id} key={brand.id}>{brand.name}</option>)}</select></div><div className="admin-field"><label htmlFor="product-unit">Đơn vị bán</label><select id="product-unit" value={product.selling_unit ?? "cái"} onChange={(event) => updateProduct({ selling_unit: event.target.value } as Partial<AdminProduct>)}><option>cái</option><option>bộ</option><option>gói</option><option>mét</option><option>cuộn</option><option>hộp</option></select></div><div className="admin-field"><label htmlFor="product-slug">Đường dẫn (slug) <em>*</em></label><input id="product-slug" value={product.slug} onChange={(event) => updateProduct({ slug: slugify(event.target.value) })} /></div><div className="admin-field"><label htmlFor="product-short-spec">Thông số ngắn</label><input id="product-short-spec" value={product.short_spec ?? ""} onChange={(event) => updateProduct({ short_spec: event.target.value })} placeholder="Ví dụ: 3.3V · Wi-Fi · 30 chân" /></div></div></section>
+      <section className="admin-editor-section" id="basic"><h2>Thông tin cơ bản</h2><p className="admin-editor-section__intro">Thông tin định danh giúp đội vận hành và khách hàng nhận biết đúng linh kiện.</p><div className="admin-form-grid"><div className="admin-field admin-field--full"><label htmlFor="product-name">Tên sản phẩm <em>*</em></label><input id="product-name" value={product.name} onChange={(event) => updateProduct({ name: event.target.value, slug: product.slug || slugify(event.target.value) })} /></div><div className="admin-field"><label htmlFor="product-sku">SKU sản phẩm <em>*</em></label><input id="product-sku" value={product.sku} onChange={(event) => updateProduct({ sku: event.target.value })} placeholder="Ví dụ: MM-ESP32-001" /></div><div className="admin-field"><label htmlFor="product-mpn">Manufacturer Part Number</label><input id="product-mpn" value={product.mpn ?? ""} onChange={(event) => updateProduct({ mpn: event.target.value })} /></div><div className="admin-field"><label htmlFor="product-category">Danh mục <em>*</em></label><select id="product-category" value={product.category_id ?? ""} onChange={(event) => updateProduct({ category_id: event.target.value || null, category_name: references.categories.find((category) => category.id === event.target.value)?.name ?? null })}><option value="">Chọn danh mục</option>{references.categories.filter((category) => category.is_active).map((category) => <option value={category.id} key={category.id}>{category.name}</option>)}</select></div><div className="admin-field"><label htmlFor="product-brand">Thương hiệu</label><select id="product-brand" value={product.brand_id ?? ""} onChange={(event) => updateProduct({ brand_id: event.target.value || null, brand_name: references.brands.find((brand) => brand.id === event.target.value)?.name ?? null })}><option value="">Chưa chọn</option>{references.brands.map((brand) => <option value={brand.id} key={brand.id}>{brand.name}</option>)}</select></div><div className="admin-field"><label htmlFor="product-unit">Đơn vị bán</label><select id="product-unit" value={product.selling_unit ?? "cái"} onChange={(event) => updateProduct({ selling_unit: event.target.value } as Partial<AdminProduct>)}><option>cái</option><option>bộ</option><option>gói</option><option>mét</option><option>cuộn</option><option>hộp</option></select></div><div className="admin-field"><label htmlFor="product-slug">Đường dẫn (slug) <em>*</em></label><input id="product-slug" value={product.slug} onChange={(event) => updateProduct({ slug: slugify(event.target.value) })} /></div><div className="admin-field"><label htmlFor="product-short-spec">Thông số ngắn</label><input id="product-short-spec" value={product.short_spec ?? ""} onChange={(event) => updateProduct({ short_spec: event.target.value })} placeholder="Ví dụ: 3.3V · Wi-Fi · 30 chân" /></div>
+        <div className="admin-field admin-field--full">
+          <label htmlFor="product-tags">Tag sản phẩm</label>
+          <input
+            id="product-tags"
+            value={tagInput}
+            onChange={(event) => {
+              setTagInput(event.target.value);
+              updateProduct({ tags: normalizeProductTags(event.target.value.split(",")) });
+            }}
+            placeholder="Ví dụ: Mới, Bán chạy, Ưu đãi"
+            aria-describedby="product-tags-help"
+          />
+          <small id="product-tags-help">Ngăn cách các tag bằng dấu phẩy. Tối đa 3 tag, mỗi tag 24 ký tự. Badge hiển thị ở góc trên bên trái ảnh sản phẩm.</small>
+          {product.tags.length ? (
+            <div className="admin-product-tags">
+              <small>Xem trước badge</small>
+              <ul aria-label="Tag sản phẩm đã gắn">
+                {product.tags.map((tag, index) => (
+                  <li key={tag}>
+                    <ProductBadge label={tag} attached={index === 0} />
+                    <button
+                      type="button"
+                      aria-label={`Xóa tag ${tag}`}
+                      onClick={() => {
+                        const tags = product.tags.filter((item) => item !== tag);
+                        setTagInput(tags.join(", "));
+                        updateProduct({ tags });
+                      }}
+                    ><Icon name="close" size={14} /></button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </div>
+      </div></section>
       <section className="admin-editor-section" id="media">
         <h2>Hình ảnh sản phẩm</h2>
         <p className="admin-editor-section__intro">Nhận ảnh JPEG, PNG hoặc WebP tối đa 10 MB; hệ thống tự chuyển sang WebP trước khi lưu. Ảnh đầu tiên được dùng làm ảnh chính.</p>
