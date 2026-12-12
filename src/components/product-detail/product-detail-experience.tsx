@@ -14,6 +14,7 @@ import {
   variantContent,
 } from "@/lib/product-detail";
 import { lineTotal, quantityError, unitPrice } from "@/lib/pricing";
+import { sameFavoriteProduct } from "@/lib/shopping";
 import { ProductGallery, TechnicalDiagrams } from "./product-gallery";
 import { ProductSectionNavigation } from "./product-section-navigation";
 import { FrequentlyBoughtTogether } from "./frequently-bought-together";
@@ -77,7 +78,7 @@ export function ProductDetailExperience({
     hydrated && ready && !quantityError(current, Number(quantity));
   const price = unitPrice(current, Number(quantity));
   const sections = sectionLinks(product, content);
-  const favorite = favorites.some((item) => item.id === current.id);
+  const favorite = favorites.some((item) => sameFavoriteProduct(item, current));
   const accessories = (content.compatibleSlugs ?? []).flatMap((slug) => {
     const item = references.find((reference) =>
       reference.detailHref?.endsWith(`/${slug}`),

@@ -6,6 +6,7 @@ import type { CatalogProduct } from "@/data/catalog/types";
 import { Icon } from "@/components/ui/icon";
 import type { Product } from "@/data/storefront";
 import { useStorefront } from "@/components/storefront-interactions";
+import { sameFavoriteProduct } from "@/lib/shopping";
 import type { ReactNode } from "react";
 
 type ProductCardControlsProps = {
@@ -23,7 +24,7 @@ export function ProductCardControls({
 }: ProductCardControlsProps) {
   const { cart, ready, favorites, requestAddToCart, toggleFavorite } =
     useStorefront();
-  const isFavorite = favorites.some((item) => item.id === product.id);
+  const isFavorite = favorites.some((item) => sameFavoriteProduct(item, product));
   const line = cart.find((item) => item.product.id === product.id);
   const hasVariants =
     product.requiresVariantSelection ||

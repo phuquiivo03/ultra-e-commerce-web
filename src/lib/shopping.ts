@@ -1,4 +1,5 @@
 import type { CartItem } from "@/lib/pricing";
+import type { Product } from "@/data/storefront";
 import { lineTotal, quantityError, unitPrice } from "@/lib/pricing";
 import { resolveShoppingProduct } from "@/lib/shopping-catalog";
 import {
@@ -45,6 +46,9 @@ export type MockOrder = {
 export const CART_KEY = "machmo.cart.v1";
 export const CHECKOUT_KEY = "machmo.checkout.v1";
 export const ORDERS_KEY = "machmo.orders.v1";
+export function sameFavoriteProduct(left: Product, right: Product) {
+  return (left.databaseId ?? left.id) === (right.databaseId ?? right.id);
+}
 export function cartSubtotal(items: CartItem[]) {
   return items.reduce(
     (sum, item) =>

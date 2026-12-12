@@ -8,6 +8,13 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import {
+  QueryCache,
+  QueryClient,
+  QueryClientProvider,
+  useMutation,
+  useQuery,
+} from "@tanstack/react-query";
 import type { Product } from "@/data/storefront";
 import { Icon } from "@/components/ui/icon";
 import { addCartItems, quantityError, type CartItem } from "@/lib/pricing";
@@ -19,6 +26,7 @@ import {
   completeCart,
   restoreCart,
   restoreCheckout,
+  sameFavoriteProduct,
   selectionError,
   serializeCart,
   serializeCheckout,
@@ -65,6 +73,8 @@ type StorefrontState = {
   openPanel: (panel: ShoppingPanelState) => void;
 };
 const StorefrontContext = createContext<StorefrontState | null>(null);
+const favoritesQueryKey = ["storefront", "favorites"] as const;
+type FavoriteMutation = { product: Product; remove: boolean };
 export function useStorefront() {
   const value = useContext(StorefrontContext);
   if (!value)
@@ -88,27 +98,123 @@ export function StorefrontInteractions({
   const ordersRef = useRef<MockOrder[]>([]);
   const [toast, setToast] = useState("");
   const [undoItems, setUndoItems] = useState<CartItem[]>([]);
-  const [favorites, setFavorites] = useState<Product[]>([]);
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        queryCache: new QueryCache({
+          onError: (error) => setToast(error.message),
+        }),
+      }),
+  );
+  const { data: favorites = [] } = useQuery(
+    {
+      queryKey: favoritesQueryKey,
+      queryFn: async ({ signal }): Promise<Product[]> => {
+        const response = await fetch("/api/favorites", {
+          cache: "no-store",
+          signal,
+        });
+        if (response.status === 401) return [];
+        const data = await response.json();
+        if (!response.ok)
+          throw new Error(data.error || "Không thể tải yêu thích.");
+        return data.products;
+      },
+      enabled: ready && !fixture,
+      staleTime: Infinity,
+      retry: false,
+    },
+    queryClient,
+  );
+  const favoriteMutation = useMutation(
+    {
+      mutationKey: favoritesQueryKey,
+      mutationFn: async ({ product, remove }: FavoriteMutation) => {
+        if (fixture) return;
+        const response = await fetch("/api/favorites", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            productId: product.databaseId ?? product.id,
+            remove,
+          }),
+        });
+        const data = await response.json();
+        if (!response.ok)
+          throw new Error(data.error || "Không thể lưu yêu thích.");
+      },
+      onMutate: async ({ product, remove }) => {
+        await queryClient.cancelQueries({ queryKey: favoritesQueryKey });
+        const previous = queryClient
+          .getQueryData<Product[]>(favoritesQueryKey)
+          ?.find((item) => sameFavoriteProduct(item, product));
+        queryClient.setQueryData<Product[]>(
+          favoritesQueryKey,
+          (current = []) =>
+            remove
+              ? current.filter((item) => !sameFavoriteProduct(item, product))
+              : [...current, product],
+        );
+        return { previous };
+      },
+      onError: (error, { product }, context) => {
+        // Restore only this product so other pending likes keep their optimistic state.
+        queryClient.setQueryData<Product[]>(
+          favoritesQueryKey,
+          (current = []) => {
+            const remaining = current.filter(
+              (item) => !sameFavoriteProduct(item, product),
+            );
+            return context?.previous
+              ? [...remaining, context.previous]
+              : remaining;
+          },
+        );
+        setToast(error.message);
+      },
+      onSettled: () => {
+        if (
+          !fixture &&
+          queryClient.isMutating({ mutationKey: favoritesQueryKey }) === 1
+        )
+          return queryClient.invalidateQueries({ queryKey: favoritesQueryKey });
+      },
+    },
+    queryClient,
+  );
   const [panel, setPanel] = useState<ShoppingPanelState>(null);
   const router = useRouter();
 
   useEffect(() => {
     if (fixture) return;
     let previous: string | null | undefined;
-    const { data: { subscription } } = createBrowserSupabase().auth.onAuthStateChange((event, session) => {
+    const {
+      data: { subscription },
+    } = createBrowserSupabase().auth.onAuthStateChange((event, session) => {
       const identity = session?.user.id ?? null;
-      if (event === "INITIAL_SESSION") { previous = identity; return; }
-      if (event === "SIGNED_OUT" || (event === "SIGNED_IN" && previous !== undefined && previous !== identity)) {
-        setFavorites([]);
+      if (event === "INITIAL_SESSION") {
+        previous = identity;
+        return;
+      }
+      if (
+        event === "SIGNED_OUT" ||
+        (event === "SIGNED_IN" &&
+          previous !== undefined &&
+          previous !== identity)
+      ) {
+        void queryClient.cancelQueries({ queryKey: favoritesQueryKey });
+        queryClient.setQueryData(favoritesQueryKey, []);
         setPanel(null);
         // Also handles a different tab switching accounts. A reload discards private
         // route/form state; the cart stores only public variant IDs and quantities.
-        window.location.replace(event === "SIGNED_OUT" ? "/" : window.location.href);
+        window.location.replace(
+          event === "SIGNED_OUT" ? "/" : window.location.href,
+        );
       }
       previous = identity;
     });
     return () => subscription.unsubscribe();
-  }, [fixture]);
+  }, [fixture, queryClient]);
 
   useEffect(() => {
     let active = true;
@@ -195,17 +301,6 @@ export function StorefrontInteractions({
           setOrders(saved);
         }
         setReady(true);
-        if (!fixture)
-          void fetch("/api/favorites", { cache: "no-store" })
-            .then(async (response) => {
-              if (response.status === 401) return;
-              const data = await response.json();
-              if (!response.ok) throw new Error(data.error);
-              if (active) setFavorites(data.products);
-            })
-            .catch((error) => {
-              if (active) setToast(error.message);
-            });
       } catch (error) {
         if (active)
           setToast(
@@ -347,143 +442,133 @@ export function StorefrontInteractions({
       );
   };
   return (
-    <StorefrontContext
-      value={{
-        fixture,
-        orderProofs,
-        saveAccessProof: (code, proof) =>
-          setOrderProofs((current) => ({ ...current, [code]: proof })),
-        completeOrder: (session, accepted) => {
-          const confirmed = {
-            ...session,
-            items: accepted.flatMap((line) => {
-              const original = session.items.find(
-                (i) => (i.product.variantId ?? i.product.id) === line.variantId,
-              );
-              return original ? [{ ...original, quantity: line.quantity }] : [];
-            }),
-          };
-          commitCart(completeCart(cartRef.current, confirmed));
-          saveSession(null);
-        },
-        cart,
-        ready,
-        checkoutSession,
-        checkoutSelection: checkoutSession?.items ?? [],
-        orders,
-        addItems,
-        buyNow,
-        beginCheckout,
-        removeItems,
-        updateOrder,
-        updateQuantity: (id, quantity) =>
-          commitCart(
-            cartRef.current.map((item) =>
-              item.product.id === id ? { ...item, quantity } : item,
-            ),
-          ),
-        selectItems: (ids, selected) =>
-          commitCart(
-            cartRef.current.map((item) =>
-              ids.includes(item.product.id) ? { ...item, selected } : item,
-            ),
-          ),
-        finishCheckout: (order, session) => {
-          const existing = ordersRef.current.some(
-            (item) => item.sessionId === session.id,
-          );
-          updateOrder(order);
-          if (!existing) commitCart(completeCart(cartRef.current, session));
-          saveSession(null);
-        },
-        notify: (message) => {
-          setUndoItems([]);
-          setToast(message);
-        },
-        favorites,
-        requestAddToCart: (product) => {
-          if (product.availability === "out-of-stock" || product.stock === 0)
-            return;
-          if (product.requiresVariantSelection) {
-            if (product.detailHref) router.push(product.detailHref);
-            return;
-          }
-          addItems([{ product, quantity: product.minimumQuantity ?? 1 }]);
-        },
-        toggleFavorite: (product) => {
-          if (!fixture) {
-            const removing = favorites.some(
-              (p) => p.databaseId === product.databaseId,
-            );
-            void fetch("/api/favorites", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                productId: product.databaseId ?? product.id,
-                remove: removing,
-              }),
-            })
-              .then(async (response) => {
-                const body = await response.json();
-                if (!response.ok) throw new Error(body.error);
-                setFavorites((current) =>
-                  removing
-                    ? current.filter((p) => p.databaseId !== product.databaseId)
-                    : [...current, product],
+    <QueryClientProvider client={queryClient}>
+      <StorefrontContext
+        value={{
+          fixture,
+          orderProofs,
+          saveAccessProof: (code, proof) =>
+            setOrderProofs((current) => ({ ...current, [code]: proof })),
+          completeOrder: (session, accepted) => {
+            const confirmed = {
+              ...session,
+              items: accepted.flatMap((line) => {
+                const original = session.items.find(
+                  (i) =>
+                    (i.product.variantId ?? i.product.id) === line.variantId,
                 );
+                return original
+                  ? [{ ...original, quantity: line.quantity }]
+                  : [];
+              }),
+            };
+            commitCart(completeCart(cartRef.current, confirmed));
+            saveSession(null);
+          },
+          cart,
+          ready,
+          checkoutSession,
+          checkoutSelection: checkoutSession?.items ?? [],
+          orders,
+          addItems,
+          buyNow,
+          beginCheckout,
+          removeItems,
+          updateOrder,
+          updateQuantity: (id, quantity) =>
+            commitCart(
+              cartRef.current.map((item) =>
+                item.product.id === id ? { ...item, quantity } : item,
+              ),
+            ),
+          selectItems: (ids, selected) =>
+            commitCart(
+              cartRef.current.map((item) =>
+                ids.includes(item.product.id) ? { ...item, selected } : item,
+              ),
+            ),
+          finishCheckout: (order, session) => {
+            const existing = ordersRef.current.some(
+              (item) => item.sessionId === session.id,
+            );
+            updateOrder(order);
+            if (!existing) commitCart(completeCart(cartRef.current, session));
+            saveSession(null);
+          },
+          notify: (message) => {
+            setUndoItems([]);
+            setToast(message);
+          },
+          favorites,
+          requestAddToCart: (product) => {
+            if (product.availability === "out-of-stock" || product.stock === 0)
+              return;
+            if (product.requiresVariantSelection) {
+              if (product.detailHref) router.push(product.detailHref);
+              return;
+            }
+            addItems([{ product, quantity: product.minimumQuantity ?? 1 }]);
+          },
+          toggleFavorite: (product) => {
+            if (
+              queryClient.isMutating({
+                mutationKey: favoritesQueryKey,
+                predicate: (mutation) =>
+                  sameFavoriteProduct(
+                    (mutation.state.variables as FavoriteMutation).product,
+                    product,
+                  ),
               })
-              .catch((error) =>
-                setToast(
-                  error instanceof Error
-                    ? error.message
-                    : "Không thể lưu yêu thích.",
-                ),
-              );
-            return;
-          }
-          setFavorites((current) =>
-            current.some((item) => item.id === product.id)
-              ? current.filter((item) => item.id !== product.id)
-              : [...current, product],
-          );
-        },
-        openPanel: setPanel,
-      }}
-    >
-      {children}
-      {panel ? (
-        <ShoppingPanel panel={panel} onClose={() => setPanel(null)} />
-      ) : null}
-      {toast ? (
-        <div className="storefront-toast" role="status">
-          <Icon name="check" size={18} />
-          <span>{toast}</span>
-          {undoItems.length ? (
+            )
+              return;
+            const current =
+              queryClient.getQueryData<Product[]>(favoritesQueryKey) ?? [];
+            favoriteMutation.mutate({
+              product,
+              remove: current.some((item) =>
+                sameFavoriteProduct(item, product),
+              ),
+            });
+          },
+          openPanel: setPanel,
+        }}
+      >
+        {children}
+        {panel ? (
+          <ShoppingPanel panel={panel} onClose={() => setPanel(null)} />
+        ) : null}
+        {toast ? (
+          <div className="storefront-toast" role="status">
+            <Icon name="check" size={18} />
+            <span>{toast}</span>
+            {undoItems.length ? (
+              <button
+                type="button"
+                className="toast-undo"
+                onClick={() => {
+                  const items = undoItems;
+                  if (addItems(items))
+                    setToast("Đã khôi phục sản phẩm vào giỏ.");
+                }}
+              >
+                Hoàn tác
+              </button>
+            ) : null}
             <button
-              type="button"
-              className="toast-undo"
+              className="icon-button"
+              aria-label="Đóng thông báo"
               onClick={() => {
-                const items = undoItems;
-                if (addItems(items)) setToast("Đã khôi phục sản phẩm vào giỏ.");
+                setToast("");
+                setUndoItems([]);
               }}
+              type="button"
             >
-              Hoàn tác
+              <Icon name="close" size={16} />
             </button>
-          ) : null}
-          <button
-            className="icon-button"
-            aria-label="Đóng thông báo"
-            onClick={() => {
-              setToast("");
-              setUndoItems([]);
-            }}
-            type="button"
-          >
-            <Icon name="close" size={16} />
-          </button>
-        </div>
-      ) : null}
-    </StorefrontContext>
+          </div>
+        ) : null}
+      </StorefrontContext>
+    </QueryClientProvider>
   );
 }
 export function ProductPreviewButton({
