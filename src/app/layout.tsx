@@ -1,6 +1,7 @@
 import { fixtureMode } from "@/lib/supabase/env";
 import type { Metadata } from "next";
 import { StorefrontInteractions } from "@/components/storefront-interactions";
+import { TopLoadingBar } from "@/components/top-loading-bar";
 import "./globals.css";
 import "./shopping-enhancements.css";
 import "./auth.css";
@@ -18,6 +19,7 @@ export default function RootLayout({
   return (
     <html lang="vi">
       <body>
+        <TopLoadingBar />
         <a className="skip-link" href="#main-content">
           Đến nội dung chính
         </a>

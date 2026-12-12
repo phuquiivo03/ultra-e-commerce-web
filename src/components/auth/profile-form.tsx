@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 import Link from "next/link";
 import { validateProfile, type ProfileErrors, type ProfileValues, type ProfileSaveResponse } from "@/lib/auth/profile";
 

@@ -2,6 +2,7 @@
 import Form from "next/form";
 import Link from "next/link";
 import Image from "next/image";
+import { useTopLoader } from "nextjs-toploader";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/icon";
 type Result = { id: string; name: string; href: string; image: string };
@@ -36,6 +37,7 @@ export function SourcingSearchEmptyCTA({ query }: { query: string }) {
   );
 }
 export function HeaderSearch() {
+  const { start } = useTopLoader();
   const [query, setQuery] = useState(""),
     [open, setOpen] = useState(false),
     [result, setResult] = useState<SearchState | null>(null);
@@ -78,7 +80,17 @@ export function HeaderSearch() {
       role="search"
       className="search-form search-form--autocomplete"
       ref={root}
-      onSubmit={() => setOpen(false)}
+      onSubmit={(event) => {
+        setOpen(false);
+        const target = new URL(event.currentTarget.action);
+        target.search = new URLSearchParams({ q: query }).toString();
+        if (
+          target.pathname + target.search !==
+          window.location.pathname + window.location.search
+        ) {
+          start();
+        }
+      }}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}

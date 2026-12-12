@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 import { ArrowRight, LoaderCircle, ShieldCheck } from "lucide-react";
 import {
   fileError,
@@ -37,7 +37,7 @@ export function SourcingRequestForm({
   contact: { name: string; phone: string; email: string };
   limits: { maxQuantity: number; maxTotalBytes: number };
 }) {
-  const router = useRouter(),
+  const { push, replace } = useRouter(),
     form = useRef<HTMLFormElement>(null),
     key = useRef(""),
     intent = useRef<string | null>(null),
@@ -69,7 +69,7 @@ export function SourcingRequestForm({
       .then((data) => {
         if (!active) return;
         if (data.requestId) {
-          router.replace(`/sourcing/success/${data.requestId}`);
+          replace(`/sourcing/success/${data.requestId}`);
           return;
         }
         if (data.expired) {
@@ -112,7 +112,7 @@ export function SourcingRequestForm({
       active = false;
       files.current.forEach((f) => URL.revokeObjectURL(f.preview));
     };
-  }, [router]);
+  }, [replace]);
   function addFiles(incoming: File[]) {
     const next = [...files.current];
     const failures: string[] = [];
@@ -265,7 +265,7 @@ export function SourcingRequestForm({
       });
       intent.current = started.id;
       if (started.requestId) {
-        router.push(`/sourcing/success/${started.requestId}`);
+        push(`/sourcing/success/${started.requestId}`);
         return;
       }
       setPhase("Đang tải ảnh tham khảo…");
@@ -288,7 +288,7 @@ export function SourcingRequestForm({
         hash: started.hash,
         images: files.current.map((f) => f.id),
       });
-      router.push(`/sourcing/success/${result.requestId}`);
+      push(`/sourcing/success/${result.requestId}`);
     } catch (e) {
       const error = e as Error & { fields?: FieldErrors };
       setMessage(error.message || "Chưa gửi được yêu cầu. Hãy thử lại.");

@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 import type { Permission } from "@/lib/auth/permissions";
 import type { OrderFilters, OrderRow } from "@/lib/admin/orders/model";
 import { bulkBlock, type BulkResult } from "@/lib/admin/orders/operations";

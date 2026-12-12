@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 import { Icon } from "@/components/ui/icon";
 import { defaultVariant, normalizeDefaultVariant, slugify, syncPrimaryVariantSku, type AdminProduct, type AdminReferenceData, type AdminVariant } from "@/lib/admin/types";
 import { invalidateAdminCache } from "@/lib/admin/cache-events";

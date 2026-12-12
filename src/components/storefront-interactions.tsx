@@ -11,7 +11,7 @@ import {
 import type { Product } from "@/data/storefront";
 import { Icon } from "@/components/ui/icon";
 import { addCartItems, quantityError, type CartItem } from "@/lib/pricing";
-import { useRouter } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 import { createBrowserSupabase } from "@/lib/supabase/client";
 import {
   CART_KEY,

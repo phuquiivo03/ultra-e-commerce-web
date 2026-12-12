@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 import { Icon } from "@/components/ui/icon";
 import type { Permission } from "@/lib/auth/permissions";
 import { orderStatusLabels } from "@/lib/orders";
