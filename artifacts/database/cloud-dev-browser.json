@@ -1,0 +1,16 @@
+{
+  "project": "pdmmvycduisakgnfdqhk",
+  "checks": [
+    "home, catalog, PDP, cart, checkout, Google login and sourcing render from Cloud dev",
+    "copied product image loads through Next.js image optimization from dev Storage",
+    "mobile catalog renders without horizontal overflow",
+    "Google provider accepts authorization and redirects to Google",
+    "cart, shipping context, signed HttpOnly guest cookie and foreign origin rejection work",
+    "cod: trusted checkout total, retry, ownership, cancellation and exact stock restoration",
+    "bank_transfer: trusted checkout total, retry, ownership, cancellation and exact stock restoration",
+    "sourcing submission, private image upload, finalize and owner-only image access work",
+    "no browser runtime errors"
+  ],
+  "errors": [],
+  "cleaned": true
+}

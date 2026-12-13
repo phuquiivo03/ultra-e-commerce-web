@@ -1,14 +1,13 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { readFile, mkdir, writeFile } from "node:fs/promises";
-import { parseEnv } from "node:util";
+import { mkdir, writeFile } from "node:fs/promises";
 import { spawn } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
 import { cloudEnvironment, connectCloud } from "./database/cloud.mjs";
 
 const env = await cloudEnvironment();
-const local = parseEnv(await readFile(".env.local", "utf8"));
+const local = env;
 if (local.NEXT_PUBLIC_SUPABASE_URL !== `https://${env.SUPABASE_EXPECTED_PROJECT_REF}.supabase.co`)
   throw Error("HTTP tests require the configured Cloud staging project");
 const base = "http://127.0.0.1:3118";
@@ -17,7 +16,8 @@ const db = await connectCloud(env);
 const processEnv = {
   ...local,
   PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR,
-  NODE_ENV: "development", MACHMO_ENV: "staging", MACHMO_LOCAL_DEVELOPMENT: "true",
+  NODE_ENV: "development", MACHMO_ENV: env.MACHMO_ENV, MACHMO_LOCAL_DEVELOPMENT: "true",
+  MACHMO_DIST_DIR: ".next-machmo-v2-rbac-http",
   MACHMO_SITE_ORIGIN: base, MACHMO_TRUSTED_IP_HEADER: "", PORT: "3118",
   NEXT_TELEMETRY_DISABLED: "1",
 };
@@ -25,6 +25,7 @@ const server = spawn("node", ["node_modules/next/dist/bin/next", "dev", "--hostn
 const users = [];
 const checks = [];
 let productId;
+let report;
 const check = async (name, fn) => { await fn(); checks.push(name); console.log(`PASS ${name}`); };
 
 async function ready() {
@@ -132,13 +133,19 @@ try {
     }
   });
   await check("role-based users enter admin and product managers publish through the permission-checked route", async () => {
-    assert.equal((await route("/admin", { cookie: adminUser.cookie })).status, 200);
-    assert.equal((await route("/admin", { cookie: productManager.cookie })).status, 200);
+    for (const user of [adminUser, productManager]) {
+      const response = await route("/admin", { cookie: user.cookie });
+      assert.equal(response.status, 307);
+      assert.equal(new URL(response.headers.get("location"), base).pathname, "/admin/products");
+      assert.equal((await route("/admin/products", { cookie: user.cookie })).status, 200);
+    }
     const response = await route("/api/admin/products/publish", { cookie: productManager.cookie, method: "POST", body: { productId } });
     assert.equal(response.status, 200, await response.text());
   });
   await check("inventory managers enter admin but cannot publish products", async () => {
-    assert.equal((await route("/admin", { cookie: inventoryManager.cookie })).status, 200);
+    const response = await route("/admin", { cookie: inventoryManager.cookie });
+    assert.equal(response.status, 307);
+    assert.equal(new URL(response.headers.get("location"), base).pathname, "/admin/products");
     assert.equal((await route("/api/admin/products/publish", { cookie: inventoryManager.cookie, method: "POST", body: { productId } })).status, 403);
   });
   await check("a revoked admin loses access immediately using the same session", async () => {
@@ -146,13 +153,13 @@ try {
     assert.equal((await route("/admin", { cookie: adminUser.cookie })).status, 403);
     assert.equal((await route("/api/admin/products/publish", { cookie: adminUser.cookie, method: "POST", body: { productId } })).status, 403);
   });
-  const report = { project: env.SUPABASE_EXPECTED_PROJECT_REF, passed: checks.length, checks, temporaryAccountsDeleted: true, temporaryProductDeleted: true };
-  await mkdir("artifacts/database", { recursive: true });
-  await writeFile("artifacts/database/rbac-http.json", JSON.stringify(report, null, 2) + "\n");
-  console.log(JSON.stringify({ passed: checks.length, cleaned: true }));
+  report = { project: env.SUPABASE_EXPECTED_PROJECT_REF, passed: checks.length, checks, temporaryAccountsDeleted: true, temporaryProductDeleted: true };
 } finally {
   let cleanupError;
   if (productId) await db.query("delete from public.products where id=$1", [productId]).catch(error => { cleanupError ??= error; });
+  // Publication writes an audit row whose actor FK deliberately restricts Auth
+  // deletion. Delete only audit entries belonging to these temporary identities.
+  if (users.length) await db.query("delete from public.admin_audit_logs where actor_id=any($1::uuid[])", [users]).catch(error => { cleanupError ??= error; });
   for (const userId of users) {
     await db.query("delete from public.user_roles where user_id=$1", [userId]).catch(error => { cleanupError ??= error; });
     const deleted = await admin.auth.admin.deleteUser(userId);
@@ -172,3 +179,6 @@ try {
   }
   if (cleanupError) throw cleanupError;
 }
+await mkdir("artifacts/database", { recursive: true });
+await writeFile("artifacts/database/rbac-http.json", JSON.stringify(report, null, 2) + "\n");
+console.log(JSON.stringify({ passed: checks.length, cleaned: true }));

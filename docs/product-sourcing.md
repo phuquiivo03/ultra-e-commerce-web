@@ -1,5 +1,8 @@
 # Product sourcing P0 — implementation and operations
 
+> Môi trường hiện tại (13/12/2026): local dùng Supabase Cloud dev riêng; staging vẫn là project deploy. Chọn profile, migration và CI/CD theo [database-environments.md](database-environments.md). Các harness loopback bên dưới chỉ dành cho regression cô lập.
+
+
 Implemented December 6, 2026. The working tree contains the complete feature. Both versioned migrations were rehearsed with rollback and then applied to the configured **staging** Supabase project. The application was built locally; it has not been deployed to an external application host.
 
 ## 1. Existing foundations reused

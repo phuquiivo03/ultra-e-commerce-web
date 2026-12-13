@@ -1,15 +1,6 @@
-import pg from "pg";
 import { mkdir, writeFile } from "node:fs/promises";
-const url =
-  process.env.MACHMO_AUDIT_DATABASE_URL ??
-  "postgresql://postgres:postgres@127.0.0.1:56322/postgres";
-const target = new URL(url);
-if (!["127.0.0.1", "localhost"].includes(target.hostname))
-  throw Error(
-    "This audit defaults to local-only; remote access is not authorized",
-  );
-const client = new pg.Client({ connectionString: url });
-await client.connect();
+import { connectCloud } from "./database/cloud.mjs";
+const client = await connectCloud();
 try {
   await client.query("begin read only");
   const report = {};

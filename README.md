@@ -6,10 +6,9 @@ Giao diện storefront Next.js App Router cho cửa hàng linh kiện điện t�
 
 ```bash
 npm ci
-supabase start
-npm run db:setup-local
-npm run db:seed
-npm run db:seed -- --apply
+# Cấu hình .env.local theo .env.example (Supabase Cloud dev riêng)
+npm run db:plan
+npm run db:migrate
 npm run dev
 ```
 
@@ -46,7 +45,7 @@ Trang danh sách sản phẩm mới: `/products/arduino` (kiểm chứng giao di
 - `layout.md`: ghi chú layout tham khảo cho trang chủ.
 - `.agents/skills/react-best-practices/`: skill React best practices cài cho workspace.
 
-> Supabase V2 hiện kết nối catalog và checkout an toàn trong môi trường local. Hướng dẫn database, seed, RLS, guest proof, kiểm thử và giới hạn triển khai: [docs/supabase-v2.md](docs/supabase-v2.md). Chưa triển khai remote hoặc đủ điều kiện production. Các phần bên dưới ghi lại lịch sử giao diện trước khi tích hợp V2.
+> Local dùng Supabase Cloud dev riêng (`pdmmvycduisakgnfdqhk`, `MACHMO_ENV=dev`); staging dùng `sumcrmxjwtsukqdsiaoy`. Không cần Docker và không dùng chung database. Xem [môi trường database và CI/CD](docs/database-environments.md), [cấu hình local](docs/local-staging.md) và [quy tắc database](docs/supabase-v2.md). Push `main` tự áp dụng migration lên staging. Các phần UI bên dưới là lịch sử triển khai.
 
 ## Refactor storefront — 30/11/2026
 

@@ -1,49 +1,30 @@
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { parseEnv } from "node:util";
+import { mkdir, writeFile } from "node:fs/promises";
 import { createClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
 import { chromium, expect as playwrightExpect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import pg from "pg";
 import { cloudEnvironment, connectCloud } from "./database/cloud.mjs";
 const expect = playwrightExpect.configure({ timeout: 30000 });
 
-const env = {
-  ...parseEnv(await readFile(".env.local", "utf8")),
-  ...process.env,
-};
+const env = await cloudEnvironment();
 const base = process.env.SUPABASE_BROWSER_BASE_URL ?? "http://127.0.0.1:3000";
 assert.ok(
   ["127.0.0.1", "localhost"].includes(new URL(base).hostname),
   "Use a loopback app server",
 );
 assert.ok(
-  ["local", "staging"].includes(env.MACHMO_ENV),
+  ["dev", "staging"].includes(env.MACHMO_ENV),
   "Use a development or staging Supabase project",
 );
-if (env.MACHMO_ENV === "staging")
-  assert.equal(
-    env.NEXT_PUBLIC_SUPABASE_URL,
-    `https://${env.SUPABASE_EXPECTED_PROJECT_REF}.supabase.co`,
-  );
-else
-  assert.ok(
-    ["127.0.0.1", "localhost"].includes(
-      new URL(env.NEXT_PUBLIC_SUPABASE_URL).hostname,
-    ),
-  );
+assert.equal(
+  env.NEXT_PUBLIC_SUPABASE_URL,
+  `https://${env.SUPABASE_EXPECTED_PROJECT_REF}.supabase.co`,
+);
 assert.equal(env.NEXT_PUBLIC_CATALOG_SOURCE ?? "database", "database");
-const db =
-  env.MACHMO_ENV === "staging"
-    ? await connectCloud(await cloudEnvironment())
-    : new pg.Client({
-        connectionString:
-          "postgresql://postgres:postgres@127.0.0.1:56322/postgres",
-      });
-if (env.MACHMO_ENV === "local") await db.connect();
+const db = await connectCloud(env);
 
 const admin = createClient(
   env.NEXT_PUBLIC_SUPABASE_URL,
@@ -409,10 +390,13 @@ try {
 } finally {
   for (const context of contexts) await context.close();
   await browser.close();
-  if (orderIds.length)
+  if (orderIds.length) {
+    for (const table of ["order_email_outbox", "order_shipments", "order_payment_confirmations", "order_notes", "order_activity_logs"])
+      await db.query(`delete from public.${table} where order_id=any($1::uuid[])`, [orderIds]);
     await db.query("delete from public.orders where id=any($1::uuid[])", [
       orderIds,
     ]);
+  }
   await db.query("delete from public.products where id=$1", [fixtureProductId]);
   for (const id of userIds) success(await admin.auth.admin.deleteUser(id));
   await db.end();

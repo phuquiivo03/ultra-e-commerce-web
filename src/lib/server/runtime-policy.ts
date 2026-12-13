@@ -34,7 +34,7 @@ export function isLocalStagingDevelopment(
   return (
     environment.NODE_ENV === "development" &&
     environment.VERCEL !== "1" &&
-    environment.MACHMO_ENV === "staging" &&
+    ["dev", "staging"].includes(environment.MACHMO_ENV ?? "") &&
     environment.MACHMO_LOCAL_DEVELOPMENT === "true" &&
     isLoopbackOrigin(origin) &&
     new URL(origin!).protocol === "http:"

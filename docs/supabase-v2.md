@@ -1,48 +1,26 @@
 # MạchMở Supabase V2
 
-Cloud staging was subsequently migrated on December 1, 2026. The active local Next.js profile now uses that shared staging database; see [local development with staging](local-staging.md). The [Cloud migration handoff](supabase-cloud-migration.md) records verification and the manual Vercel deployment. The isolated local database runbook below is optional.
+Local Next.js now uses a dedicated Supabase Cloud **dev** project (`pdmmvycduisakgnfdqhk`, `MACHMO_ENV=dev`). Hosted staging remains `sumcrmxjwtsukqdsiaoy`. See [database environments and CI/CD](database-environments.md) and [local setup](local-staging.md). Docker is not part of the application development setup.
 
-This repository now has a local Supabase catalog and server-authorized shopping flow. The original UI, route paths and color tokens are retained. This is a tested development implementation, not a production deployment.
-
-## Run Next.js with shared staging
-
-The configured `.env.local` connects to Supabase Cloud staging. Run `npm run dev` and open `http://localhost:3000`; Docker and a local Supabase stack are not required for this profile. Writes from localhost affect the shared staging database. The loopback-only HTTP development policy and rollback instructions are in [local-staging.md](local-staging.md).
-
-## Optional isolated Supabase local setup
-
-Restore the previous local profile as described in [local-staging.md](local-staging.md) before following this section. `db:setup-local` intentionally refuses to overwrite the active Cloud profile.
-
-Requirements: Node 22+, Docker, and Supabase CLI. The implementation was exercised with Node 24, Next.js 16.4.6, Supabase CLI 2.121.0 and PostgreSQL 17.11. New Supabase packages and test dependencies are pinned in `package-lock.json`.
+## Run with the Cloud dev database
 
 ```sh
 npm ci
-supabase start
-npm run db:setup-local
-npm run db:audit
-npm run db:seed
-npm run db:seed -- --apply
+# Configure .env.local using .env.example
+npm run db:plan
+npm run db:migrate
 npm run dev
 ```
 
-`db:setup-local` captures local CLI credentials into ignored `.env.local` without printing them. It preserves the guest signing key and refuses an existing non-local environment. The project ID is `machmo-v2-local`; API/database ports are 56321/56322, chosen to avoid the existing local stack. Automatic SQL seeding is disabled. No reset or remote push is required.
+The dev project has the same 27 migrations as staging and its own catalog/media snapshot. Changes made locally affect dev. `MACHMO_LOCAL_DEVELOPMENT=true` enables loopback HTTP only in Next development outside Vercel; see the environment runbook for cookie/origin details.
 
-This implementation session ran the database, Auth, REST and gateway locally; optional services, including the Storage HTTP service, were excluded after local health-check delays. Storage schema/policies were audited and tested in SQL. Start the full local stack before exercising asset uploads. Do not stop another project's containers. `supabase stop` in this configured project preserves its local volume; it is not a reset.
-
-For an isolated UI validation server alongside an existing dev server:
-
-```sh
-MACHMO_DIST_DIR=.next-machmo-v2 npm run dev -- --hostname 127.0.0.1 --port 3117
-npm run test:supabase:browser
-npm run test:auth:http
-```
-
-Use `NEXT_PUBLIC_CATALOG_SOURCE=fixtures` with `MACHMO_ENV=local` only for the original demonstration flows. Database mode never falls back to fixtures on errors.
+Supabase CLI 2.121.0 is pinned in CI. Operator scripts select only `.env.local`, or `MACHMO_ENV_FILE=.env.staging` explicitly. `db:setup-local` is a compatibility alias that reads Cloud migration status; it does not generate credentials or start containers. `db:types` generates from the selected Cloud database. Offline UI fixtures still require explicit `NEXT_PUBLIC_CATALOG_SOURCE=fixtures` and legacy `MACHMO_ENV=local`; they are separate from Cloud dev.
 
 ## Database and migration history
 
-The first migration contains the supplied original schema with a guard that refuses any existing public application tables. Apply it only to a fresh local database. The remaining migrations are additive V2, a separate atomic checkout migration, public catalog queries and explicit hardening discovered during tests. The supplied draft was not deployed as-is.
+The first migration contains the supplied original schema with a guard that refuses any existing public application tables. Apply it only to a fresh, empty database. The remaining migrations are additive V2, a separate atomic checkout migration, public catalog queries and explicit hardening discovered during tests. The supplied draft was not deployed as-is.
 
-For an existing installation, first inspect actual schema, migration versions, table/column grants, policies, functions and data conflicts. Compare against the baseline, then reconcile migration history deliberately. Never blindly replay the baseline or mark a different schema as applied. Never reset a remote database. This session neither linked to nor accessed a remote database.
+For an existing installation, first inspect actual schema, migration versions, table/column grants, policies, functions and data conflicts. Compare against the baseline, then reconcile migration history deliberately. Never blindly replay the baseline or mark a different schema as applied. Never reset a remote database. Both Cloud dev and staging have the versioned migration history; current deployment instructions are in the environment runbook.
 
 The audit script emits metadata and record IDs, not customer contact information. It covers category cycles, duplicate defaults, invalid amounts/spec shapes, orphaned active products, legacy inventory and incomplete historical snapshots. A migration raises an explicit reconciliation error rather than deleting conflicting data or inventing replacement values. Order amount constraints are validated only after checking historical rows.
 
@@ -65,16 +43,16 @@ Only public catalog queries use request-level React memoization. Authenticated c
 
 ```sh
 npm run db:seed                         # report only, default
-npm run db:seed -- --apply              # isolated local database only
+npm run db:seed -- --apply              # configured Cloud dev only; optional
 ```
 
 The report is in `artifacts/database/seed-{dry-run,apply}.json`. Sources include homepage, PLP, PDP, shopping configuration, images, variant content and relationships. PDP fixtures provide the documented canonical values for shared slugs; conflicting original values remain in the report. Stable slugs/SKUs determine identity; image equality does not. A homepage model omitted by an older image-based adapter is retained as a separate draft because no stock count was supplied.
 
-IDs are deterministic. Parent categories precede children. The private seed registry allows updates only to seed-owned records and rejects conflicting IDs/natural keys or externally modified records. An unchanged seed does not restore purchased inventory. There is no destructive cleanup. Production seeding is prohibited. Staging requires `MACHMO_SEED_ENV=staging`, an exact `MACHMO_SEED_ALLOWED_HOSTS` entry, a dedicated database URL, and explicit `--staging-authorized`.
+IDs are deterministic. Parent categories precede children. The private seed registry allows updates only to seed-owned records and rejects conflicting IDs/natural keys or externally modified records. An unchanged seed does not restore purchased inventory. There is no destructive cleanup. Production seeding is prohibited. Staging requires an explicitly selected `.env.staging` profile and `--staging-authorized`. Seed uses the same project/TLS guards as migration. The current dev catalog was copied from staging; seeding is unnecessary.
 
 All fixtures are unverified, `is_genuine` is null, and no reviews or historical sales are seeded. Existing sample category/product names are retained as source text; they must be reviewed before any real authenticity claim or publication. Test shipping methods are always `is_test=true` and are rejected by production checkout.
 
-Source images are present locally, but the repository's prior README does not establish redistribution rights. No asset was uploaded or document promoted as verified. The seed report lists source documents and missing/unauthorized assets. `datasheet_url` is preserved; only manually verified documents should enter `product_documents`.
+Source images are present locally, but the repository's prior README does not establish redistribution rights. The original fixture seed did not upload assets or promote documents as verified. The December 13 dev bootstrap copied eight existing staging catalog images to dev Storage. The seed report lists source documents and missing/unauthorized assets. `datasheet_url` is preserved; only manually verified documents should enter `product_documents`.
 
 ## Trusted asset uploads
 
@@ -122,37 +100,23 @@ The `/terms` and `/privacy` routes are concise application summaries so the sign
 
 Order codes are unpredictable. Guest order access requires the signed session or a high-entropy per-order proof; only hashes are stored in the database. The proof is shown for the user to copy and held only in React memory. A phone number is not an order credential. The old phone lookup RPC is removed. Lookup returns a limited summary with no recipient address, phone or email.
 
-`cancel_order` restores only orders known to have deducted inventory, once. It rejects legacy inventory, paid/fulfilled orders and missing variants requiring manual reconciliation. COD is available; bank transfer stays pending until a real trusted payment process confirms it. There is no client route or RPC permission to mark an order paid. Coupons, invoices, online gateways, real shipping/address integrations and OTP recovery remain deferred. Customer sign-in uses the Google OAuth UI described above; existing server endpoints and SSR clients continue to use verified Supabase sessions. The current local Auth configuration does not enable the Google provider.
+`cancel_order` restores only orders known to have deducted inventory, once. It rejects legacy inventory, paid/fulfilled orders and missing variants requiring manual reconciliation. COD is available; bank transfer stays pending until a real trusted payment process confirms it. There is no client route or RPC permission to mark an order paid. Coupons, invoices, online gateways, real shipping/address integrations and OTP recovery remain deferred. Customer sign-in uses the Google OAuth UI described above; existing server endpoints and SSR clients continue to use verified Supabase sessions. The Cloud dev Auth project has Google enabled.
 
 ## Checks and deployment
 
 ```sh
 npm test
-npm run test:db
 npm run test:db:pgtap
-npm run test:storage:sql
-npm run test:auth:http
-npm run test:supabase:browser
+npm run test:rbac:sql
+npm run test:rbac:http
+npm run test:cloud:browser
 npm run db:explain
-supabase db advisors --local --type security --level warn --fail-on warn
-supabase db lint --local
 npm run typecheck
 npm run lint
 MACHMO_DIST_DIR=.next-machmo-v2-build npm run build
 ```
 
-The optional PostgreSQL 15 harness runs against an explicitly isolated local container on port 56332. It supplies minimal Auth/Storage schema contracts; it is not a second full Supabase service stack. See `scripts/test-postgres15.mjs`. Existing harnesses accept only pending migrations with `--apply-pending`, never baseline replay. For an optional isolated compatibility run:
-
-```sh
-docker run --rm --name machmo-v2-compat-pg15 -e POSTGRES_HOST_AUTH_METHOD=trust -p 127.0.0.1:56332:5432 -d postgres:15-alpine
-# Wait until this command reports that connections are accepted:
-docker exec machmo-v2-compat-pg15 pg_isready -U postgres
-npm run test:db:pg15
-npm run test:db:legacy
-docker stop machmo-v2-compat-pg15
-```
-
-This trust-authenticated container is disposable and bound only to loopback; never use it for real or remote data.
+Cloud checks use the selected dev profile. SQL suites should run sequentially because catalog writes share a mutex. Legacy loopback-only integration/compatibility scripts remain available for isolated regression work; they are not prerequisites for running this application and must not be redirected to Cloud by removing their guards. See [database-environments.md](database-environments.md) for the current test commands and main-to-staging migration workflow.
 
 Executed results, source conflicts, audit metadata, query plans and UI captures live in `artifacts/database/`; the final implementation report identifies checks actually run and any limitations.
 

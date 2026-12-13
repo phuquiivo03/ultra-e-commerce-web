@@ -1,0 +1,91 @@
+{
+  "dev": "pdmmvycduisakgnfdqhk",
+  "staging": "sumcrmxjwtsukqdsiaoy",
+  "exclusions": [
+    "Supabase-managed public.rls_auto_enable() event-trigger helper exists on older staging only; all 39 application tables explicitly enable RLS through migrations."
+  ],
+  "comparisons": {
+    "columns": {
+      "dev": {
+        "rows": 401,
+        "sha256": "54205fa90779789950381c07aeb32d4032942d6bc4d6ea5eb09e261d6c0c4c44"
+      },
+      "staging": {
+        "rows": 401,
+        "sha256": "54205fa90779789950381c07aeb32d4032942d6bc4d6ea5eb09e261d6c0c4c44"
+      },
+      "equal": true
+    },
+    "functions": {
+      "dev": {
+        "rows": 101,
+        "sha256": "5cb8e3360189491891215fd832fbb9816224906120d9c9289bd7743b1d961cad"
+      },
+      "staging": {
+        "rows": 101,
+        "sha256": "5cb8e3360189491891215fd832fbb9816224906120d9c9289bd7743b1d961cad"
+      },
+      "equal": true
+    },
+    "policies": {
+      "dev": {
+        "rows": 86,
+        "sha256": "c6e672aa1082766182697a7c1c7baa24b80e0cea0183191f31eb7335da579c5a"
+      },
+      "staging": {
+        "rows": 86,
+        "sha256": "c6e672aa1082766182697a7c1c7baa24b80e0cea0183191f31eb7335da579c5a"
+      },
+      "equal": true
+    },
+    "rls": {
+      "dev": {
+        "rows": 39,
+        "sha256": "5995f04f1b0f7715762bb9caecbc2c5076df5e0728221eccb0a8f516bda357e5"
+      },
+      "staging": {
+        "rows": 39,
+        "sha256": "5995f04f1b0f7715762bb9caecbc2c5076df5e0728221eccb0a8f516bda357e5"
+      },
+      "equal": true
+    },
+    "constraints": {
+      "dev": {
+        "rows": 218,
+        "sha256": "30dc31b1107340ffca6bf9c134423032d758a28d35812d7e97e4abd37c6ba3b0"
+      },
+      "staging": {
+        "rows": 218,
+        "sha256": "30dc31b1107340ffca6bf9c134423032d758a28d35812d7e97e4abd37c6ba3b0"
+      },
+      "equal": true
+    },
+    "grants": {
+      "dev": {
+        "rows": 1023,
+        "sha256": "b96308c18ea8fc381850489c4c81769d2f265b6fd240786a928072872b19f806"
+      },
+      "staging": {
+        "rows": 1023,
+        "sha256": "b96308c18ea8fc381850489c4c81769d2f265b6fd240786a928072872b19f806"
+      },
+      "equal": true
+    }
+  },
+  "devState": {
+    "migrations": 27,
+    "products": 4,
+    "catalogimages": 8,
+    "orders": 0,
+    "sourcing": 0,
+    "temporaryusers": 0
+  },
+  "stagingState": {
+    "migrations": 27,
+    "products": 4,
+    "catalogimages": 9,
+    "orders": 1,
+    "sourcing": 0,
+    "temporaryusers": 0
+  }
+}

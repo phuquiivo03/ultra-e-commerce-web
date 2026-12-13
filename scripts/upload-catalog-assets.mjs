@@ -3,6 +3,7 @@ import { resolve, sep } from "node:path";
 import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import sharp from "sharp";
+import { cloudEnvironment } from "./database/cloud.mjs";
 // Trusted CLI only. No customer-facing upload route and no production target.
 const manifestPath = process.argv
   .find((arg) => arg.startsWith("--manifest="))
@@ -12,25 +13,26 @@ if (!manifestPath)
     "Provide --manifest=path.json; see docs/supabase-v2.md. Dry-run is the default.",
   );
 const apply = process.argv.includes("--apply");
-const env = process.env.MACHMO_ENV;
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-if (!url || !["local", "staging"].includes(env))
+const configuration = await cloudEnvironment();
+const env = configuration.MACHMO_ENV;
+const url = configuration.NEXT_PUBLIC_SUPABASE_URL;
+if (!url || !["dev", "staging"].includes(env))
   throw Error(
-    "Uploads are restricted to local or explicitly authorized staging.",
+    "Uploads are restricted to dev or explicitly authorized staging.",
   );
 const target = new URL(url);
 if (
-  env === "local" &&
-  (!["127.0.0.1", "localhost"].includes(target.hostname) ||
-    target.port !== "56321")
+  target.protocol !== "https:" ||
+  target.hostname !== `${configuration.SUPABASE_EXPECTED_PROJECT_REF}.supabase.co` ||
+  !configuration.SUPABASE_EXPECTED_PROJECT_REF
 )
-  throw Error("Wrong local Storage target");
+  throw Error("Storage URL must match the configured Cloud project");
 if (
   env === "staging" &&
   (!process.argv.includes("--staging-authorized") ||
     target.hostname !==
-      `${process.env.SUPABASE_EXPECTED_PROJECT_REF}.supabase.co` ||
-    !process.env.SUPABASE_EXPECTED_PROJECT_REF)
+      `${configuration.SUPABASE_EXPECTED_PROJECT_REF}.supabase.co` ||
+    !configuration.SUPABASE_EXPECTED_PROJECT_REF)
 )
   throw Error(
     "Staging upload authorization and exact project ref are required",
@@ -108,7 +110,7 @@ for (const entry of manifest) {
   prepared.push({ entry, data, bucket, mime, objectPath });
 }
 if (apply) {
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = configuration.SUPABASE_SERVICE_ROLE_KEY;
   if (!key) throw Error("Missing trusted server credentials");
   const client = createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },

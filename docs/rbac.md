@@ -14,18 +14,18 @@ The Cloud Supabase database is the authorization source of truth. The migration 
 
 The Next.js server DAL in `src/lib/auth/authorization.ts` exposes `requireAuthenticatedUser()`, `requireAdminAccess()`, `hasPermission(permission)`, and `requirePermission(permission)`. `requireAdminPage()` redirects anonymous visitors to the existing Google sign-in page and returns Next.js 403 for signed-in users without `admin.access`. Admin pages recheck access at each data entry point. Route handlers and future server actions must call `requirePermission` themselves; presentation checks never replace server-side checks or the database guard. Existing customer sign-in, onboarding, checkout and storefront access are unchanged.
 
-## Apply to Cloud staging
+## Apply to Cloud dev or staging
 
-Both `.env` and `.env.local` must point to the same staging project. `cloudEnvironment()` verifies the configured project reference and URL before it will open a verified-TLS database connection. These scripts use the Cloud staging Postgres database directly; they do not use a local Supabase stack or Docker.
+Local uses the dedicated Cloud dev profile in `.env.local`. Staging uses the complete `.env.staging` operator profile, selected with `MACHMO_ENV_FILE=.env.staging`; these files no longer need to point to the same project. See [database environments](database-environments.md). `cloudEnvironment()` verifies the configured project reference and URL before it will open a verified-TLS database connection. These scripts use the selected Cloud Postgres database directly; they do not use a local Supabase stack or Docker.
 
 ```sh
-npm run db:rbac:plan
-npm run db:rbac:apply
+npm run db:plan
+npm run db:migrate
 npm run db:types:cloud
 npm run db:admin:verify -- <Google-account-email-or-Auth-UUID>
 ```
 
-The plan command checks the full current migration history, applies all RBAC DDL/seeds inside a Cloud transaction, verifies the seeded counts and RPC grants, then rolls it back. Apply the one reviewed migration only after the plan succeeds. It holds a transaction-scoped advisory lock, has lock/statement timeouts, verifies that every prior migration is already applied, and does not reset the database, seed catalog data, or rewrite earlier migration history.
+`db:plan` lists pending migration versions without executing DDL. `db:migrate` applies the pending files in order using Supabase migration history. The older `db:rbac:plan` / `db:rbac:apply` commands remain for the original RBAC-specific rehearsal; they are not the general migration workflow. Default target is dev; prefix commands with `MACHMO_ENV_FILE=.env.staging` only when intentionally operating on staging. Neither command resets the database or copies catalog data.
 
 ## Bootstrap the first administrator
 
@@ -76,4 +76,4 @@ returning u.id as user_id, u.email, r.name as revoked_role;
 
 ## Verification
 
-`npm run test:rbac:sql` runs Cloud PostgreSQL integration checks inside one rollback-only transaction. It creates temporary Auth identities and catalog rows, exercises real Postgres RLS, grants, the live permission matrix, privilege-escalation attempts, publishing, permission and role revocation, restrictive policy defense, bootstrap idempotence, missing targets and Storage boundaries, then rolls every test row back. The script refuses projects other than the explicitly configured staging project. Do not run unrelated order/catalog seed or destructive suites on shared staging.
+`npm run test:rbac:sql` runs Cloud PostgreSQL integration checks inside one rollback-only transaction. It creates temporary Auth identities and catalog rows, exercises real Postgres RLS, grants, the live permission matrix, privilege-escalation attempts, publishing, permission and role revocation, restrictive policy defense, bootstrap idempotence, missing targets and Storage boundaries, then rolls every test row back. The script accepts only an explicitly configured dev or staging project with matching API/SQL targets. Do not run unrelated order/catalog seed or destructive suites on shared staging.

@@ -4,6 +4,7 @@ import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
 import { publicSupabaseEnv } from "./env";
+import type { DeploymentEnvironment } from "./env";
 // Request scoped. Never memoize authenticated clients across requests.
 export async function createServerSupabase() {
   const { url, key } = publicSupabaseEnv();
@@ -24,7 +25,7 @@ export async function createServerSupabase() {
 }
 export function deploymentEnvironment() {
   const environment = process.env.MACHMO_ENV;
-  if (!["local", "staging", "production"].includes(environment ?? ""))
+  if (!["local", "dev", "staging", "production"].includes(environment ?? ""))
     throw new Error("MACHMO_ENV is required");
   const { url } = publicSupabaseEnv();
   const host = new URL(url).hostname;
@@ -40,7 +41,7 @@ export function deploymentEnvironment() {
       "Supabase project does not match the configured environment",
     );
   }
-  return environment as "local" | "staging" | "production";
+  return environment as DeploymentEnvironment;
 }
 export function createPrivilegedSupabase() {
   deploymentEnvironment();

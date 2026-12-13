@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-13",
+  "developmentProject": "pdmmvycduisakgnfdqhk",
+  "stagingProject": "sumcrmxjwtsukqdsiaoy",
+  "migrations": {
+    "development": 27,
+    "staging": 27,
+    "stagingApply": "up to date; no pending migration"
+  },
+  "checks": {
+    "unit": {
+      "passed": 123
+    },
+    "pgtap": {
+      "passed": 40
+    },
+    "rbacSql": {
+      "passed": 19
+    },
+    "rbacHttp": {
+      "passed": 8
+    },
+    "cloudBrowser": {
+      "passed": 9
+    },
+    "productEditorSql": "passed; fixtures rolled back",
+    "productTagsSql": "passed; fixtures rolled back",
+    "percentageDiscountSql": "passed; fixtures rolled back",
+    "securityAdvisors": "no warning/error findings",
+    "typecheck": "passed",
+    "build": "passed",
+    "lint": {
+      "errors": 0,
+      "existingWarnings": 14
+    }
+  },
+  "schemaParity": {
+    "columns": 401,
+    "applicationFunctions": 101,
+    "policies": 86,
+    "tablesWithRls": 39,
+    "constraints": 218,
+    "columnGrants": 1023,
+    "result": "equal; excluding Supabase-managed staging-only rls_auto_enable event-trigger helper"
+  },
+  "cleanup": {
+    "orders": 0,
+    "sourcingRequests": 0,
+    "sourcingIntents": 0,
+    "sourcingImages": 0,
+    "temporaryAuthUsers": 0
+  },
+  "cicd": {
+    "workflow": ".github/workflows/database-migrations.yml",
+    "branch": "main",
+    "target": "staging only",
+    "githubSecretConfigured": "STAGING_SUPABASE_DATABASE_URL",
+    "workflowPushed": false,
+    "validation": "YAML parsed; exact plan/apply/status commands verified against staging"
+  },
+  "limitations": [
+    "Google provider and Google authorization redirect verified; account consent/callback requires the user browser.",
+    "Existing sourcing browser harness expects the removed slideshow Play button and timed out before its form tests; direct sourcing API/private Storage smoke passed.",
+    "Vercel deployment and migration workflow are independent; additive migrations or ordered deployment are required.",
+    "Auth accounts and administrator assignments are separate per project."
+  ]
+}

@@ -1,5 +1,7 @@
 # MạchMở V2 implementation report — December 1, 2026
 
+> Historical implementation record. Current local development uses a dedicated Cloud dev project, with separate staging and CI migration deployment; see [database-environments.md](database-environments.md).
+
 This report records the initial implementation and verification against an isolated local Supabase project. No remote project was accessed or migrated during that initial phase. A subsequent authorized Cloud staging migration is recorded in [the Cloud migration handoff](supabase-cloud-migration.md); the results below remain the historical local verification results. This is not a production-readiness certification.
 
 ## Delivered

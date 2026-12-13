@@ -1,5 +1,7 @@
 # Supabase Cloud migration handoff — December 1, 2026
 
+> Historical cutover report. As of December 13, 2026, local uses dedicated Cloud dev `pdmmvycduisakgnfdqhk`; staging remains `sumcrmxjwtsukqdsiaoy`. Current setup and main-branch CI/CD: [database-environments.md](database-environments.md). References below to shared staging, `.env` and local containers describe the earlier setup.
+
 ## Completed database migration
 
 The local MạchMở catalog was migrated to the explicitly configured Cloud staging project `sumcrmxjwtsukqdsiaoy`, running PostgreSQL 17.12. The target had no application tables, migration history, Auth users or Storage buckets before migration. All Cloud SQL connections used TLS with certificate and hostname verification.

@@ -1,5 +1,8 @@
 # Chuyển khoản VietQR thủ công
 
+> Môi trường hiện tại (13/12/2026): local dùng Supabase Cloud dev riêng; staging vẫn là project deploy. Chọn profile, migration và CI/CD theo [database-environments.md](database-environments.md). Các harness loopback bên dưới chỉ dành cho regression cô lập.
+
+
 ## Phạm vi và kết quả kiểm tra
 
 Checkout dùng `bank_transfer` hiện có. VietQR chỉ tạo mã chuyển khoản; nhân viên kiểm tra khoản ghi có tại ngân hàng trước khi xác nhận. COD, giá theo số lượng, kiểm tra tồn kho, quyền sở hữu đơn, RBAC/RLS và quy trình P0/P1 được giữ nguyên. Không dùng thêm dịch vụ trả phí, Redis, backend riêng, API Zalo hoặc tải ảnh chứng từ lên Supabase.

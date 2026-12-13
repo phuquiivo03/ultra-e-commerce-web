@@ -1,3 +1,6 @@
+# Legacy isolated-test configuration; the application uses Supabase Cloud dev.
+# Hosted migrations use an explicit --db-url; see docs/database-environments.md.
+# This file does not configure hosted Auth/Google OAuth.
 # For detailed configuration reference documentation, visit:
 # https://supabase.com/docs/guides/local-development/cli/config
 # A string used to distinguish different Supabase projects on the same host. Defaults to the

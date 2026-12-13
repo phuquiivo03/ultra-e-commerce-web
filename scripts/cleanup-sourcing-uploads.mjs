@@ -1,20 +1,10 @@
 // Scheduled operator worker. Default is read-only; --apply uses Storage APIs,
 // never deletes storage.objects rows directly, and never removes an attachment.
-import { readFile } from "node:fs/promises";
-import { parseEnv } from "node:util";
 import { createClient } from "@supabase/supabase-js";
-import { connectCloud } from "./database/cloud.mjs";
-const env = {};
-for (const path of [".env", ".env.local"]) {
-  try {
-    Object.assign(env, parseEnv(await readFile(path, "utf8")));
-  } catch (e) {
-    if (e.code !== "ENOENT") throw e;
-  }
-}
-Object.assign(env, process.env);
+import { cloudEnvironment, connectCloud } from "./database/cloud.mjs";
+const env = await cloudEnvironment({ allowProduction: true });
 if (
-  !["staging", "production"].includes(env.MACHMO_ENV) ||
+  !["dev", "staging", "production"].includes(env.MACHMO_ENV) ||
   !env.SUPABASE_EXPECTED_PROJECT_REF ||
   env.NEXT_PUBLIC_SUPABASE_URL !==
     `https://${env.SUPABASE_EXPECTED_PROJECT_REF}.supabase.co`

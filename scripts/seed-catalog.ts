@@ -1,33 +1,17 @@
-import { Client } from "pg";
 import { writeFile, mkdir, access } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fixtureManifest, fingerprint, canonical } from "./database/fixtures";
+import { cloudEnvironment, connectCloud } from "./database/cloud.mjs";
 async function main() {
   const apply = process.argv.includes("--apply");
-  const environment = process.env.MACHMO_SEED_ENV ?? "local";
-  const url =
-    process.env.MACHMO_SEED_DATABASE_URL ??
-    "postgresql://postgres:postgres@127.0.0.1:56322/postgres";
-  const parsed = new URL(url);
-  if (!["local", "staging"].includes(environment))
-    throw new Error("Seeding production is forbidden");
-  if (
-    environment === "local" &&
-    (!["127.0.0.1", "localhost", "[::1]"].includes(parsed.hostname) ||
-      parsed.port !== "56322")
-  )
-    throw new Error(
-      "Local seed target must be the isolated MạchMở database on port 56322",
-    );
+  const env = await cloudEnvironment();
+  const environment = env.MACHMO_ENV;
   if (
     environment === "staging" &&
-    (!process.argv.includes("--staging-authorized") ||
-      !(process.env.MACHMO_SEED_ALLOWED_HOSTS ?? "")
-        .split(",")
-        .includes(parsed.hostname))
+    !process.argv.includes("--staging-authorized")
   )
     throw new Error(
-      "Staging seed requires explicit authorization and exact hostname allowlist",
+      "Staging seed requires --staging-authorized and an explicitly selected profile",
     );
   const manifest = fixtureManifest();
   const missingAssets = [];
@@ -67,8 +51,7 @@ async function main() {
     unchanged: 0,
   };
   if (apply) {
-    const db = new Client({ connectionString: url });
-    await db.connect();
+    const db = await connectCloud(env);
     try {
       await db.query("begin");
       await db.query("select private.acquire_catalog_lock()");

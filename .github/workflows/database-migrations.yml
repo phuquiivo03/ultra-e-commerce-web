@@ -1,0 +1,42 @@
+name: Database migrations (staging)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-staging-migrations
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MACHMO_ENV: staging
+      SUPABASE_EXPECTED_PROJECT_REF: sumcrmxjwtsukqdsiaoy
+      NEXT_PUBLIC_SUPABASE_URL: https://sumcrmxjwtsukqdsiaoy.supabase.co
+      SUPABASE_DATABASE_URL: ${{ secrets.STAGING_SUPABASE_DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Validate environment guards and application tests
+        run: npm test
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.121.0
+      - name: Plan pending staging migrations
+        run: npm run db:plan
+      - name: Apply pending staging migrations
+        run: npm run db:migrate
+      - name: Verify staging migration history
+        run: npm run db:status

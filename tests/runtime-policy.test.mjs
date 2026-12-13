@@ -12,15 +12,17 @@ const development = {
   MACHMO_SITE_ORIGIN: "http://localhost:3000",
 };
 
-test("Cloud staging can run on an explicitly enabled loopback HTTP dev runtime", () => {
-  for (const host of ["localhost", "127.0.0.1", "[::1]"])
-    assert.equal(
-      isLocalStagingDevelopment({
-        ...development,
-        MACHMO_SITE_ORIGIN: `http://${host}:3000`,
-      }),
-      true,
-    );
+test("Cloud dev and staging can run on an explicitly enabled loopback HTTP dev runtime", () => {
+  for (const MACHMO_ENV of ["dev", "staging"])
+    for (const host of ["localhost", "127.0.0.1", "[::1]"])
+      assert.equal(
+        isLocalStagingDevelopment({
+          ...development,
+          MACHMO_ENV,
+          MACHMO_SITE_ORIGIN: `http://${host}:3000`,
+        }),
+        true,
+      );
 });
 
 test("local runtime opt-in never relaxes production, test or Vercel runtimes", () => {
@@ -29,6 +31,7 @@ test("local runtime opt-in never relaxes production, test or Vercel runtimes", (
     { NODE_ENV: "test" },
     { MACHMO_ENV: "production" },
     { MACHMO_ENV: "local" },
+    { MACHMO_ENV: "unknown" },
     { VERCEL: "1" },
     { MACHMO_LOCAL_DEVELOPMENT: undefined },
     { MACHMO_LOCAL_DEVELOPMENT: "false" },

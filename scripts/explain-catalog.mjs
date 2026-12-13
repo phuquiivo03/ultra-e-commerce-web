@@ -1,9 +1,6 @@
-import pg from "pg";
 import { mkdir, writeFile } from "node:fs/promises";
-const db = new pg.Client({
-  connectionString: "postgresql://postgres:postgres@127.0.0.1:56322/postgres",
-});
-await db.connect();
+import { connectCloud } from "./database/cloud.mjs";
+const db = await connectCloud();
 try {
   await db.query(
     "analyze public.products;analyze public.product_variants;analyze public.categories;analyze public.spec_definitions;",

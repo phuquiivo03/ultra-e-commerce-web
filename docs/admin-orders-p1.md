@@ -1,5 +1,8 @@
 # Quản lý đơn hàng P1 — Mạch Mở
 
+> Môi trường hiện tại (13/12/2026): local dùng Supabase Cloud dev riêng; staging vẫn là project deploy. Chọn profile, migration và CI/CD theo [database-environments.md](database-environments.md). Các harness loopback bên dưới chỉ dành cho regression cô lập.
+
+
 ## Phạm vi và trạng thái triển khai
 
 Đã triển khai trong repository: chọn đơn trên trang hiện tại; xác nhận/đóng gói hàng loạt; phiếu lấy hàng; kiểm hàng có lưu số lượng và sai lệch; hoàn tất/mở lại đóng gói; vận đơn thủ công; theo dõi vận đơn cho khách; in A4; xuất XLSX; email trạng thái qua transactional outbox; lịch sử, thử lại và chủ động gửi lại email; RBAC, RLS, RPC và kiểm thử.
