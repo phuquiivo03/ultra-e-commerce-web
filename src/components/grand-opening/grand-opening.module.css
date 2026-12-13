@@ -1,0 +1,73 @@
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 64px 20px 24px;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+}
+
+.dialog[open] {
+  display: grid;
+  place-items: center;
+}
+
+.dialog::backdrop {
+  background: rgb(3 5 24 / 68%);
+}
+
+.fireworks {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.banner {
+  position: relative;
+  width: min(900px, 100%, calc(150vh - 132px));
+  width: min(900px, 100%, calc(150dvh - 132px));
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 16px;
+  box-shadow: 0 24px 100px rgb(0 0 0 / 45%);
+}
+
+.close {
+  position: absolute;
+  z-index: 2;
+  top: -52px;
+  right: 0;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 50%;
+  background: #fff;
+  color: #080d58;
+  box-shadow: 0 4px 20px rgb(0 0 0 / 20%);
+}
+
+.close:hover {
+  background: #edf0ff;
+}
+
+.close:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
