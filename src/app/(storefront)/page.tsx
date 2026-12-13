@@ -38,7 +38,7 @@ export default async function HomePage({
         featuredProduct={products[0]}
         categories={categoryTree(categories)}
       />
-      <ServiceStrip />
+      {/* <ServiceStrip /> */}
       <ProductShelf
         products={products}
         query={single(params.q)}
