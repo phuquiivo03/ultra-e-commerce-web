@@ -1,4 +1,5 @@
 "use client";
+import { ProductPrice } from "@/components/product-price";
 import Link from "next/link";
 import { CatalogDialog } from "@/components/catalog/catalog-dialog";
 import {
@@ -100,7 +101,7 @@ export function ShoppingPanel({
           {product ? (
             <>
               <p>SKU: {product.sku}</p>
-              <strong>{currency.format(product.price)}</strong>
+              <ProductPrice product={product} />
               <p>{product.specifications?.join(" · ")}</p>
               <Link
                 className="button button--primary"

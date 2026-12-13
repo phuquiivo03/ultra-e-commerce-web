@@ -22,6 +22,7 @@ export type AdminVariant = {
 
 export type AdminProduct = {
   id: string;
+  discount_percent: number;
   name: string;
   tags: string[];
   sku: string;
@@ -130,6 +131,7 @@ export function productFromRow(row: any): AdminProduct {
   const variants = Array.isArray(row.product_variants) ? row.product_variants : [];
   return {
     id: row.id,
+    discount_percent: Number(row.discount_percent ?? 0),
     name: row.name,
     tags: Array.isArray(row.tags) ? row.tags : [],
     sku: row.sku,

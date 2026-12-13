@@ -6,7 +6,8 @@ import { useStorefront } from "@/components/storefront-interactions";
 import { Icon } from "@/components/ui/icon";
 import type { Product } from "@/data/storefront";
 import { currency } from "@/lib/format";
-import { lineTotal, quantityError, unitPrice } from "@/lib/pricing";
+import { lineTotal, quantityError } from "@/lib/pricing";
+import { ProductPrice } from "@/components/product-price";
 
 export function FrequentlyBoughtTogether({
   main,
@@ -89,10 +90,8 @@ export function FrequentlyBoughtTogether({
               />
               <h3>{product.name}</h3>
               <small>{product.variantLabel ?? "Phiên bản tiêu chuẩn"}</small>
-              <strong>
-                {currency.format(unitPrice(product, Number(quantity(product))))}{" "}
-                / {product.sellingUnit ?? "cái"}
-              </strong>
+              <ProductPrice product={product} quantity={Number(quantity(product))} />
+              <small>/ {product.sellingUnit ?? "cái"}</small>
               <QuantitySelector
                 label={`Số lượng ${index === 0 ? "sản phẩm chính" : `phụ kiện ${index}`}`}
                 name={`bundle-${index}`}

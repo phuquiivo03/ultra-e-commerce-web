@@ -42,6 +42,8 @@ function cardProduct(product: ProductDetail): Product {
     category: product.category,
     price: product.price,
     originalPrice: product.originalPrice,
+    originalPriceMax: product.originalPriceMax,
+    discountPercent: product.discountPercent,
     priceMax: product.priceMax,
     image: product.image,
     sourceUrl: product.sourceUrl,

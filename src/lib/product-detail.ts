@@ -42,7 +42,8 @@ export function purchaseProduct(
     requiresVariantSelection: false,
     price: variant?.price ?? product.price,
     priceMax: undefined,
-    originalPrice: variant ? undefined : product.originalPrice,
+    originalPrice: variant ? variant.originalPrice : product.originalPrice,
+    originalPriceMax: undefined,
     stock: variant?.stock ?? product.stock,
     availability:
       (variant?.stock ?? product.stock) === 0

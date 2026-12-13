@@ -1143,6 +1143,17 @@ summary:focus-visible {
 .product-card__price-row del {
   font-size: var(--font-size-small);
 }
+.product-price {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.product-price del {
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-normal);
+}
 .product-card__stock {
   color: var(--stock-foreground);
   display: flex;

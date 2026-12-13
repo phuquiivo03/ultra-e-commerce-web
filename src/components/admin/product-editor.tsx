@@ -9,6 +9,8 @@ import { ProductBadge } from "@/components/product-badge";
 import { normalizeProductTags, parseProductTags } from "@/lib/product-tags";
 import { defaultVariant, normalizeDefaultVariant, slugify, syncPrimaryVariantSku, type AdminProduct, type AdminReferenceData, type AdminVariant } from "@/lib/admin/types";
 import { invalidateAdminCache } from "@/lib/admin/cache-events";
+import { discountedPrice, parseDiscountPercent } from "@/lib/product-discount";
+import { currency } from "@/lib/format";
 
 const sections = [
   ["basic", "Thông tin cơ bản"], ["media", "Hình ảnh sản phẩm"], ["pricing", "Giá bán và tồn kho"], ["variants", "Biến thể sản phẩm"], ["tiers", "Giá theo số lượng"], ["specs", "Thông số kỹ thuật"], ["description", "Mô tả sản phẩm"], ["documents", "Tài liệu kỹ thuật"], ["package", "Đóng gói và bảo hành"], ["related", "Sản phẩm liên quan"], ["seo", "SEO và hiển thị"],
@@ -17,7 +19,7 @@ const sections = [
 type EditorToast = { message: string; tone: "error" | "success" };
 
 function emptyProduct(): AdminProduct {
-  return { id: "", name: "", tags: [], sku: "", mpn: null, slug: "", category_id: null, category_name: null, brand_id: null, brand_name: null, short_spec: null, selling_unit: "cái", description: null, specs: {}, package_contents: [], technical_warnings: [], datasheet_url: null, warranty_months: 0, is_genuine: null, data_verified: false, genuineness_evidence: null, is_featured: false, is_new: false, is_bestseller: false, status: "draft", price_from: null, price_to: null, in_stock: false, updated_at: "", created_at: "", images: [], documents: [], variants: [defaultVariant()] };
+  return { id: "", name: "", tags: [], discount_percent: 0, sku: "", mpn: null, slug: "", category_id: null, category_name: null, brand_id: null, brand_name: null, short_spec: null, selling_unit: "cái", description: null, specs: {}, package_contents: [], technical_warnings: [], datasheet_url: null, warranty_months: 0, is_genuine: null, data_verified: false, genuineness_evidence: null, is_featured: false, is_new: false, is_bestseller: false, status: "draft", price_from: null, price_to: null, in_stock: false, updated_at: "", created_at: "", images: [], documents: [], variants: [defaultVariant()] };
 }
 
 export function ProductEditor({ initialProduct, references }: { initialProduct: AdminProduct | null; references: AdminReferenceData }) {
@@ -73,6 +75,7 @@ export function ProductEditor({ initialProduct, references }: { initialProduct: 
     try {
       const productToSave = {
         ...product,
+        discount_percent: parseDiscountPercent(product.discount_percent),
         tags: parseProductTags(product.tags),
         package_contents: product.package_contents.map((item) => typeof item === "string" ? item.trim() : item).filter((item) => item !== ""),
         technical_warnings: product.technical_warnings.map((item) => String(item).trim()).filter(Boolean),
@@ -200,13 +203,13 @@ export function ProductEditor({ initialProduct, references }: { initialProduct: 
           </ul>
         ) : <p className="admin-muted">Chưa có ảnh. Có thể lưu bản nháp trước khi bổ sung media.</p>}
       </section>
-      <section className="admin-editor-section" id="pricing"><h2>Giá bán và tồn kho</h2><p className="admin-editor-section__intro">Mỗi sản phẩm dùng chung mô hình biến thể, kể cả sản phẩm chỉ có một cấu hình.</p><div className="admin-form-grid"><div className="admin-field"><label>Giá niêm yết</label><input value={variants[0]?.price ?? 0} type="number" min="0" step="1" onChange={(event) => updateVariant(0, { price: Number(event.target.value) })} /></div><div className="admin-field"><label>Tồn kho</label><input value={variants[0]?.stock ?? 0} type="number" min="0" step="1" onChange={(event) => updateVariant(0, { stock: Number(event.target.value) })} /></div><div className="admin-field"><label>Số lượng tối thiểu</label><input value={variants[0]?.min_order_qty ?? 1} type="number" min="1" step="1" onChange={(event) => updateVariant(0, { min_order_qty: Number(event.target.value) })} /></div><div className="admin-field"><label>Ngưỡng sắp hết hàng</label><input value={variants[0]?.low_stock_threshold ?? 5} type="number" min="0" step="1" onChange={(event) => updateVariant(0, { low_stock_threshold: Number(event.target.value) })} /></div></div></section>
+      <section className="admin-editor-section" id="pricing"><h2>Giá bán và tồn kho</h2><p className="admin-editor-section__intro">Mỗi sản phẩm dùng chung mô hình biến thể, kể cả sản phẩm chỉ có một cấu hình.</p><div className="admin-form-grid"><div className="admin-field"><label>Giá niêm yết</label><input value={variants[0]?.price ?? 0} type="number" min="0" step="1" onChange={(event) => updateVariant(0, { price: Number(event.target.value) })} /></div><div className="admin-field"><label htmlFor="product-discount">Giảm giá trực tiếp (%)</label><input id="product-discount" type="number" min="0" max="100" step="1" value={product.discount_percent} onChange={(event) => updateProduct({ discount_percent: event.target.value === "" ? 0 : event.target.valueAsNumber })} aria-describedby="product-discount-help" /><small id="product-discount-help">Từ 0 đến 100%. Nhập 0 để tắt. Áp dụng cho mọi biến thể và giá theo số lượng.</small></div><div className="admin-field"><label>Giá sau giảm</label><output className="admin-discount-preview">{currency.format(discountedPrice(variants[0]?.price ?? 0, product.discount_percent))}</output><small>Giá của biến thể mặc định, chưa gồm voucher và phí vận chuyển.</small></div><div className="admin-field"><label>Tồn kho</label><input value={variants[0]?.stock ?? 0} type="number" min="0" step="1" onChange={(event) => updateVariant(0, { stock: Number(event.target.value) })} /></div><div className="admin-field"><label>Số lượng tối thiểu</label><input value={variants[0]?.min_order_qty ?? 1} type="number" min="1" step="1" onChange={(event) => updateVariant(0, { min_order_qty: Number(event.target.value) })} /></div><div className="admin-field"><label>Ngưỡng sắp hết hàng</label><input value={variants[0]?.low_stock_threshold ?? 5} type="number" min="0" step="1" onChange={(event) => updateVariant(0, { low_stock_threshold: Number(event.target.value) })} /></div></div></section>
       <section className="admin-editor-section" id="variants"><h2>Biến thể sản phẩm</h2>
       <p className="admin-editor-section__intro">Biến thể đầu tiên tự nhận SKU sản phẩm và luôn là mặc định. Không thể xóa biến thể mặc định hoặc chọn biến thể khác làm mặc định.</p>
       <div className="admin-variant-list">{variants.map((variant, index) => <div className="admin-variant-row" key={variant.id ?? index}>
         <div className="admin-field"><label>Tên cấu hình</label><input value={variant.name} onChange={(event) => updateVariant(index, { name: event.target.value })} /></div>
         <div className="admin-field"><label>SKU</label><input value={variant.sku} onChange={(event) => updateVariant(index, { sku: event.target.value })} /></div>
-        <div className="admin-field"><label>Giá (VND)</label><input type="number" min="0" value={variant.price} onChange={(event) => updateVariant(index, { price: Number(event.target.value) })} /></div>
+        <div className="admin-field"><label>Giá niêm yết (VND)</label><input type="number" min="0" value={variant.price} onChange={(event) => updateVariant(index, { price: Number(event.target.value) })} /><small>Sau giảm: {currency.format(discountedPrice(variant.price, product.discount_percent))}</small></div>
         <div className="admin-field"><label>Tồn kho</label><input type="number" min="0" value={variant.stock} onChange={(event) => updateVariant(index, { stock: Number(event.target.value) })} /></div>
         <label className="admin-field__checkbox"><input type="checkbox" checked={variant.is_default} disabled /> Mặc định</label>
         {!variant.is_default && variants.length > 1 ? <button type="button" className="admin-action-link" title="Xóa biến thể" onClick={() => {

@@ -7,6 +7,7 @@ import { checkOrigin, privateHeaders, publicError, readJson, RequestError } from
 import { slugify } from "@/lib/admin/types";
 import { getAdminProducts, getAdminReferences } from "@/lib/admin/queries";
 import { parseProductTags } from "@/lib/product-tags";
+import { parseDiscountPercent } from "@/lib/product-discount";
 
 function uuid(value: unknown) {
   return typeof value === "string" && /^[-a-f0-9]{36}$/i.test(value) ? value : null;
@@ -27,10 +28,17 @@ function cleanProduct(value: any) {
   try {
     tags = parseProductTags(value.tags);
   } catch (error) {
-    throw new RequestError(error instanceof Error ? error.message : "Tag sản phẩm không hợp lệ.");
+    throw new RequestError(error instanceof Error ? error.message : "Tag sản phẩm không hợp lệ.", 400);
+  }
+  let discountPercent: number | undefined;
+  try {
+    if (value.discount_percent !== undefined) discountPercent = parseDiscountPercent(value.discount_percent);
+  } catch (error) {
+    throw new RequestError(error instanceof Error ? error.message : "Mức giảm giá không hợp lệ.", 400);
   }
   return {
     name, sku, slug, tags,
+    ...(discountPercent !== undefined ? { discount_percent: discountPercent } : {}),
     mpn: cleanText(value.mpn, 160),
     category_id: uuid(value.category_id) ?? "",
     brand_id: uuid(value.brand_id) ?? "",
@@ -111,9 +119,12 @@ export async function POST(request: Request) {
       if (product.data_verified) await requirePermission("products.publish");
       const variants = cleanVariants(body.variants ?? []);
       const privileged = createPrivilegedSupabase();
-      const old = id ? await privileged.from("products").select("updated_at").eq("id", id).maybeSingle() : null;
+      const old = id ? await privileged.from("products").select("updated_at,discount_percent").eq("id", id).maybeSingle() : null;
       if (old?.error) throw new RequestError("Không thể kiểm tra phiên bản sản phẩm.", 409);
       const expected = typeof body.expectedUpdatedAt === "string" ? body.expectedUpdatedAt : old?.data?.updated_at ?? null;
+      if (product.discount_percent !== undefined && product.discount_percent !== (old?.data?.discount_percent ?? 0)) {
+        await requirePermission("products.pricing.manage");
+      }
       // Content and price/inventory permissions are evaluated before handing the
       // aggregate to SQL. The SQL function repeats identity and write checks.
       if (id && variants.length) {

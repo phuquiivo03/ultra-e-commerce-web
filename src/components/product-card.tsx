@@ -4,7 +4,7 @@ import { ProductIllustration } from "@/components/product-illustration";
 import { ProductBadge } from "@/components/product-badge";
 import { ProductCardControls } from "@/components/product-card-controls";
 import { Icon } from "@/components/ui/icon";
-import { currency } from "@/lib/format";
+import { ProductPrice } from "@/components/product-price";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -73,19 +73,7 @@ export function ProductCard({
           </p>
         ) : null}
         {technicalDetails}
-        <div className="product-card__price-row">
-          <strong className="product-card__price">
-            {currency.format(product.price)}
-            {product.priceMax && product.priceMax > product.price
-              ? ` – ${currency.format(product.priceMax)}`
-              : null}
-          </strong>
-          {product.originalPrice &&
-          product.originalPrice > product.price &&
-          !product.priceMax ? (
-            <del>{currency.format(product.originalPrice)}</del>
-          ) : null}
-        </div>
+        <ProductPrice product={product} className="product-card__price-row" />
         {product.availability ? (
           <p
             className={`product-card__stock${product.availability === "out-of-stock" ? " is-empty" : ""}`}

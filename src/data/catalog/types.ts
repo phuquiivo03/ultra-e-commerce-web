@@ -24,6 +24,7 @@ export interface CatalogVariant extends PurchaseRules {
   sku?: string;
   mpn?: string;
   price: number;
+  originalPrice?: number;
   stock: number;
 }
 

@@ -12,7 +12,7 @@ export type ProductArt =
   | "wifi"
   | "starter";
 
-export type PricingTier = { minimum: number; price: number };
+export type PricingTier = { minimum: number; price: number; originalPrice?: number };
 export type PurchaseRules = {
   sellingUnit?: string;
   minimumQuantity?: number;
@@ -30,7 +30,9 @@ export type Product = PurchaseRules & {
   brand: string;
   category: ProductCategory;
   price: number;
+  discountPercent?: number;
   originalPrice?: number;
+  originalPriceMax?: number;
   priceMax?: number;
   image: string;
   sourceUrl: string;

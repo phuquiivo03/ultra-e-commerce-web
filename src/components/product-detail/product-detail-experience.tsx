@@ -1,4 +1,5 @@
 "use client";
+import { ProductPrice } from "@/components/product-price";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { ProductDetail } from "@/data/product-detail/types";
 import type { Product } from "@/data/storefront";
@@ -230,12 +231,9 @@ export function ProductDetailExperience({
           </div>
           <div className="pdp-price-block">
             <div className="pdp-price">
-              <strong data-testid="unit-price">{currency.format(price)}</strong>
+              <ProductPrice product={current} quantity={Number(quantity)} priceTestId="unit-price" />
               <span>/ {content.sellingUnit ?? "cái"}</span>
               {!ready && product.priceMax ? <small>Giá từ</small> : null}
-              {current.originalPrice && current.originalPrice > price ? (
-                <del>{currency.format(current.originalPrice)}</del>
-              ) : null}
             </div>
             <p className={`pdp-stock${current.stock === 0 ? " is-empty" : ""}`}>
               <Icon name={current.stock === 0 ? "minus" : "check"} size={15} />
@@ -367,6 +365,7 @@ export function ProductDetailExperience({
                     {
                       minimum: current.minimumQuantity ?? 1,
                       price: current.price,
+                      originalPrice: current.originalPrice,
                     },
                     ...current.pricingTiers,
                   ]
@@ -393,7 +392,7 @@ export function ProductDetailExperience({
                             ? `–${tiers[index + 1].minimum - 1}`
                             : "+"}
                         </td>
-                        <td>{currency.format(tier.price)}</td>
+                        <td><ProductPrice product={tier} /></td>
                       </tr>
                     ))}
                 </tbody>
@@ -648,9 +647,8 @@ export function ProductDetailExperience({
                   {variant?.label ??
                     (ready ? "Phiên bản tiêu chuẩn" : "Chưa chọn cấu hình")}
                 </p>
-                <strong>
-                  {currency.format(price)} / {content.sellingUnit}
-                </strong>
+                <ProductPrice product={current} quantity={Number(quantity)} />
+                <span>/ {content.sellingUnit}</span>
                 <QuantitySelector
                   label="Số lượng mua nhanh"
                   value={quantity}
@@ -692,7 +690,7 @@ export function ProductDetailExperience({
           aria-label="Thanh mua hàng cố định"
         >
           <div>
-            <strong>{currency.format(price)}</strong>
+            <ProductPrice product={current} quantity={Number(quantity)} />
             <small>
               {variant?.label ?? `${quantity} ${content.sellingUnit}`}
             </small>

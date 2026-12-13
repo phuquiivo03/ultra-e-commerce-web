@@ -11,6 +11,7 @@ import type {
 } from "@/data/catalog/types";
 import { parseCatalogSearch } from "@/lib/catalog";
 import { priceRanges } from "@/data/catalog/mock-filter-config";
+import { discountedPrice } from "@/lib/product-discount";
 // Public clients never receive user cookies or privileged credentials; no private shared caches.
 function publicClient() {
   const { url, key } = publicSupabaseEnv();
@@ -19,7 +20,7 @@ function publicClient() {
   });
 }
 export const catalogSelect =
-  "id,slug,sku,name,tags,mpn,category_id,specs,short_spec,description,is_genuine,data_verified,catalog_content,selling_unit,package_contents,technical_warnings,created_at,sold_count,datasheet_url,brand:brands!products_brand_id_fkey(id,name),category:categories!products_category_id_fkey(id,slug,name,ui_metadata),variants:product_variants!product_variants_product_id_fkey(id,name,sku,price,compare_at_price,stock,is_default,is_active,min_order_qty,quantity_step,attributes,specs,mpn,catalog_content),images:product_images!product_images_product_id_fkey(id,url,alt_text,variant_id,image_type,sort_order)" as const;
+  "id,slug,sku,name,tags,discount_percent,mpn,category_id,specs,short_spec,description,is_genuine,data_verified,catalog_content,selling_unit,package_contents,technical_warnings,created_at,sold_count,datasheet_url,brand:brands!products_brand_id_fkey(id,name),category:categories!products_category_id_fkey(id,slug,name,ui_metadata),variants:product_variants!product_variants_product_id_fkey(id,name,sku,price,compare_at_price,stock,is_default,is_active,min_order_qty,quantity_step,attributes,specs,mpn,catalog_content),images:product_images!product_images_product_id_fkey(id,url,alt_text,variant_id,image_type,sort_order)" as const;
 function databaseError(error: { message: string } | null) {
   if (error)
     throw new Error("Không thể tải dữ liệu danh mục. Vui lòng thử lại.", {
@@ -363,6 +364,8 @@ export async function resolveVariants(ids: string[]) {
         variantLabel: variant?.label,
         price: variant?.price ?? p.price,
         priceMax: undefined,
+        originalPrice: variant ? variant.originalPrice : p.originalPrice,
+        originalPriceMax: undefined,
         stock: variant?.stock ?? p.stock,
         availability:
           (variant?.stock ?? p.stock) === 0
@@ -372,7 +375,8 @@ export async function resolveVariants(ids: string[]) {
         quantityStep: variant?.quantityStep ?? p.quantityStep,
         pricingTiers: (tiers.data ?? [])
           .filter((t) => t.variant_id === v.id)
-          .map((t) => ({ minimum: t.min_qty, price: t.price })),
+          .sort((a, b) => a.min_qty - b.min_qty)
+          .map((t) => ({ minimum: t.min_qty, price: discountedPrice(t.price, p.discountPercent), originalPrice: p.discountPercent ? t.price : undefined })),
         requiresVariantSelection: false,
       },
     ];

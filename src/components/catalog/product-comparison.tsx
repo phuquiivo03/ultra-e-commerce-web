@@ -4,6 +4,7 @@ import { Icon } from "@/components/ui/icon";
 import type { CatalogProduct } from "@/data/catalog/types";
 import { technicalColumns } from "@/data/catalog/mock-filter-config";
 import { currency } from "@/lib/format";
+import { ProductPrice } from "@/components/product-price";
 import { specificationText } from "@/lib/catalog";
 import { CatalogDialog } from "./catalog-dialog";
 
@@ -154,7 +155,7 @@ export function ProductComparisonDialog({
               >
                 <th scope="row">{row.label}</th>
                 {row.values.map((value, index) => (
-                  <td key={products[index].id}>{value}</td>
+                  <td key={products[index].id}>{row.key === "price" ? <ProductPrice product={products[index]} /> : value}</td>
                 ))}
               </tr>
             ))}

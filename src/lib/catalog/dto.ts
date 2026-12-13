@@ -10,6 +10,7 @@ import type {
   ProductContent,
 } from "@/data/product-detail/types";
 import type { Product } from "@/data/storefront";
+import { discountedPrice } from "@/lib/product-discount";
 type Row<T extends keyof Database["public"]["Tables"]> =
   Database["public"]["Tables"][T]["Row"];
 export type CatalogRow = Pick<
@@ -19,6 +20,7 @@ export type CatalogRow = Pick<
   | "sku"
   | "name"
   | "tags"
+  | "discount_percent"
   | "mpn"
   | "category_id"
   | "specs"
@@ -107,6 +109,7 @@ export function categoryDto(
 }
 export function catalogDto(row: CatalogRow): CatalogProduct {
   const content = object(row.catalog_content);
+  const discountPercent = row.discount_percent ?? 0;
   const active = row.variants
     .filter((v) => v.is_active)
     .sort(
@@ -117,7 +120,8 @@ export function catalogDto(row: CatalogRow): CatalogProduct {
   const variants: CatalogVariant[] = active.map((v) => ({
     id: v.id,
     label: v.name,
-    price: v.price,
+    price: discountedPrice(v.price, discountPercent),
+    originalPrice: discountPercent > 0 ? v.price : (v.compare_at_price ?? undefined),
     stock: v.stock,
     sku: v.sku,
     mpn: v.mpn ?? undefined,
@@ -129,7 +133,8 @@ export function catalogDto(row: CatalogRow): CatalogProduct {
       ),
     ),
   }));
-  const prices = active.map((v) => v.price);
+  const prices = variants.map((v) => v.price);
+  const originalPrices = active.map((v) => v.price);
   const technicalSpecs = specifications(row.specs);
   return {
     id: row.id,
@@ -141,6 +146,7 @@ export function catalogDto(row: CatalogRow): CatalogProduct {
     mpn: row.mpn ?? undefined,
     name: row.name,
     tags: row.tags ?? [],
+    discountPercent,
     brand: row.brand?.name ?? "Chưa cập nhật",
     category: (content.category ?? "Mạch & Module") as Product["category"],
     categoryId: row.category?.slug ?? "all",
@@ -155,10 +161,10 @@ export function catalogDto(row: CatalogRow): CatalogProduct {
     art: (content.art ?? "controller") as Product["art"],
     price: prices.length ? Math.min(...prices) : 0,
     priceMax: prices.length > 1 ? Math.max(...prices) : undefined,
-    originalPrice:
-      active.length === 1
-        ? (current?.compare_at_price ?? undefined)
-        : undefined,
+    originalPrice: discountPercent > 0 && originalPrices.length
+      ? Math.min(...originalPrices)
+      : active.length === 1 ? (current?.compare_at_price ?? undefined) : undefined,
+    originalPriceMax: discountPercent > 0 && originalPrices.length > 1 ? Math.max(...originalPrices) : undefined,
     stock: active.reduce((n, v) => n + v.stock, 0),
     availability: active.some((v) => v.stock > 0) ? "in-stock" : "out-of-stock",
     image:
@@ -238,7 +244,7 @@ export function detailDto(row: CatalogRow, extra: DetailExtras): ProductDetail {
     extra.tiers
       .filter((t) => t.variant_id === id)
       .sort((a, b) => a.min_qty - b.min_qty)
-      .map((t) => ({ minimum: t.min_qty, price: t.price }));
+      .map((t) => ({ minimum: t.min_qty, price: discountedPrice(t.price, row.discount_percent ?? 0), originalPrice: row.discount_percent > 0 ? t.price : undefined }));
   const active = row.variants.filter((v) => v.is_active);
   const combinedImages = (variantId: string) => {
     const own = imageDto(variantId);

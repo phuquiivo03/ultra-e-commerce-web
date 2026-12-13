@@ -668,10 +668,13 @@
 .pdp-sticky-summary p {
   font-size: var(--font-size-small);
 }
-.pdp-sticky-summary > strong {
+.pdp-sticky-summary > .product-price {
   display: block;
   font-size: var(--font-size-heading);
   margin-bottom: 13px;
+}
+.pdp-sticky-summary > .product-price strong {
+  font-size: var(--font-size-heading);
 }
 .pdp-sticky-summary > .button {
   width: 100%;

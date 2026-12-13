@@ -3,7 +3,8 @@ import Link from "next/link";
 import { ProductIllustration } from "@/components/product-illustration";
 import { CartQuantity } from "./cart-quantity";
 import { useStorefront } from "@/components/storefront-interactions";
-import { unitPrice, lineTotal, type CartItem } from "@/lib/pricing";
+import { lineTotal, type CartItem } from "@/lib/pricing";
+import { ProductPrice } from "@/components/product-price";
 import { currency } from "@/lib/format";
 
 export function CartLine({
@@ -55,7 +56,7 @@ export function CartLine({
       </div>
       <div className="cart-line__price">
         <span className="cart-line__mobile-label">Đơn giá </span>
-        {currency.format(unitPrice(product, quantity))}
+        <ProductPrice product={product} quantity={quantity} />
         <small>/ {product.sellingUnit ?? "cái"}</small>
       </div>
       <div className="cart-line__quantity">

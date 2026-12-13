@@ -7,7 +7,8 @@ import { QuantitySelector } from "@/components/quantity-selector";
 import { useStorefront } from "@/components/storefront-interactions";
 import { getProductDetail } from "@/data/product-detail/fixtures";
 import { purchaseProduct } from "@/lib/product-detail";
-import { lineTotal, quantityError, unitPrice } from "@/lib/pricing";
+import { lineTotal, quantityError } from "@/lib/pricing";
+import { ProductPrice } from "@/components/product-price";
 import { currency } from "@/lib/format";
 
 export function ProductVariantDialog({
@@ -55,9 +56,7 @@ export function ProductVariantDialog({
           <div>
             <h3>{product.name}</h3>
             <p>SKU: {variant ? current.sku : "Chọn phiên bản"}</p>
-            <strong className="product-card__price">
-              {currency.format(unitPrice(current, Number(quantity)))}
-            </strong>
+            <ProductPrice product={current} quantity={Number(quantity)} />
             <p>
               {variant
                 ? `Còn ${current.stock} ${current.sellingUnit ?? "cái"} (mẫu)`
