@@ -24,7 +24,7 @@ export function SourcingProcess({ compact = false }: { compact?: boolean }) {
         ["Gửi yêu cầu", "Cung cấp thông tin linh kiện bạn đang cần."],
         [
           "Tìm nguồn hàng",
-          "Mạch Mở kiểm tra thông tin và tìm sản phẩm phù hợp.",
+          "VOLT Store kiểm tra thông tin và tìm sản phẩm phù hợp.",
         ],
         [
           "Tư vấn qua Zalo",
@@ -55,7 +55,7 @@ export function SourcingSupport({ zalo }: { zalo: string | null }) {
         <Icon name="headphones" size={23} />
       </span>
       <h3>Cần hỗ trợ thêm?</h3>
-      <p>Trao đổi trực tiếp với đội ngũ Mạch Mở qua Zalo.</p>
+      <p>Trao đổi trực tiếp với đội ngũ VOLT Store qua Zalo.</p>
       {zalo ? (
         <a
           className="sourcing-outline-button"
@@ -130,7 +130,7 @@ export function SourcingEmpty({ account = false }: { account?: boolean }) {
       </h2>
       <p>
         {account
-          ? "Nếu không tìm thấy sản phẩm phù hợp, hãy để Mạch Mở hỗ trợ bạn."
+          ? "Nếu không tìm thấy sản phẩm phù hợp, hãy để VOLT Store hỗ trợ bạn."
           : "Yêu cầu chỉ hiển thị với tài khoản hoặc trình duyệt đã gửi. Phiên truy cập có thể đã hết hạn."}
       </p>
       <Link className="button button--primary" href="/sourcing">

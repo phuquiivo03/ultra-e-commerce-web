@@ -3,6 +3,6 @@
   "pass": 83,
   "fail": 1,
   "exitCode": 1,
-  "knownBaselineFailure": "tests/email.test.mjs:266 expects Mạch Mở <onboarding@resend.dev>; existing transport fallback is Ultra Store <noreply@devqsaur.click>",
+  "knownBaselineFailure": "tests/email.test.mjs:266 expects VOLT Store <onboarding@resend.dev>; existing transport fallback is VOLT Store <noreply@devqsaur.click>",
   "newP1ChecksPassed": 8
 }

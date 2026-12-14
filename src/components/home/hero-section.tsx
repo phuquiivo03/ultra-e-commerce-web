@@ -79,7 +79,7 @@ export function HeroSection({
                     chúng tôi tìm.
                   </h2>
                   <p className="hero-panel__description">
-                    Không tìm thấy linh kiện trên website? Gửi yêu cầu, Mạch Mở
+                    Không tìm thấy linh kiện trên website? Gửi yêu cầu, VOLT Store
                     sẽ hỗ trợ tìm nguồn hàng và tư vấn sản phẩm phù hợp với dự
                     án của bạn.
                   </p>

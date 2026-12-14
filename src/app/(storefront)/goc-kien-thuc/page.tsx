@@ -6,7 +6,7 @@ import { KnowledgeTree, type KnowledgeEntry } from "./knowledge-tree";
 import styles from "./knowledge.module.css";
 
 export const metadata: Metadata = {
-  title: "Góc kiến thức | Mạch Mở",
+  title: "Góc kiến thức | VOLT Store",
   description: "Thư viện tài liệu Điện–Điện tử TDTU theo cây thư mục.",
 };
 

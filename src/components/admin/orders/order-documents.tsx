@@ -29,7 +29,7 @@ export function OrderDocuments({
       {picking ? (
         <article className="oms-document">
           <header>
-            <strong>Mạch Mở</strong>
+            <strong>VOLT Store</strong>
             <h1>Phiếu lấy hàng</h1>
           </header>
           <p>
@@ -82,7 +82,7 @@ export function OrderDocuments({
         orders.map((order) => (
           <article className="oms-document" key={order.id}>
             <header>
-              <strong>Mạch Mở</strong>
+              <strong>VOLT Store</strong>
               <h1>
                 {kind === "packing" ? "Phiếu đóng gói" : "Phiếu đơn hàng"}
               </h1>

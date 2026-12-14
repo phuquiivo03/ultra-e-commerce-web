@@ -1,4 +1,4 @@
-MẠCH MỞ — GHI CHÚ MINH HỌA
+VOLT Store — GHI CHÚ MINH HỌA
 ESP32-S3-WROOM-1-N4
 
 Đây là tài liệu demo cho giao diện, không phải datasheet hãng.

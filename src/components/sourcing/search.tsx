@@ -27,7 +27,7 @@ export function SourcingSearchEmptyCTA({ query }: { query: string }) {
         </span>
         <span>
           <strong>Không tìm thấy linh kiện bạn cần?</strong>
-          <small>Để Mạch Mở hỗ trợ bạn tìm nguồn hàng.</small>
+          <small>Để VOLT Store hỗ trợ bạn tìm nguồn hàng.</small>
           <b>
             Gửi yêu cầu tìm linh kiện <Icon name="arrow-right" size={14} />
           </b>

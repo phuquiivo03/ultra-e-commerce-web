@@ -1,4 +1,4 @@
-# Quản lý đơn hàng P1 — Mạch Mở
+# Quản lý đơn hàng P1 — VOLT Store
 
 > Môi trường hiện tại (13/12/2026): local dùng Supabase Cloud dev riêng; staging vẫn là project deploy. Chọn profile, migration và CI/CD theo [database-environments.md](database-environments.md). Các harness loopback bên dưới chỉ dành cho regression cô lập.
 
@@ -154,7 +154,7 @@ Scheduler khác phải gọi HTTPS POST tới `<MACHMO_SITE_ORIGIN>/api/internal
 | `npm run db:orders:plan` | Rehearsal staging đạt, rollback, xác minh 23 quyền admin |
 | `npm run db:orders:apply` | Đã commit P1 lên staging ngày 05/12/2026; đọc detail/P1 bằng quyền admin qua SQL thành công, anonymous PostgREST bị chặn |
 
-Lỗi unit có sẵn: `tests/email.test.mjs:266` mong fallback `Mạch Mở <onboarding@resend.dev>`; transport ở HEAD sử dụng `Ultra Store <noreply@devqsaur.click>`. P1 giữ fallback hiện tại để không đổi hành vi P0; production/worker vẫn phải cấu hình sender thật. Không che lỗi bằng bỏ qua test.
+Lỗi unit có sẵn: `tests/email.test.mjs:266` mong fallback `VOLT Store <onboarding@resend.dev>`; transport ở HEAD sử dụng `VOLT Store <noreply@devqsaur.click>`. P1 giữ fallback hiện tại để không đổi hành vi P0; production/worker vẫn phải cấu hình sender thật. Không che lỗi bằng bỏ qua test.
 
 Harness browser thay transport session và Next navigation/image/link, giữ nguyên production components/POST handler và gọi PostgreSQL RPC thật. Đó không phải kiểm thử Google OAuth/SSR với phiên Supabase thật. Email provider được mock trong automated tests; không gửi email cho khách thật. File XLSX được mở ZIP/XML để kiểm tra cell types, formula nodes, timezone, hai sheet và freeze header.
 

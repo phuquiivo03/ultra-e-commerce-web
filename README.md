@@ -1,4 +1,4 @@
-# Mạch Mở — Supabase V2 storefront
+# VOLT Store — Supabase V2 storefront
 
 Giao diện storefront Next.js App Router cho cửa hàng linh kiện điện tử và robotics. Layout trang chủ tham khảo Hshop.vn, còn màu sắc và typography tuân theo `style.md`.
 
@@ -22,7 +22,7 @@ npm run build
 
 ## Email xác nhận đơn hàng
 
-Checkout gửi email qua Resend sau khi đơn hàng đã được lưu thành công. Cấu hình `RESEND_API_KEY` và `RESEND_FROM_EMAIL="Mạch Mở <dia-chi@domain-da-xac-minh>"` trong `.env.local`; có thể thêm `RESEND_REPLY_TO` để nhận phản hồi. Khi deploy, thêm các biến này vào môi trường chạy ứng dụng. `next dev` dùng mặc định `Mạch Mở <onboarding@resend.dev>` nếu chưa cấu hình người gửi; địa chỉ thử nghiệm này chỉ gửi tới email của chủ tài khoản Resend. Bản chạy production yêu cầu cấu hình người gửi rõ ràng.
+Checkout gửi email qua Resend sau khi đơn hàng đã được lưu thành công. Cấu hình `RESEND_API_KEY` và `RESEND_FROM_EMAIL="VOLT Store <dia-chi@domain-da-xac-minh>"` trong `.env.local`; có thể thêm `RESEND_REPLY_TO` để nhận phản hồi. Khi deploy, thêm các biến này vào môi trường chạy ứng dụng. `next dev` dùng mặc định `VOLT Store <onboarding@resend.dev>` nếu chưa cấu hình người gửi; địa chỉ thử nghiệm này chỉ gửi tới email của chủ tài khoản Resend. Bản chạy production yêu cầu cấu hình người gửi rõ ràng.
 
 Email gửi tới địa chỉ khách nhập ở checkout, dùng thông tin người nhận đã được RPC `create_order` kiểm tra, cùng sản phẩm và giá từ snapshot đơn hàng trả về. RPC đối chiếu request hash khi checkout gửi lại để bảo đảm thông tin người nhận khớp đơn đã lưu. Đơn không có email được bỏ qua. Cả COD và chuyển khoản đều nhận xác nhận đặt hàng; email không xác nhận đã thanh toán. Lỗi gửi mail được ghi log phía server cùng ID đơn và không làm thất bại đơn đã lưu.
 

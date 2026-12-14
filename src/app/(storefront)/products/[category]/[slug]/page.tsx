@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!product || product.categoryId !== category)
     return { title: "Không tìm thấy sản phẩm" };
   return {
-    title: `${product.name} | Mạch Mở`,
+    title: `${product.name} | VOLT Store`,
     description: product.description[0],
     robots: { index: Boolean(product.dataVerified), follow: true },
   };

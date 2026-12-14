@@ -117,7 +117,7 @@ export function BankTransferPayment({
       setBusy(false);
     }
   }
-  const zaloMessage = `Xin chào Mạch Mở, tôi đã chuyển khoản thanh toán đơn hàng ${order.code}. Số tiền: ${currency.format(order.total)}. Nội dung chuyển khoản: ${order.paymentReference ?? "chưa được cấp"}. Tôi gửi kèm ảnh giao dịch để shop kiểm tra.`;
+  const zaloMessage = `Xin chào VOLT Store, tôi đã chuyển khoản thanh toán đơn hàng ${order.code}. Số tiền: ${currency.format(order.total)}. Nội dung chuyển khoản: ${order.paymentReference ?? "chưa được cấp"}. Tôi gửi kèm ảnh giao dịch để shop kiểm tra.`;
   const rows = [
     ["Ngân hàng", bank?.bankName, false],
     ["Số tài khoản", bank?.accountNumber, true],
@@ -169,7 +169,7 @@ export function BankTransferPayment({
       ) : (
         <>
           <p>
-            Mạch Mở sẽ kiểm tra khoản thanh toán và cập nhật trạng thái đơn hàng
+            VOLT Store sẽ kiểm tra khoản thanh toán và cập nhật trạng thái đơn hàng
             sau khi xác nhận giao dịch.
           </p>
           <div className="vietqr-transfer-grid">

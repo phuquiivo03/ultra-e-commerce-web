@@ -54,7 +54,7 @@ const message = {
 };
 const environment = {
   RESEND_API_KEY: "re_test_key",
-  RESEND_FROM_EMAIL: "Mạch Mở <orders@example.com>",
+  RESEND_FROM_EMAIL: "VOLT Store <orders@example.com>",
   NODE_ENV: "test",
 };
 const transport = (overrides = {}) =>
@@ -275,7 +275,7 @@ test("development supports the sandbox sender and callers can override sender an
     NODE_ENV: "development",
   });
   await sendEmail(message);
-  assert.equal(requests[0].from, "Mạch Mở <onboarding@resend.dev>");
+  assert.equal(requests[0].from, "VOLT Store <onboarding@resend.dev>");
   await sendEmail({
     ...message,
     from: "Another <other@example.com>",

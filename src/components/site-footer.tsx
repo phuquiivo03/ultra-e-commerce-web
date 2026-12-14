@@ -52,7 +52,7 @@ export function SiteFooter() {
         ))}
         {/* <div className="site-footer__social">
           <h2>Theo dõi hành trình</h2>
-          <p>Chia sẻ dự án và khám phá cảm hứng mới cùng cộng đồng Mạch Mở.</p>
+          <p>Chia sẻ dự án và khám phá cảm hứng mới cùng cộng đồng VOLT Store.</p>
           <div className="social-links">
             <a href="#goc-maker" aria-label="ig · Instagram">
               ig

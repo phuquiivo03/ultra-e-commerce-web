@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CheckoutPageClient } from "@/components/shopping/checkout-page";
 import { getCustomer } from "@/lib/auth/server";
 export const metadata: Metadata = {
-  title: "Thanh toán | Mạch Mở",
+  title: "Thanh toán | VOLT Store",
   robots: { index: false },
 };
 export default async function CheckoutPage() {

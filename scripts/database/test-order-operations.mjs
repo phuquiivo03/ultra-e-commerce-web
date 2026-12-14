@@ -355,7 +355,7 @@ export async function runP1Checks(h) {
         o.id,
       ]);
       await admin(() =>
-        op(o, "handover", { kind: "pickup", carrier: "Cửa hàng Mạch Mở" }),
+        op(o, "handover", { kind: "pickup", carrier: "Cửa hàng VOLT Store" }),
       );
       assert.equal((await admin(() => read(o))).shipment.tracking_number, null);
     },

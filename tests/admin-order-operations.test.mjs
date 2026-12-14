@@ -142,7 +142,7 @@ test("all status emails escape customer snapshots, use Vietnamese subjects and p
     cancelled: "Thông báo hủy đơn hàng",
   })) {
     const content = orderStatusEmail(type, emailData, "https://store.example");
-    assert.equal(content.subject, `[Mạch Mở] ${title}`);
+    assert.equal(content.subject, `[VOLT Store] ${title}`);
     assert.ok(!content.html.includes("<script>"));
     assert.ok(!content.html.includes("<img src=x"));
     assert.ok(content.html.includes("&lt;script&gt;"));
@@ -266,7 +266,7 @@ function workerFixture({ failure = null, completed = true } = {}) {
     },
     {
       RESEND_API_KEY: "fake",
-      RESEND_FROM_EMAIL: "Mạch Mở <fixture@example.invalid>",
+      RESEND_FROM_EMAIL: "VOLT Store <fixture@example.invalid>",
       MACHMO_SITE_ORIGIN: "https://store.example",
     },
   );
@@ -327,7 +327,7 @@ test("email worker sends only persisted jobs with stable keys and distinguishes 
     },
     {
       RESEND_API_KEY: "fake",
-      RESEND_FROM_EMAIL: "Mạch Mở <fixture@example.invalid>",
+      RESEND_FROM_EMAIL: "VOLT Store <fixture@example.invalid>",
       RESEND_REPLY_TO: "new-config@example.invalid",
     },
   );

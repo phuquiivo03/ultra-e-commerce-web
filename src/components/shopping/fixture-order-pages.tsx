@@ -140,7 +140,7 @@ export function OrderConfirmation({ id }: { id: string }) {
         <span className="order-success-icon">
           <Icon name="check" size={30} />
         </span>
-        <p className="eyebrow">MẠCH MỞ · ĐƠN HÀNG MÔ PHỎNG</p>
+        <p className="eyebrow">VOLT Store · ĐƠN HÀNG MÔ PHỎNG</p>
         <h1>
           {order.status === "cancelled"
             ? "Đơn hàng đã hủy"

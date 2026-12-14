@@ -19,7 +19,7 @@ import "../orders/orders.css";
 import "@/components/sourcing/sourcing.css";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Yêu cầu tìm linh kiện của tôi | Mạch Mở",
+  title: "Yêu cầu tìm linh kiện của tôi | VOLT Store",
   robots: { index: false, follow: false },
 };
 export default async function CustomerSourcingHistory({
@@ -82,7 +82,7 @@ export default async function CustomerSourcingHistory({
               <div>
                 <p className="sourcing-eyebrow">NHU CẦU CỦA BẠN</p>
                 <h1>Yêu cầu tìm linh kiện</h1>
-                <p>Theo dõi tiến độ tìm nguồn hàng và tư vấn của Mạch Mở.</p>
+                <p>Theo dõi tiến độ tìm nguồn hàng và tư vấn của VOLT Store.</p>
               </div>
               <Link className="sourcing-outline-button" href="/sourcing">
                 Gửi yêu cầu mới <Icon name="plus" size={15} />

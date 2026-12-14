@@ -26,13 +26,13 @@ export default async function SourcingPage({
         />
         <section className="sourcing-intro">
           <div>
-            <p className="sourcing-eyebrow">MẠCH MỞ · HỖ TRỢ TÌM NGUỒN HÀNG</p>
+            <p className="sourcing-eyebrow">VOLT Store · HỖ TRỢ TÌM NGUỒN HÀNG</p>
             <h1>
               Bạn cần, chúng tôi <em>tìm.</em>
             </h1>
             <p className="sourcing-intro__description">
               Đừng để một linh kiện khó tìm làm gián đoạn dự án của bạn. Hãy gửi
-              thông tin sản phẩm, Mạch Mở sẽ hỗ trợ tìm nguồn hàng và tư vấn.
+              thông tin sản phẩm, VOLT Store sẽ hỗ trợ tìm nguồn hàng và tư vấn.
             </p>
             <ul className="sourcing-trust">
               {[
@@ -101,7 +101,7 @@ export default async function SourcingPage({
                 "Có. Bạn có thể gửi mô tả nhu cầu, ảnh linh kiện hoặc link sản phẩm tham khảo.",
               ],
               [
-                "Mạch Mở sẽ liên hệ với tôi bằng cách nào?",
+                "VOLT Store sẽ liên hệ với tôi bằng cách nào?",
                 "Đội ngũ sẽ liên hệ qua số điện thoại sử dụng Zalo mà bạn cung cấp.",
               ],
               [

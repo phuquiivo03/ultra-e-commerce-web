@@ -7,10 +7,10 @@ import "./shopping-enhancements.css";
 import "./auth.css";
 
 export const metadata: Metadata = {
-  title: "Mạch Mở — Linh kiện điện tử & Robotics",
+  title: "VOLT Store — Linh kiện điện tử & Robotics",
   description:
     "Linh kiện chuẩn, kiến thức đủ sâu và cộng đồng maker sẵn sàng giúp bạn bắt đầu.",
-  applicationName: "Mạch Mở",
+  applicationName: "VOLT Store",
 };
 
 export default function RootLayout({

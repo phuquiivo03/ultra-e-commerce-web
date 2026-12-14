@@ -6,7 +6,7 @@ import { projectDisciplines, projectTypes } from "@/data/projects";
 import styles from "./projects.module.css";
 
 export const metadata: Metadata = {
-  title: "Đề tài theo đồ án | Mạch Mở",
+  title: "Đề tài theo đồ án | VOLT Store",
   description:
     "Khám phá đề tài đồ án nhúng, đồ án chuyên ngành và đồ án tốt nghiệp/tổng hợp dành cho điện tử viễn thông, điều khiển và tự động hoá.",
 };

@@ -89,7 +89,7 @@ Bulk confirmation tiếp tục chỉ nhận COD hợp lệ hoặc đơn đã xá
 
 Email tạo đơn dùng mẫu tiếp nhận hiện có với lời giải thích đang chờ thanh toán/xác minh. Email sau xác minh dùng sự kiện `confirmed` của P1, ghi rõ phương thức, số tiền đã xác minh, đã thanh toán/đã xác nhận, tóm tắt và link tra cứu. Sự kiện `payment_confirmed` không tạo thêm email. Resend chạy ngoài giao dịch, tiếp tục lease/retry/idempotency outbox; thất bại gửi không hoàn tác xác nhận tiền.
 
-Trong quá trình kiểm thử đã sửa fallback sender development khớp hướng dẫn/test hiện có (`Mạch Mở <onboarding@resend.dev>`); hosted production vẫn bắt buộc `RESEND_FROM_EMAIL` đã xác minh. Không gửi email thật trong các bài kiểm tra.
+Trong quá trình kiểm thử đã sửa fallback sender development khớp hướng dẫn/test hiện có (`VOLT Store <onboarding@resend.dev>`); hosted production vẫn bắt buộc `RESEND_FROM_EMAIL` đã xác minh. Không gửi email thật trong các bài kiểm tra.
 
 Không có chính sách hết hạn đơn tự động trong kho mã. Chọn `PAYMENT_REVIEW_AFTER_HOURS` theo lịch vận hành thật của shop. Nhân viên dùng bộ lọc “Chuyển khoản cần rà soát”, kiểm tra ngân hàng/Zalo và ghi chú; không giải phóng hàng chỉ vì vượt số giờ. Khi chưa cấu hình ngưỡng, dùng bộ lọc VietQR/pending, ngày đặt và sắp xếp cũ nhất. Shop cần bố trí người rà soát định kỳ trước khi nhận chuyển khoản để tránh đơn giữ tồn vô hạn. Tiền nhận sau khi đơn hủy phải đối soát thủ công; không tự mở lại/hoàn tiền. Không hiển thị countdown hoặc cam kết thời gian xác minh chưa được shop chấp thuận.
 

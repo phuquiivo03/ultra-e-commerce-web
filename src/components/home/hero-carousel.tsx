@@ -40,7 +40,7 @@ export function HomepageHeroCarousel({ slides }: { slides: HeroSlide[] }) {
       className="home-hero-carousel"
       role="region"
       aria-roledescription="băng chuyền"
-      aria-label="Khám phá dịch vụ Mạch Mở"
+      aria-label="Khám phá dịch vụ VOLT Store"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocusCapture={() => setFocused(true)}

@@ -87,7 +87,7 @@ export function SourcingContact({
   copy?: boolean;
 }) {
   const r = detail.request;
-  const message = `Xin chào ${r.customer_name}, mình là nhân viên Mạch Mở. Shop đã nhận được yêu cầu ${r.request_code} về linh kiện ${requestSummary(r)}. Mình liên hệ để trao đổi thêm thông tin và hỗ trợ bạn tìm sản phẩm phù hợp.`;
+  const message = `Xin chào ${r.customer_name}, mình là nhân viên VOLT Store. Shop đã nhận được yêu cầu ${r.request_code} về linh kiện ${requestSummary(r)}. Mình liên hệ để trao đổi thêm thông tin và hỗ trợ bạn tìm sản phẩm phù hợp.`;
   return (
     <section className="sourcing-detail-panel">
       <h2>Thông tin liên hệ</h2>

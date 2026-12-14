@@ -324,7 +324,7 @@ configure("esp32-s3-wroom", {
               description:
                 "Tài liệu demo đi kèm fixture, không thay thế datasheet hãng.",
               format: "TXT",
-              source: "Mạch Mở · dữ liệu mẫu",
+              source: "VOLT Store · dữ liệu mẫu",
               revision: id.toUpperCase(),
               href: `/product-resources/esp32-${id}.txt`,
               download: true,
@@ -480,7 +480,7 @@ configure("dht11", {
       title: "Ghi chú đấu nối DHT11",
       description: "Ghi chú minh họa, cần đối chiếu datasheet module thực tế.",
       format: "TXT",
-      source: "Mạch Mở · dữ liệu mẫu",
+      source: "VOLT Store · dữ liệu mẫu",
       href: "/product-resources/dht11.txt",
       download: true,
     },

@@ -44,7 +44,7 @@ const orderDate = new Intl.DateTimeFormat("vi-VN", {
 export function orderConfirmationEmail(
   order: OrderConfirmationData,
 ): EmailContent {
-  const subject = `[Mạch Mở] Đã tiếp nhận đơn hàng – ${order.code}`;
+  const subject = `[VOLT Store] Đã tiếp nhận đơn hàng – ${order.code}`;
   const createdAt = orderDate.format(new Date(order.createdAt));
 
   // Email design tokens
@@ -1012,7 +1012,7 @@ export function orderConfirmationEmail(
                 letter-spacing:1px;
                 color:#ffffff;
               ">
-                MẠCH MỞ
+                VOLT Store
               </p>
 
               <p style="

@@ -491,7 +491,7 @@ export function SourcingRequestForm({
             <span>03</span>
             <div>
               <h3 id="contact-section">Thông tin liên hệ</h3>
-              <p>Mạch Mở sẽ liên hệ qua Zalo để trao đổi và tư vấn cho bạn.</p>
+              <p>VOLT Store sẽ liên hệ qua Zalo để trao đổi và tư vấn cho bạn.</p>
             </div>
           </div>
           {field("customer_name", "Họ và tên", {
@@ -525,7 +525,7 @@ export function SourcingRequestForm({
         <div className="sourcing-notice">
           <ShieldCheck size={20} />
           <p>
-            Gửi yêu cầu hoàn toàn miễn phí. Mạch Mở sẽ hỗ trợ tìm nguồn hàng và
+            Gửi yêu cầu hoàn toàn miễn phí. VOLT Store sẽ hỗ trợ tìm nguồn hàng và
             tư vấn trước khi bạn quyết định mua.
           </p>
         </div>

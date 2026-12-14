@@ -48,9 +48,9 @@ export async function POST(request: Request) {
 
     const result = await sendEmail({
       to: body.email.trim(),
-      subject: "Mạch Mở — Email thử nghiệm",
-      html: "<h1>Gửi email thành công</h1><p>Đây là email thử nghiệm từ Mạch Mở. Bạn đã kiểm tra thành công tính năng gửi mail.</p>",
-      text: "Đây là email thử nghiệm từ Mạch Mở. Bạn đã kiểm tra thành công tính năng gửi mail.",
+      subject: "VOLT Store — Email thử nghiệm",
+      html: "<h1>Gửi email thành công</h1><p>Đây là email thử nghiệm từ VOLT Store. Bạn đã kiểm tra thành công tính năng gửi mail.</p>",
+      text: "Đây là email thử nghiệm từ VOLT Store. Bạn đã kiểm tra thành công tính năng gửi mail.",
       idempotencyKey: `test-email/${randomUUID()}`,
       tags: [{ name: "category", value: "test_email" }],
     });

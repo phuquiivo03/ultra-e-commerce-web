@@ -35,7 +35,7 @@ export default async function SourcingSuccess({
         <p className="sourcing-eyebrow">YÊU CẦU ĐÃ ĐƯỢC LƯU</p>
         <h1>Đã tiếp nhận yêu cầu của bạn!</h1>
         <p className="sourcing-success__description">
-          Mạch Mở đã nhận được thông tin linh kiện bạn cần. Đội ngũ của chúng
+          VOLT Store đã nhận được thông tin linh kiện bạn cần. Đội ngũ của chúng
           tôi sẽ kiểm tra và liên hệ với bạn qua Zalo.
         </p>
         <section className="sourcing-receipt">
@@ -62,7 +62,7 @@ export default async function SourcingSuccess({
         </section>
         <ol className="sourcing-success-steps">
           {[
-            "Mạch Mở tiếp nhận yêu cầu",
+            "VOLT Store tiếp nhận yêu cầu",
             "Đội ngũ kiểm tra và tìm nguồn hàng",
             "Shop liên hệ qua Zalo để tư vấn",
           ].map((step, i) => (
@@ -85,11 +85,11 @@ export default async function SourcingSuccess({
         </div>
         <p className="sourcing-field-help">
           Bạn có thể theo dõi yêu cầu bằng trình duyệt đã gửi hoặc tài khoản đã
-          đăng nhập khi gửi. Hãy lưu mã yêu cầu để trao đổi với Mạch Mở.
+          đăng nhập khi gửi. Hãy lưu mã yêu cầu để trao đổi với VOLT Store.
         </p>
         {zalo ? (
           <a className="text-link" href={zalo} target="_blank" rel="noreferrer">
-            Liên hệ Mạch Mở <Icon name="arrow-up-right" size={15} />
+            Liên hệ VOLT Store <Icon name="arrow-up-right" size={15} />
           </a>
         ) : null}
       </div>

@@ -10,7 +10,7 @@ export function PaymentInstructions({
         "Mở ứng dụng ngân hàng và quét mã QR.",
         "Kiểm tra người nhận, số tiền và nội dung chuyển khoản.",
         "Chụp hoặc lưu ảnh giao dịch thành công.",
-        "Gửi ảnh giao dịch kèm mã đơn hàng qua Zalo cho Mạch Mở.",
+        "Gửi ảnh giao dịch kèm mã đơn hàng qua Zalo cho VOLT Store.",
       ];
   return (
     <ol

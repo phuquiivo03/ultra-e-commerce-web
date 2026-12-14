@@ -42,7 +42,7 @@ export async function sendEmail(
   const { idempotencyKey, ...message } = input;
   const payload = {
     ...message,
-    from: from || "Mạch Mở <onboarding@resend.dev>",
+    from: from || "VOLT Store <onboarding@resend.dev>",
     replyTo:
       input.replyTo ??
       (options.useConfiguredReplyTo === false

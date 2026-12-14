@@ -598,7 +598,7 @@ export function CheckoutPageClient({
                           : item.id === "cod"
                             ? "Thanh toán khi nhận hàng."
                             : (bankTransferError ??
-                              "Quét mã QR bằng ứng dụng ngân hàng, chuyển khoản và gửi ảnh giao dịch qua Zalo để Mạch Mở xác nhận.")}
+                              "Quét mã QR bằng ứng dụng ngân hàng, chuyển khoản và gửi ảnh giao dịch qua Zalo để VOLT Store xác nhận.")}
                       </small>
                     </span>
                   </label>
