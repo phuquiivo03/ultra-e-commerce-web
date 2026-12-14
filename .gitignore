@@ -13,3 +13,4 @@ pnpm-debug.log*
 .next-machmo-v2*/
 supabase/.temp/
 supabase/.branches/
+.vercel

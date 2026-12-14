@@ -7,12 +7,22 @@ import "./shopping-enhancements.css";
 import "./auth.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.voltstore.id.vn"),
+
   title: "VOLT Store — Linh kiện điện tử & Robotics",
   description:
     "Linh kiện chuẩn, kiến thức đủ sâu và cộng đồng maker sẵn sàng giúp bạn bắt đầu.",
+
   applicationName: "VOLT Store",
+
   openGraph: {
     title: "VOLT STORE — Linh kiện điện tử & Robotics",
+    description:
+      "Linh kiện chuẩn, kiến thức đủ sâu và cộng đồng maker sẵn sàng giúp bạn bắt đầu.",
+    url: "https://www.voltstore.id.vn",
+    siteName: "VOLT STORE",
+    locale: "vi_VN",
+    type: "website",
     images: [
       {
         url: "/banners/opengraph-image.png",
@@ -21,6 +31,12 @@ export const metadata: Metadata = {
         alt: "VOLT STORE",
       },
     ],
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: "VOLT STORE — Linh kiện điện tử & Robotics",
+    images: ["/banners/opengraph-image.png"],
   },
 };
 
