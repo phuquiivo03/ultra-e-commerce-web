@@ -72,7 +72,7 @@ export function ProductTable({ query }: { query: string }) {
     finally { setPending(false); }
   };
   return <>
-    <div className="admin-page-heading"><div><span className="admin-eyebrow">MẠCHMỞ · CATALOG</span><h1>Sản phẩm</h1><p>Quản lý thông tin linh kiện, cấu hình bán và trạng thái hiển thị trên cửa hàng.</p></div><div className="admin-heading-actions"><Link href="/admin/products/new" className="admin-button"><Icon name="plus" size={17} /> Thêm sản phẩm</Link></div></div>
+    <div className="admin-page-heading"><div><span className="admin-eyebrow">VOLT Store · CATALOG</span><h1>Sản phẩm</h1><p>Quản lý thông tin linh kiện, cấu hình bán và trạng thái hiển thị trên cửa hàng.</p></div><div className="admin-heading-actions"><Link href="/admin/products/new" className="admin-button"><Icon name="plus" size={17} /> Thêm sản phẩm</Link></div></div>
     <div className="admin-stat-grid">
       <Link href={queryLink(searchParams, "status")} className={`admin-stat ${!searchParams.get("status") ? "is-selected" : ""}`}><span className="admin-stat__label">Tổng sản phẩm <Icon name="box" size={16} /></span><strong className="admin-stat__value">{stats.total}</strong><span className="admin-stat__hint">Tất cả trạng thái</span></Link>
       <Link href={queryLink(searchParams, "status", "active")} className={`admin-stat ${searchParams.get("status") === "active" ? "is-selected" : ""}`}><span className="admin-stat__label">Đang bán <Icon name="check" size={16} /></span><strong className="admin-stat__value">{stats.active}</strong><span className="admin-stat__hint">Đang hiển thị công khai</span></Link>

@@ -5,7 +5,7 @@ import { ProfileForm } from "@/components/auth/profile-form";
 import { CustomerIdentity } from "@/components/auth/customer-identity";
 import { SignOut } from "@/components/auth/sign-out";
 
-export const metadata: Metadata = { title: "Thông tin tài khoản | MạchMở", robots: { index: false } };
+export const metadata: Metadata = { title: "Thông tin tài khoản | VOLT Store", robots: { index: false } };
 export default async function Profile() {
   const customer = await requireCustomer("/account/profile");
   return <main id="main-content" className="container account-page">

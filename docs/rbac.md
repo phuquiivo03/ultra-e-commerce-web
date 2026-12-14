@@ -29,7 +29,7 @@ npm run db:admin:verify -- <Google-account-email-or-Auth-UUID>
 
 ## Bootstrap the first administrator
 
-First sign in to the existing MạchMở Google OAuth flow once so Supabase Auth creates the account. Copy the exact email or UUID from **Supabase Dashboard → Authentication → Users**. Then run:
+First sign in to the existing VOLT Store Google OAuth flow once so Supabase Auth creates the account. Copy the exact email or UUID from **Supabase Dashboard → Authentication → Users**. Then run:
 
 ```sh
 npm run db:bootstrap-admin -- <Google-account-email-or-Auth-UUID>

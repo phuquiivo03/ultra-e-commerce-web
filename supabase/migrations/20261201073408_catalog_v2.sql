@@ -1,4 +1,4 @@
--- MạchMở V2: additive migration AFTER original supabase-schema.sql.
+-- VOLT Store V2: additive migration AFTER original supabase-schema.sql.
 -- Run on local/staging first. Existing inconsistent data must be reconciled, not deleted.
 begin;
 -- Refuse conflicts rather than cleaning up customer/catalog data.

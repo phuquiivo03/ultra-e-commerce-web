@@ -6,7 +6,7 @@ import { ProfileForm } from "@/components/auth/profile-form";
 import { CustomerIdentity } from "@/components/auth/customer-identity";
 import { SignOut } from "@/components/auth/sign-out";
 
-export const metadata: Metadata = { title: "Hoàn thiện hồ sơ | MạchMở", robots: { index: false } };
+export const metadata: Metadata = { title: "Hoàn thiện hồ sơ | VOLT Store", robots: { index: false } };
 export default async function CompleteProfile({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
   const next = safeReturnPath(params.next);
@@ -17,7 +17,7 @@ export default async function CompleteProfile({ searchParams }: { searchParams: 
   return <section className="auth-card auth-card--profile">
     <span className="auth-eyebrow">CHỈ CÒN MỘT BƯỚC</span>
     <h1>Hoàn thiện hồ sơ</h1>
-    <p>Vui lòng bổ sung thông tin để MạchMở có thể hỗ trợ bạn mua sắm và giao hàng thuận tiện hơn.</p>
+    <p>Vui lòng bổ sung thông tin để VOLT Store có thể hỗ trợ bạn mua sắm và giao hàng thuận tiện hơn.</p>
     <CustomerIdentity customer={display} />
     <ProfileForm onboarding next={next} initialValues={{
       full_name: customer.profile?.full_name?.trim() || (display.name === "Khách hàng" ? "" : display.name),

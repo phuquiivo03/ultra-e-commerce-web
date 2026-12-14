@@ -85,7 +85,7 @@ export function AdminShell({ children, name, email, canReadOrders = false, sourc
   };
   return <div className={`admin-shell ${collapsed ? "admin-shell--collapsed" : ""}`}>
     <aside className={`admin-sidebar ${drawer ? "admin-sidebar--open" : ""}`} aria-label="Điều hướng quản trị">
-      <div className="admin-sidebar__brand"><span className="admin-mark">M</span><span className="admin-sidebar__brand-text"><strong>MạchMở</strong><small>QUẢN TRỊ</small></span><button type="button" className="admin-sidebar__close" aria-label="Đóng menu" onClick={() => setDrawer(false)}><Icon name="close" size={18} /></button></div>
+      <div className="admin-sidebar__brand"><span className="admin-mark">M</span><span className="admin-sidebar__brand-text"><strong>VOLT Store</strong><small>QUẢN TRỊ</small></span><button type="button" className="admin-sidebar__close" aria-label="Đóng menu" onClick={() => setDrawer(false)}><Icon name="close" size={18} /></button></div>
       <nav className="admin-nav">
         <p className="admin-nav__label">Danh mục</p>
         {items.map((item) => <Link key={item.href} href={item.href} className={`admin-nav__item ${pathname === item.href || pathname.startsWith(`${item.href}/`) ? "is-active" : ""}`} title={collapsed ? item.label : undefined} onPointerEnter={() => prefetchOnIntent(item.href)} onFocus={() => prefetchOnIntent(item.href)} onPointerLeave={cancelPrefetch} onBlur={cancelPrefetch} onClick={() => setDrawer(false)}><Icon name={item.icon} size={18} /><span>{item.label}</span>{item.href === "/admin/sourcing" ? <SourcingNewIndicator initial={sourcingCount} /> : null}</Link>)}

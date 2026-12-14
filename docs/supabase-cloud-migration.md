@@ -4,7 +4,7 @@
 
 ## Completed database migration
 
-The local MạchMở catalog was migrated to the explicitly configured Cloud staging project `sumcrmxjwtsukqdsiaoy`, running PostgreSQL 17.12. The target had no application tables, migration history, Auth users or Storage buckets before migration. All Cloud SQL connections used TLS with certificate and hostname verification.
+The local VOLT Store catalog was migrated to the explicitly configured Cloud staging project `sumcrmxjwtsukqdsiaoy`, running PostgreSQL 17.12. The target had no application tables, migration history, Auth users or Storage buckets before migration. All Cloud SQL connections used TLS with certificate and hostname verification.
 
 The original 10 migrations were dry-run, applied and read back. A further migration, `20261201133051_cloud_service_grants.sql`, was added after Cloud verification exposed missing default service-role table grants. It was applied to both local and Cloud databases; that initial cutover ended with 11 migration versions. It grants the existing trusted publisher/uploader the specific reads, product-status update and image-link insert it needs. It does not add direct stock/order write privileges. Public RLS and the server-only checkout RPC boundary remain intact.
 

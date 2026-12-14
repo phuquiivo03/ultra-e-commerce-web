@@ -16,7 +16,7 @@ import {
 } from "@/lib/orders";
 
 export const metadata: Metadata = {
-  title: "Đơn hàng của tôi | MạchMở",
+  title: "Đơn hàng của tôi | VOLT Store",
   robots: { index: false, follow: false },
 };
 
@@ -81,7 +81,7 @@ export default async function OrdersPage({
               <span className="orders-support-icon">
                 <Icon name="headphones" size={22} />
               </span>
-              <strong>MạchMở luôn sẵn sàng</strong>
+              <strong>VOLT Store luôn sẵn sàng</strong>
               <p>
                 Cần hỗ trợ về đơn hàng?
                 <br />

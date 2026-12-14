@@ -1,4 +1,4 @@
-# MạchMở Supabase V2
+# VOLT Store Supabase V2
 
 Local Next.js now uses a dedicated Supabase Cloud **dev** project (`pdmmvycduisakgnfdqhk`, `MACHMO_ENV=dev`). Hosted staging remains `sumcrmxjwtsukqdsiaoy`. See [database environments and CI/CD](database-environments.md) and [local setup](local-staging.md). Docker is not part of the application development setup.
 

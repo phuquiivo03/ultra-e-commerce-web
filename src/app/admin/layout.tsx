@@ -6,7 +6,7 @@ import { AdminQueryProvider } from "@/components/admin/admin-query-provider";
 import "./admin.css";
 
 export const metadata: Metadata = {
-  title: "Quản trị | MạchMở",
+  title: "Quản trị | VOLT Store",
   robots: { index: false, follow: false },
 };
 

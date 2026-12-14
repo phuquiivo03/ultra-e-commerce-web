@@ -4,7 +4,7 @@ import { parseOrderFilters } from "@/lib/admin/orders/model";
 import { paymentReviewAfterHours } from "@/lib/server/payment-config";
 import "./orders.css";
 export const metadata: Metadata = {
-  title: "Quản lý đơn hàng | MạchMở",
+  title: "Quản lý đơn hàng | VOLT Store",
   robots: { index: false, follow: false },
 };
 export default async function AdminOrdersPage({

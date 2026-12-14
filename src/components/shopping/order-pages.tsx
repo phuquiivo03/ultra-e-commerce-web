@@ -492,8 +492,8 @@ function OrderPageHeader({
         <p className="order-page-header__description">
           {confirmation
             ? order.status === "new"
-              ? "Cảm ơn bạn đã mua sắm tại MạchMở. Đơn hàng của bạn đã được ghi nhận và đang chờ xác nhận."
-              : "Cảm ơn bạn đã mua sắm tại MạchMở. Đơn hàng của bạn đã được ghi nhận."
+              ? "Cảm ơn bạn đã mua sắm tại VOLT Store. Đơn hàng của bạn đã được ghi nhận và đang chờ xác nhận."
+              : "Cảm ơn bạn đã mua sắm tại VOLT Store. Đơn hàng của bạn đã được ghi nhận."
             : cancelled
               ? "Đơn hàng này đã hủy và sẽ không tiếp tục được xử lý."
               : "Theo dõi trạng thái và thông tin của đơn hàng."}

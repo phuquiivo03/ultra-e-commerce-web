@@ -14,7 +14,7 @@ import {
 import { OrderDetailView } from "@/components/admin/orders/order-detail";
 import "../orders.css";
 export const metadata: Metadata = {
-  title: "Chi tiết đơn hàng | Quản trị MạchMở",
+  title: "Chi tiết đơn hàng | Quản trị VOLT Store",
   robots: { index: false, follow: false },
 };
 export default async function AdminOrderDetailPage({

@@ -1,4 +1,4 @@
-# MạchMở V2 implementation report — December 1, 2026
+# VOLT Store V2 implementation report — December 1, 2026
 
 > Historical implementation record. Current local development uses a dedicated Cloud dev project, with separate staging and CI migration deployment; see [database-environments.md](database-environments.md).
 

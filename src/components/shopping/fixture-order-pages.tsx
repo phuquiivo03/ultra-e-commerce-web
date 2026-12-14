@@ -148,7 +148,7 @@ export function OrderConfirmation({ id }: { id: string }) {
               ? "Thanh toán thành công!"
               : "Đã tiếp nhận đơn hàng!"}
         </h1>
-        <p>Cảm ơn bạn đã lựa chọn MạchMở.</p>
+        <p>Cảm ơn bạn đã lựa chọn VOLT Store.</p>
         <p>
           {order.paymentMethod === "cod" && order.paymentStatus !== "paid"
             ? "Đơn đang chờ xác nhận. Thanh toán khi nhận hàng; chưa thu tiền."

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ProductTable } from "@/components/admin/product-table";
 
-export const metadata: Metadata = { title: "Sản phẩm | Quản trị MạchMở", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Sản phẩm | Quản trị VOLT Store", robots: { index: false, follow: false } };
 
 export default async function AdminProductsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const raw = await searchParams;

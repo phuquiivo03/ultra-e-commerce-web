@@ -11,6 +11,17 @@ export const metadata: Metadata = {
   description:
     "Linh kiện chuẩn, kiến thức đủ sâu và cộng đồng maker sẵn sàng giúp bạn bắt đầu.",
   applicationName: "VOLT Store",
+  openGraph: {
+    title: "VOLT STORE — Linh kiện điện tử & Robotics",
+    images: [
+      {
+        url: "/banners/opengraph-image.png",
+        width: 1200,
+        height: 630,
+        alt: "VOLT STORE",
+      },
+    ],
+  },
 };
 
 export default function RootLayout({

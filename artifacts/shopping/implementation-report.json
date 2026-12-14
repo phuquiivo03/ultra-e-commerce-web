@@ -1,5 +1,5 @@
 {
-  "title": "MạchMở complete frontend shopping flow",
+  "title": "VOLT Store complete frontend shopping flow",
   "scope": "Frontend-only, implemented in the existing Next.js App Router repository.",
   "reused_functionality": [
     "Existing storefront provider, header, footer, catalog search/filter/URL state, product cards and favorites",

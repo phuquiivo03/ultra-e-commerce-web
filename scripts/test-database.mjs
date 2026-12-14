@@ -10,7 +10,7 @@ if (
   !["127.0.0.1", "localhost"].includes(host.hostname) ||
   !["56322", "56332"].includes(host.port)
 )
-  throw Error("Integration tests require an isolated local MạchMở database");
+  throw Error("Integration tests require an isolated local VOLT Store database");
 const db = new pg.Client({ connectionString: url });
 await db.connect();
 const checks = [];
