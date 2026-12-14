@@ -399,6 +399,10 @@ summary:focus-visible {
   font-weight: var(--font-weight-semibold);
   white-space: nowrap;
 }
+.main-navigation__help {
+  flex-shrink: 0;
+  color: var(--link);
+}
 .main-navigation__links > :is(a, button)::after,
 .main-navigation__help::after {
   content: "";
@@ -2112,9 +2116,6 @@ summary:focus-visible {
   .main-navigation__links {
     gap: 18px;
   }
-  .main-navigation__help {
-    display: none;
-  }
   .hero-panel {
     padding: 28px;
     grid-template-columns: 1.6fr 1fr;
@@ -2277,7 +2278,12 @@ summary:focus-visible {
     font-weight: var(--font-weight-semibold);
   }
   .main-navigation__help {
-    display: none;
+    min-height: 36px;
+    margin-left: 10px;
+    padding-inline: 8px;
+    border-top: 1px solid var(--border);
+    background: var(--info-surface);
+    font-size: var(--font-size-medium);
   }
   .hero-layout {
     margin-top: 12px;

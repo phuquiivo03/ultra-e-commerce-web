@@ -49,7 +49,7 @@ export async function SiteHeader() {
           <div className="container main-navigation__inner">
             <CategoryNavigation categories={categoryTree(categories)} />
             <PrimaryNavigation />
-            <Link className="main-navigation__help" href="/#goc-maker">
+            <Link className="main-navigation__help" href="/goc-kien-thuc">
               <Icon name="book-open" size={16} /> Góc kiến thức
             </Link>
           </div>

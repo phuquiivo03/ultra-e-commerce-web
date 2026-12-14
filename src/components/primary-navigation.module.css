@@ -83,8 +83,12 @@
 
 @media (max-width: 767px) {
   .navigation {
-    width: 100%;
-    flex: 0 0 100%;
+    flex: 1 1 0;
+  }
+
+  .panel {
+    inset-inline: 0 auto;
+    width: calc(100vw - 32px);
   }
 
   .columns {
