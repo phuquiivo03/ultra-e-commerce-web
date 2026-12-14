@@ -12,7 +12,6 @@ const links = [
   { label: "Sản phẩm", href: "/products" },
   { label: "Tìm linh kiện", href: "/sourcing?source=navigation" },
   { label: "Đề tài theo đồ án", href: "/projects" },
-  { label: "Thương hiệu", href: "/#thuong-hieu" },
 ];
 
 export function PrimaryNavigation() {

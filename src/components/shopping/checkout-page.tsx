@@ -1,6 +1,10 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { LoginLink } from "@/components/auth/account-menu";
+import { normalizeVoucherCode, voucherCodePattern } from "@/lib/vouchers";
+import { VoucherList, vouchersQueryKey } from "./voucher-list";
 import { useRouter } from "nextjs-toploader/app";
 import { useStorefront } from "@/components/storefront-interactions";
 import { Icon } from "@/components/ui/icon";
@@ -29,6 +33,8 @@ import {
 } from "@/lib/locations";
 import {
   checkoutContext,
+  CheckoutRequestError,
+  quoteCheckout,
   submitOrder,
   type ShippingMethod,
 } from "@/lib/checkout-client";
@@ -98,7 +104,9 @@ function Field({
 }
 export function CheckoutPageClient({
   defaults,
+  signedIn = false,
 }: {
+  signedIn?: boolean;
   defaults?: Pick<CheckoutFields, "name" | "phone" | "email" | "address">;
 }) {
   const {
@@ -112,6 +120,7 @@ export function CheckoutPageClient({
     saveAccessProof,
   } = useStorefront();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [enabledPayments, setEnabledPayments] = useState<string[]>(["cod"]);
   const [bankTransferError, setBankTransferError] = useState<string | null>(
     null,
@@ -141,6 +150,7 @@ export function CheckoutPageClient({
   const [shipping, setShipping] = useState("");
   const [payment, setPayment] = useState<PaymentMethod>("cod");
   const [couponDraft, setCouponDraft] = useState("");
+  const [voucherOpen, setVoucherOpen] = useState(false);
   const [coupon, setCoupon] = useState("");
   const [couponMessage, setCouponMessage] = useState("");
   const [problem, setProblem] = useState("");
@@ -222,8 +232,43 @@ export function CheckoutPageClient({
       shippingRegion(location, item.regions) !== undefined &&
       Boolean(fields.ward),
   );
-  const totals = checkoutTotals(items, method?.fee ?? 0, coupon);
-  const couponError = couponResult(coupon, totals.subtotal).error;
+  const quoteInput = {
+    items: items.map(({ product, quantity }) => ({ variantId: product.variantId ?? product.id, quantity })),
+    ...(coupon ? { coupon } : {}),
+    ...(method ? { shippingMethodId: method.id, city: shippingRegion(location, method.regions) } : {}),
+  };
+  const quote = useQuery({
+    queryKey: ["checkout", "quote", checkoutSession?.id, signedIn, quoteInput],
+    queryFn: ({ signal }) => quoteCheckout(quoteInput, signal),
+    enabled: !fixture && ready && contextReady && !stockError,
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+  const totals = quote.data?.quote ?? checkoutTotals(items, method?.fee ?? 0, fixture ? coupon : "");
+  const couponError = fixture ? couponResult(coupon, totals.subtotal).error : "";
+  const noTransfer = !fixture && method && quote.data?.quote.total === 0;
+  const activePayment = noTransfer ? "cod" : payment;
+
+  function selectVoucher(value: string) {
+    const code = normalizeVoucherCode(value);
+    if (!voucherCodePattern.test(code)) {
+      setCouponMessage("Nhập mã voucher hợp lệ.");
+      return;
+    }
+    setCouponMessage("");
+    setProblem("");
+    setCouponDraft(code);
+    if (coupon === code) void quote.refetch();
+    setCoupon(code);
+  }
+
+  function clearVoucher() {
+    setCoupon("");
+    setCouponDraft("");
+    setProblem("");
+    setCouponMessage("Đã gỡ mã giảm giá.");
+  }
   function change(name: keyof CheckoutFields, value: string | boolean) {
     setFields((current) => ({
       ...current,
@@ -288,6 +333,7 @@ export function CheckoutPageClient({
       );
       return;
     }
+    if (!fixture && (!quote.data || quote.isError || quote.isFetching)) return;
     lock.current = true;
     setSubmitting(true);
     setProblem("");
@@ -306,9 +352,11 @@ export function CheckoutPageClient({
           session,
           fields: recipient,
           shippingId: method.id,
-          paymentMethod: payment,
+          paymentMethod: activePayment,
           expectedTotal: totals.total,
+          coupon: coupon || undefined,
         });
+        if (coupon) void queryClient.invalidateQueries({ queryKey: vouchersQueryKey });
         if (result.accessProof)
           saveAccessProof(result.order.code, result.accessProof);
         completeOrder(
@@ -325,7 +373,7 @@ export function CheckoutPageClient({
           // The order is already committed; storage is only a one-time UI hint.
         }
         router.push(
-          payment === "cod"
+          activePayment === "cod"
             ? `/checkout/success/${result.order.code}`
             : `/checkout/payment/${result.order.code}`,
         );
@@ -348,11 +396,13 @@ export function CheckoutPageClient({
           : `/checkout/payment/${order.id}`,
       );
     } catch (error) {
-      setProblem(
-        error instanceof Error
-          ? error.message
-          : "Chưa tạo được đơn mô phỏng. Giỏ và thông tin vẫn được giữ; hãy thử lại.",
-      );
+      if (error instanceof CheckoutRequestError && error.code &&
+        (error.code === "PRICE_CHANGED" || error.code === "INVALID_VOUCHER" || error.code.startsWith("VOUCHER_") ||
+          error.code === "SHIPPING_UNAVAILABLE" || error.code === "INSUFFICIENT_STOCK")) {
+        await quote.refetch();
+        if (coupon) void queryClient.invalidateQueries({ queryKey: vouchersQueryKey });
+      }
+      setProblem(error instanceof Error ? error.message : "Chưa tạo được đơn. Giỏ và thông tin vẫn được giữ; hãy thử lại.");
       lock.current = false;
       setSubmitting(false);
     }
@@ -576,14 +626,14 @@ export function CheckoutPageClient({
                 .map((item) => (
                   <label
                     key={item.id}
-                    className={`checkout-option${payment === item.id ? " is-selected" : ""}`}
+                    className={`checkout-option${activePayment === item.id ? " is-selected" : ""}`}
                   >
                     <input
                       type="radio"
                       name="payment"
                       value={item.id}
-                      checked={payment === item.id}
-                      disabled={!fixture && !enabledPayments.includes(item.id)}
+                      checked={activePayment === item.id}
+                      disabled={!fixture && (!enabledPayments.includes(item.id) || (Boolean(noTransfer) && item.id === "bank_transfer"))}
                       onChange={() => setPayment(item.id)}
                     />
                     <Icon
@@ -597,14 +647,14 @@ export function CheckoutPageClient({
                           ? item.description
                           : item.id === "cod"
                             ? "Thanh toán khi nhận hàng."
-                            : (bankTransferError ??
+                            : noTransfer ? "Đơn hàng 0 ₫ không cần chuyển khoản." : (bankTransferError ??
                               "Quét mã QR bằng ứng dụng ngân hàng, chuyển khoản và gửi ảnh giao dịch qua Zalo để VOLT Store xác nhận.")}
                       </small>
                     </span>
                   </label>
                 ))}
             </fieldset>
-            {payment === "bank_transfer" ? (
+            {activePayment === "bank_transfer" ? (
               <>
                 <PaymentInstructions compact />
                 <p className="shopping-muted">
@@ -686,7 +736,33 @@ export function CheckoutPageClient({
               ))}
             </ul>
           </details>
-          {fixture ? (
+          {!fixture ? (
+            <details className="checkout-coupon" onToggle={(event) => setVoucherOpen(event.currentTarget.open)}>
+              <summary>Voucher{coupon ? ` · ${coupon}` : ""}</summary>
+              {!signedIn ? (
+                <p><LoginLink className="shopping-text-button">Đăng nhập</LoginLink> để dùng voucher.</p>
+              ) : (
+                <div className="coupon-controls">
+                  <label className="visually-hidden" htmlFor="checkout-voucher">Mã voucher</label>
+                  <input id="checkout-voucher" value={couponDraft} maxLength={30} placeholder="Nhập mã voucher"
+                    onChange={(event) => setCouponDraft(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        selectVoucher(couponDraft);
+                      }
+                    }} />
+                  <button type="button" className="button shopping-outline" onClick={() => selectVoucher(couponDraft)}>Áp dụng</button>
+                </div>
+              )}
+              {voucherOpen ? <VoucherList onSelect={signedIn ? selectVoucher : undefined} selected={coupon} /> : null}
+              {coupon ? <p className="coupon-applied">
+                {coupon}
+                <button type="button" className="shopping-text-button" onClick={clearVoucher}>Gỡ mã</button>
+              </p> : null}
+              {couponMessage ? <p role="status">{couponMessage}</p> : null}
+            </details>
+          ) : (
             <details className="checkout-coupon">
               <summary>Bạn có mã giảm giá?</summary>
               <p className="shopping-muted">
@@ -742,13 +818,13 @@ export function CheckoutPageClient({
                 </p>
               ) : null}
             </details>
-          ) : null}
+          )}
           <div className="shopping-totals" aria-live="polite">
             <p className="shopping-total-row">
               Tạm tính <strong>{currency.format(totals.subtotal)}</strong>
             </p>
             <p className="shopping-total-row">
-              Giảm giá <strong>−{currency.format(totals.discount)}</strong>
+              {fixture ? "Giảm giá" : "Giảm voucher"} <strong>−{currency.format(totals.discount)}</strong>
             </p>
             <p className="shopping-total-row">
               Vận chuyển{" "}
@@ -769,23 +845,32 @@ export function CheckoutPageClient({
               <Link href="/cart">Kiểm tra giỏ hàng</Link>
             </p>
           ) : null}
-          {problem ? (
+          {!fixture && quote.isFetching ? <p role="status" className="shopping-muted">Đang cập nhật tổng thanh toán…</p> : null}
+          {!fixture && quote.isError ? (
+            <p className="shopping-warning" role="alert">
+              {quote.error.message}{" "}
+              <button type="button" className="shopping-text-button" onClick={() => void quote.refetch()}>Thử lại</button>
+              {coupon ? <>{" "}<button type="button" className="shopping-text-button" onClick={clearVoucher}>Gỡ mã</button></> : null}
+            </p>
+          ) : null}
+          {problem && !quote.isError ? (
             <p className="shopping-warning" role="alert">
               {problem}
             </p>
           ) : null}
           <button
             className="button button--primary checkout-submit"
-            disabled={!contextReady || submitting || Boolean(stockError)}
+            disabled={!contextReady || submitting || Boolean(stockError) ||
+              (!fixture && (!quote.data || quote.isError || quote.isFetching))}
             type="submit"
           >
             {submitting
               ? fixture
                 ? "Đang tạo đơn mô phỏng…"
                 : "Đang xác nhận đơn hàng…"
-              : payment === "cod"
+              : activePayment === "cod"
                 ? "Đặt hàng"
-                : payment === "bank_transfer"
+                : activePayment === "bank_transfer"
                   ? fixture
                     ? "Đặt hàng và xem QR mẫu"
                     : "Đặt hàng & nhận mã QR"

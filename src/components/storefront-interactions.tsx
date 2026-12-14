@@ -34,6 +34,7 @@ import {
   type MockOrder,
 } from "@/lib/shopping";
 
+import { VoucherDialog, vouchersQueryKey } from "@/components/shopping/voucher-list";
 import { ShoppingPanel } from "@/components/shopping/shopping-panel";
 import {
   registerShoppingProducts,
@@ -43,6 +44,7 @@ import {
 export type ShoppingPanelState =
   | "cart"
   | "favorites"
+  | { type: "vouchers"; returnFocusTo: HTMLElement | null }
   | { type: "preview" | "add-to-cart"; product: Product }
   | null;
 type StorefrontState = {
@@ -204,6 +206,8 @@ export function StorefrontInteractions({
       ) {
         void queryClient.cancelQueries({ queryKey: favoritesQueryKey });
         queryClient.setQueryData(favoritesQueryKey, []);
+        void queryClient.cancelQueries({ queryKey: vouchersQueryKey });
+        queryClient.setQueryData(vouchersQueryKey, []);
         setPanel(null);
         // Also handles a different tab switching accounts. A reload discards private
         // route/form state; the cart stores only public variant IDs and quantities.
@@ -534,7 +538,9 @@ export function StorefrontInteractions({
         }}
       >
         {children}
-        {panel ? (
+        {panel && typeof panel === "object" && panel.type === "vouchers" ? (
+          <VoucherDialog onClose={() => setPanel(null)} returnFocusTo={panel.returnFocusTo} />
+        ) : panel ? (
           <ShoppingPanel panel={panel} onClose={() => setPanel(null)} />
         ) : null}
         {toast ? (

@@ -265,9 +265,9 @@ function OrderSummaryCard({
           <span>Phí vận chuyển</span>
           <strong>{currency.format(order.shippingFee)}</strong>
         </p>
-        {order.discount > 0 ? (
+        {order.discount > 0 || order.couponCode ? (
           <p>
-            <span>Giảm giá</span>
+            <span>{order.couponCode ? `Voucher (${order.couponCode})` : "Giảm giá"}</span>
             <strong>−{currency.format(order.discount)}</strong>
           </p>
         ) : null}

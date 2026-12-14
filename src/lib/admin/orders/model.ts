@@ -213,6 +213,7 @@ export type OrderDetail = Omit<OrderRow, "item_count" | "quantity"> & {
   subtotal: number;
   shipping_fee: number;
   discount: number;
+  coupon_code?: string | null;
   confirmed_at: string | null;
   packing_at: string | null;
   shipped_at: string | null;

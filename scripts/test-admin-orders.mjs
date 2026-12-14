@@ -3,6 +3,7 @@ import { randomUUID, createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import pg from "pg";
 import { runVietQrChecks } from "./database/test-vietqr.mjs";
+import { runVoucherChecks } from "./database/test-vouchers.mjs";
 import { runP1Checks } from "./database/test-order-operations.mjs";
 const url =
   process.env.MACHMO_TEST_DATABASE_URL ??
@@ -1091,9 +1092,10 @@ try {
     mutate,
     advance,
   });
+  await runVoucherChecks({ url, ids, query, actor, denied, check, state, stock, detail, marker });
   await mkdir("artifacts/database", { recursive: true });
   await writeFile(
-    "artifacts/database/admin-orders.json",
+    process.env.MACHMO_OMS_TEST_REPORT ?? "artifacts/database/admin-orders.json",
     JSON.stringify(
       {
         postgres: (await query("show server_version")).rows[0].server_version,

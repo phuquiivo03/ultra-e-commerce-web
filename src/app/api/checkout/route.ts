@@ -76,7 +76,7 @@ export async function POST(request: Request) {
   } catch (error) {
     const e = publicError(error);
     return NextResponse.json(
-      { error: e.message },
+      { error: e.message, code: error instanceof RequestError ? error.code : undefined },
       { status: e.status, headers: privateHeaders },
     );
   }

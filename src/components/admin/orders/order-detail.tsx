@@ -186,9 +186,9 @@ export function OrderDetailView({
                 <dt>Phí vận chuyển</dt>
                 <dd>{currency.format(order.shipping_fee)}</dd>
               </div>
-              {order.discount > 0 ? (
+              {order.discount > 0 || order.coupon_code ? (
                 <div>
-                  <dt>Giảm giá</dt>
+                  <dt>{order.coupon_code ? `Voucher (${order.coupon_code})` : "Giảm giá"}</dt>
                   <dd>−{currency.format(order.discount)}</dd>
                 </div>
               ) : null}

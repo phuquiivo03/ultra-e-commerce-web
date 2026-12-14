@@ -38,6 +38,7 @@ export function AdminShell({ children, name, email, canReadOrders = false, sourc
   const initials = name.trim().split(/\s+/).slice(-2).map((part) => part[0]).join("").toLocaleUpperCase("vi") || "A";
   const baseNavigation = allowedNavigation ? navigation.filter(item => allowedNavigation.includes(item.href)) : navigation;
   const items = canReadOrders ? [...baseNavigation, { href: "/admin/orders", label: "Đơn hàng", icon: "box" as const }] : baseNavigation;
+  if (allowedNavigation?.includes("/admin/vouchers")) items.push({ href: "/admin/vouchers", label: "Voucher", icon: "credit-card" });
   if (allowedNavigation?.includes("/admin/sourcing")) items.push({ href: "/admin/sourcing", label: "Yêu cầu tìm linh kiện", icon: "cpu" });
   const current = items.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
   const prefetchOnIntent = (href: string) => {

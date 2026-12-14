@@ -22,6 +22,7 @@ export default async function AdminLayout({
     ["/admin/brands", "brands.manage"],
     ["/admin/spec-definitions", "specifications.manage"],
     ["/admin/orders", "orders.read"],
+    ["/admin/vouchers", "vouchers.manage"],
     ["/admin/sourcing", "sourcing.read"],
   ];
   const allowedNavigation = (

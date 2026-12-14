@@ -40,6 +40,7 @@ export type OrderSummary = {
   } | null;
   subtotal: number;
   discount: number;
+  couponCode?: string | null;
   shippingFee: number;
   total: number;
   shippingName: string | null;
@@ -55,17 +56,23 @@ export type OrderSummary = {
     subtotal: number;
   }[];
 };
-async function post<T>(url: string, body: unknown): Promise<T> {
+export class CheckoutRequestError extends Error {
+  constructor(message: string, public status: number, public code?: string) {
+    super(message);
+  }
+}
+async function post<T>(url: string, body: unknown, signal?: AbortSignal): Promise<T> {
   const response = await fetch(url, {
     method: "POST",
     credentials: "same-origin",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
     cache: "no-store",
+    signal,
   });
   const data = await response.json();
   if (!response.ok)
-    throw new Error(data.error ?? "Không thể hoàn tất yêu cầu.");
+    throw new CheckoutRequestError(data.error ?? "Không thể hoàn tất yêu cầu.", response.status, data.code);
   return data;
 }
 export const checkoutContext = () =>
@@ -73,12 +80,29 @@ export const checkoutContext = () =>
     "/api/checkout/context",
     {},
   );
+export type CheckoutQuote = {
+  subtotal: number;
+  shippingFee: number;
+  discount: number;
+  total: number;
+  couponCode: string | null;
+};
+export type CheckoutQuoteInput = {
+  items: { variantId: string; quantity: number }[];
+  coupon?: string;
+  shippingMethodId?: string;
+  city?: string;
+};
+export const quoteCheckout = (input: CheckoutQuoteInput, signal?: AbortSignal) =>
+  post<{ quote: CheckoutQuote }>("/api/checkout/quote", input, signal);
+
 export function submitOrder(input: {
   session: CheckoutSession;
   fields: CheckoutFields;
   shippingId: string;
   paymentMethod: string;
   expectedTotal: number;
+  coupon?: string;
 }) {
   return post<{ order: OrderSummary; accessProof: string | null }>(
     "/api/checkout",
@@ -98,6 +122,7 @@ export function submitOrder(input: {
       shippingMethodId: input.shippingId,
       paymentMethod: input.paymentMethod,
       expectedTotal: input.expectedTotal,
+      coupon: input.coupon,
       invoice: input.fields.invoice,
     },
   );

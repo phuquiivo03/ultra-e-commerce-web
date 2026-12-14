@@ -16,6 +16,7 @@ export const permissions = [
   "specifications.manage",
   "media.manage",
   "roles.manage",
+  "vouchers.manage",
   "orders.read",
   "orders.confirm",
   "orders.pack",

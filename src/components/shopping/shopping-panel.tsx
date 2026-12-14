@@ -15,7 +15,7 @@ export function ShoppingPanel({
   panel,
   onClose,
 }: {
-  panel: NonNullable<ShoppingPanelState>;
+  panel: Exclude<NonNullable<ShoppingPanelState>, { type: "vouchers" }>;
   onClose: () => void;
 }) {
   const { cart, favorites, toggleFavorite, beginCheckout } = useStorefront();

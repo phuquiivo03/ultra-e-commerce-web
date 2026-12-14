@@ -69,14 +69,14 @@ isOneToOne: false
                   ]
                 },"coupons": {
                   Row: {
-                    "code": string,"created_at": string,"discount_type": string,"expires_at": string | null,"id": string,"is_active": boolean,"min_order": number,"value": number
+                    "code": string,"created_at": string,"discount_type": string,"expires_at": string | null,"id": string,"is_active": boolean,"min_order": number,"value": number,"version": number,"visibility": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "code": string,"created_at"?: string,"discount_type": string,"expires_at"?: string | null,"id"?: string,"is_active"?: boolean,"min_order"?: number,"value"?: number
+                    "code": string,"created_at"?: string,"discount_type": string,"expires_at"?: string | null,"id"?: string,"is_active"?: boolean,"min_order"?: number,"value"?: number,"version"?: number,"visibility"?: string | null
                   }
                   Update: {
-                    "code"?: string,"created_at"?: string,"discount_type"?: string,"expires_at"?: string | null,"id"?: string,"is_active"?: boolean,"min_order"?: number,"value"?: number
+                    "code"?: string,"created_at"?: string,"discount_type"?: string,"expires_at"?: string | null,"id"?: string,"is_active"?: boolean,"min_order"?: number,"value"?: number,"version"?: number,"visibility"?: string | null
                   }
                   Relationships: [
 
@@ -287,14 +287,14 @@ isOneToOne: true
                   ]
                 },"orders": {
                   Row: {
-                    "address": string,"cancellation_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"confirmed_at": string | null,"created_at": string,"customer_name": string,"delivered_at": string | null,"discount": number,"email": string | null,"guest_proof_hash": string | null,"guest_session_hash": string | null,"id": string,"idempotency_key": string | null,"inventory_status": string,"lookup_code": string,"note": string | null,"packed_at": string | null,"packed_by": string | null,"packing_at": string | null,"payment_bank_snapshot": Json | null,"payment_method": string,"payment_reference": string | null,"payment_reported_at": string | null,"payment_status": string,"phone": string,"request_hash": string | null,"shipped_at": string | null,"shipping_fee": number,"shipping_method_id": string | null,"status": string,"subtotal": number,"total": number,"updated_at": string | null,"user_id": string | null,"version": number
+                    "address": string,"cancellation_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"confirmed_at": string | null,"coupon_code": string | null,"created_at": string,"customer_name": string,"delivered_at": string | null,"discount": number,"email": string | null,"guest_proof_hash": string | null,"guest_session_hash": string | null,"id": string,"idempotency_key": string | null,"inventory_status": string,"lookup_code": string,"note": string | null,"packed_at": string | null,"packed_by": string | null,"packing_at": string | null,"payment_bank_snapshot": Json | null,"payment_method": string,"payment_reference": string | null,"payment_reported_at": string | null,"payment_status": string,"phone": string,"request_hash": string | null,"shipped_at": string | null,"shipping_fee": number,"shipping_method_id": string | null,"status": string,"subtotal": number,"total": number,"updated_at": string | null,"user_id": string | null,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "address": string,"cancellation_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"confirmed_at"?: string | null,"created_at"?: string,"customer_name": string,"delivered_at"?: string | null,"discount"?: number,"email"?: string | null,"guest_proof_hash"?: string | null,"guest_session_hash"?: string | null,"id"?: string,"idempotency_key"?: string | null,"inventory_status"?: string,"lookup_code": string,"note"?: string | null,"packed_at"?: string | null,"packed_by"?: string | null,"packing_at"?: string | null,"payment_bank_snapshot"?: Json | null,"payment_method": string,"payment_reference"?: string | null,"payment_reported_at"?: string | null,"payment_status"?: string,"phone": string,"request_hash"?: string | null,"shipped_at"?: string | null,"shipping_fee"?: number,"shipping_method_id"?: string | null,"status"?: string,"subtotal"?: number,"total"?: number,"updated_at"?: string | null,"user_id"?: string | null,"version"?: number
+                    "address": string,"cancellation_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"confirmed_at"?: string | null,"coupon_code"?: string | null,"created_at"?: string,"customer_name": string,"delivered_at"?: string | null,"discount"?: number,"email"?: string | null,"guest_proof_hash"?: string | null,"guest_session_hash"?: string | null,"id"?: string,"idempotency_key"?: string | null,"inventory_status"?: string,"lookup_code": string,"note"?: string | null,"packed_at"?: string | null,"packed_by"?: string | null,"packing_at"?: string | null,"payment_bank_snapshot"?: Json | null,"payment_method": string,"payment_reference"?: string | null,"payment_reported_at"?: string | null,"payment_status"?: string,"phone": string,"request_hash"?: string | null,"shipped_at"?: string | null,"shipping_fee"?: number,"shipping_method_id"?: string | null,"status"?: string,"subtotal"?: number,"total"?: number,"updated_at"?: string | null,"user_id"?: string | null,"version"?: number
                   }
                   Update: {
-                    "address"?: string,"cancellation_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"confirmed_at"?: string | null,"created_at"?: string,"customer_name"?: string,"delivered_at"?: string | null,"discount"?: number,"email"?: string | null,"guest_proof_hash"?: string | null,"guest_session_hash"?: string | null,"id"?: string,"idempotency_key"?: string | null,"inventory_status"?: string,"lookup_code"?: string,"note"?: string | null,"packed_at"?: string | null,"packed_by"?: string | null,"packing_at"?: string | null,"payment_bank_snapshot"?: Json | null,"payment_method"?: string,"payment_reference"?: string | null,"payment_reported_at"?: string | null,"payment_status"?: string,"phone"?: string,"request_hash"?: string | null,"shipped_at"?: string | null,"shipping_fee"?: number,"shipping_method_id"?: string | null,"status"?: string,"subtotal"?: number,"total"?: number,"updated_at"?: string | null,"user_id"?: string | null,"version"?: number
+                    "address"?: string,"cancellation_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"confirmed_at"?: string | null,"coupon_code"?: string | null,"created_at"?: string,"customer_name"?: string,"delivered_at"?: string | null,"discount"?: number,"email"?: string | null,"guest_proof_hash"?: string | null,"guest_session_hash"?: string | null,"id"?: string,"idempotency_key"?: string | null,"inventory_status"?: string,"lookup_code"?: string,"note"?: string | null,"packed_at"?: string | null,"packed_by"?: string | null,"packing_at"?: string | null,"payment_bank_snapshot"?: Json | null,"payment_method"?: string,"payment_reference"?: string | null,"payment_reported_at"?: string | null,"payment_status"?: string,"phone"?: string,"request_hash"?: string | null,"shipped_at"?: string | null,"shipping_fee"?: number,"shipping_method_id"?: string | null,"status"?: string,"subtotal"?: number,"total"?: number,"updated_at"?: string | null,"user_id"?: string | null,"version"?: number
                   }
                   Relationships: [
                     {
@@ -878,6 +878,12 @@ isOneToOne: false
 "has_permission":
 { Args: { "p_permission": string }; Returns: boolean
                            },
+"list_checkout_vouchers":
+{ Args: { "p_actor_user"?: string }; Returns: Json
+                           },
+"manage_vouchers":
+{ Args: { "p_action": string,"p_data": Json }; Returns: Json
+                           },
 "prepare_order_email_job":
 { Args: { "p_content": Json,"p_id": string,"p_token": string }; Returns: Json
                            },
@@ -886,6 +892,9 @@ isOneToOne: false
                            },
 "publish_product":
 { Args: { "p_product_id": string }; Returns: undefined
+                           },
+"quote_checkout":
+{ Args: { "p_actor_user"?: string,"p_allow_test"?: boolean,"p_request": Json }; Returns: Json
                            },
 "recompute_product_stats":
 { Args: { "p_id": string }; Returns: undefined

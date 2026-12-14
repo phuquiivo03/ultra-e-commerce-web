@@ -25,6 +25,7 @@ export function LoginLink({ className, children }: { className?: string; childre
 export function AccountMenu({ customer }: { customer: CustomerDisplay | null }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const { openPanel } = useStorefront();
   useEffect(() => {
     if (!open) return;
@@ -36,7 +37,7 @@ export function AccountMenu({ customer }: { customer: CustomerDisplay | null }) 
   return <div className="account-menu" ref={ref} onBlur={event => {
     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false);
   }} onKeyDown={event => { if (event.key === "Escape") { setOpen(false); ref.current?.querySelector("button")?.focus(); } }}>
-    <button type="button" className="header-action header-action--account" aria-expanded={open} aria-controls="customer-menu" aria-label={`Tài khoản của ${customer.name}`} onClick={() => setOpen(!open)}>
+    <button ref={trigger} type="button" className="header-action header-action--account" aria-expanded={open} aria-controls="customer-menu" aria-label={`Tài khoản của ${customer.name}`} onClick={() => setOpen(!open)}>
       <CustomerAvatar {...customer} /><small className="account-name">{customer.name}</small>
     </button>
     {open ? <div id="customer-menu" className="account-menu__panel">
@@ -44,6 +45,7 @@ export function AccountMenu({ customer }: { customer: CustomerDisplay | null }) 
       <Link href="/account/orders" onClick={() => setOpen(false)}>Đơn hàng của tôi</Link>
       <Link href="/account/sourcing" onClick={() => setOpen(false)}>Yêu cầu tìm linh kiện</Link>
       <button type="button" onClick={() => { setOpen(false); openPanel("favorites"); }}>Sản phẩm yêu thích</button>
+      <button type="button" onClick={() => { setOpen(false); openPanel({ type: "vouchers", returnFocusTo: trigger.current }); }}>Voucher</button>
       <SignOut />
     </div> : null}
   </div>;

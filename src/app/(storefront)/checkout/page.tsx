@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 };
 export default async function CheckoutPage() {
   const customer = await getCustomer();
-  return <CheckoutPageClient defaults={customer?.complete ? {
+  return <CheckoutPageClient signedIn={Boolean(customer)} defaults={customer?.complete ? {
     name: customer.profile!.full_name!, phone: customer.profile!.phone!,
     address: customer.profile!.address!, email: customer.user.email ?? "",
   } : undefined} />;

@@ -20,6 +20,7 @@ export class RequestError extends Error {
   constructor(
     message: string,
     public status = 400,
+    public code?: string,
   ) {
     super(message);
   }
@@ -224,8 +225,14 @@ export function publicError(error: unknown) {
 export const orderMessages: Record<string, string> = {
   PAYMENT_CONFIGURATION_REQUIRED: "Chuyển khoản VietQR tạm chưa sẵn sàng. Vui lòng chọn COD hoặc liên hệ cửa hàng.",
   ORDER_NOT_PAYABLE: "Đơn hàng không còn chờ chuyển khoản. Hãy kiểm tra lại trạng thái hoặc liên hệ shop.",
-  PRICE_CHANGED:
-    "Giá hoặc phí đã thay đổi. Hãy kiểm tra lại giỏ hàng và tạo phiên thanh toán mới.",
+  PRICE_CHANGED: "Số tiền thanh toán đã thay đổi. Hãy kiểm tra lại trước khi đặt đơn.",
+  INVALID_VOUCHER: "Mã voucher không khả dụng. Hãy chọn mã khác hoặc gỡ mã.",
+  VOUCHER_LOGIN_REQUIRED: "Vui lòng đăng nhập để dùng voucher.",
+  VOUCHER_EXPIRED: "Voucher đã hết hạn. Hãy chọn mã khác hoặc gỡ mã.",
+  VOUCHER_USED: "Tài khoản của bạn đã dùng voucher này.",
+  VOUCHER_MINIMUM: "Tiền hàng chưa đạt giá trị đơn tối thiểu của voucher.",
+  VOUCHER_ZERO_TRANSFER: "Đơn hàng 0 ₫ không cần chuyển khoản. Hãy chọn thanh toán khi nhận hàng.",
+  TOTAL_LIMIT: "Giá trị đơn hàng vượt giới hạn cho phép.",
   INSUFFICIENT_STOCK: "Số lượng tồn kho không đủ. Giỏ hàng vẫn được giữ.",
   IDEMPOTENCY_PAYLOAD_CHANGED:
     "Phiên này đã được gửi với nội dung khác. Vui lòng tạo phiên thanh toán mới.",
@@ -250,6 +257,7 @@ export function rpcError(message: string, code?: string) {
     key
       ? orderMessages[key]
       : "Không thể xử lý yêu cầu. Vui lòng kiểm tra thông tin và thử lại.",
-    409,
+    key === "VOUCHER_LOGIN_REQUIRED" ? 401 : 409,
+    key,
   );
 }
