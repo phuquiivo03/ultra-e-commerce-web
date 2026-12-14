@@ -6,7 +6,7 @@ import { KnowledgeTree, type KnowledgeEntry } from "./knowledge-tree";
 import styles from "./knowledge.module.css";
 
 export const metadata: Metadata = {
-  title: "Góc kiến thức | VOLT Store",
+  title: "Góc kiến thức | Mạch Mở",
   description: "Thư viện tài liệu Điện–Điện tử TDTU theo cây thư mục.",
 };
 
@@ -47,11 +47,11 @@ export default function KnowledgePage() {
         />
 
         <header className={styles.intro}>
-          <div className={styles.introIcon} aria-hidden="true">
-            <LibraryBig size={28} />
-          </div>
           <div>
-            <h1>Góc kiến thức</h1>
+            <h1 style={{
+              fontSize: "24px"
+            }
+            }>Góc kiến thức</h1>
             <p>{knowledge.title}</p>
           </div>
         </header>
