@@ -5,6 +5,13 @@ import { createClient } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
 import { publicSupabaseEnv } from "./env";
 import type { DeploymentEnvironment } from "./env";
+export function createPublicSupabase() {
+  const { url, key } = publicSupabaseEnv();
+  return createClient<Database>(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+}
+
 // Request scoped. Never memoize authenticated clients across requests.
 export async function createServerSupabase() {
   const { url, key } = publicSupabaseEnv();

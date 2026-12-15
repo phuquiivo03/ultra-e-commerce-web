@@ -12,6 +12,7 @@ const links = [
   { label: "Sản phẩm", href: "/products" },
   { label: "Tìm linh kiện", href: "/sourcing?source=navigation" },
   { label: "Đề tài theo đồ án", href: "/projects" },
+  { label: "Bài viết", href: "/blog" },
 ];
 
 export function PrimaryNavigation() {
@@ -109,6 +110,7 @@ function PrimaryNavigationContent({ pathname }: { pathname: string }) {
                 (link.href === "/" && pathname === "/") ||
                 (link.href === "/products" &&
                   pathname.startsWith("/products")) ||
+                (link.href === "/blog" && (pathname === "/blog" || pathname.startsWith("/blog/"))) ||
                 (link.href.startsWith("/sourcing") &&
                   pathname.startsWith("/sourcing"))
                   ? "page"

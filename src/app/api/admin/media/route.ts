@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { requirePermission } from "@/lib/auth/authorization";
 import { createPrivilegedSupabase } from "@/lib/supabase/server";
-import { convertImageToWebp } from "@/lib/admin/media-processing";
+import { convertImageToWebp, matchesImageMimeType } from "@/lib/admin/media-processing";
 import { checkOrigin, privateHeaders, publicError, readJson, RequestError } from "@/lib/server/security";
 
 function uuid(value: unknown) { return typeof value === "string" && /^[-a-f0-9]{36}$/i.test(value) ? value : null; }
@@ -78,10 +78,7 @@ export async function POST(request: Request) {
         url = client.storage.from("datasheets").getPublicUrl(path).data.publicUrl;
       } else {
         if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 10 * 1024 * 1024) throw new RequestError("Ảnh phải là JPEG, PNG hoặc WebP và nhỏ hơn 10 MB.");
-        const jpeg = bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-        const png = bytes.length >= 8 && bytes.slice(0, 8).every((value, index) => value === [137, 80, 78, 71, 13, 10, 26, 10][index]);
-        const webp = bytes.length >= 12 && new TextDecoder().decode(bytes.slice(0, 4)) === "RIFF" && new TextDecoder().decode(bytes.slice(8, 12)) === "WEBP";
-        if ((file.type === "image/jpeg" && !jpeg) || (file.type === "image/png" && !png) || (file.type === "image/webp" && !webp)) throw new RequestError("Nội dung tệp không khớp định dạng ảnh.");
+        if (!matchesImageMimeType(bytes, file.type)) throw new RequestError("Nội dung tệp không khớp định dạng ảnh.");
         let webpBytes: Buffer;
         try {
           webpBytes = await convertImageToWebp(bytes);

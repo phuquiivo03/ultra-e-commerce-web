@@ -4,6 +4,8 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useStorefront } from "@/components/storefront-interactions";
 import { Icon } from "@/components/ui/icon";
+import Image from "next/image";
+import { Brand } from "../brand";
 
 export function ShoppingChrome({
   header,
@@ -25,17 +27,7 @@ export function ShoppingChrome({
         <>
           <header className="checkout-header">
             <div className="container">
-              <Link className="brand" href="/">
-                <span className="brand__mark">
-                  <Icon name="cpu" size={25} />
-                </span>
-                <span className="brand__copy">
-                  <strong>
-                    Mạch<span>Ultra</span>
-                  </strong>
-                  <small>LINH KIỆN & ROBOTICS</small>
-                </span>
-              </Link>
+              <Brand />
               <Link href="/cart" className="checkout-back">
                 ← Trở lại giỏ hàng
               </Link>

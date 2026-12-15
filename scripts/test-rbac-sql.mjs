@@ -8,10 +8,10 @@ const env = await cloudEnvironment();
 const db = await connectCloud(env);
 const checks = [];
 const ids = Object.fromEntries(["customer", "admin", "product_manager", "inventory_manager", "category", "product", "variant"].map(name => [name, randomUUID()]));
-const all = ["admin.access", "products.read", "products.create", "products.update", "products.publish", "products.hide", "products.duplicate", "products.delete", "products.pricing.manage", "inventory.manage", "categories.manage", "brands.manage", "specifications.manage", "media.manage", "roles.manage", "vouchers.manage", "orders.read", "orders.confirm", "orders.pack", "orders.ship", "orders.complete", "orders.cancel", "orders.notes.read", "orders.notes.manage", "orders.payment.manage", "orders.activity.read", ...loadLocalTypeScript("src/lib/admin/orders/operations.ts").p1Permissions];
+const all = ["admin.access", "products.read", "products.create", "products.update", "products.publish", "products.hide", "products.duplicate", "products.delete", "products.pricing.manage", "inventory.manage", "categories.manage", "brands.manage", "specifications.manage", "media.manage", "roles.manage", "vouchers.manage", "articles.manage", "orders.read", "orders.confirm", "orders.pack", "orders.ship", "orders.complete", "orders.cancel", "orders.notes.read", "orders.notes.manage", "orders.payment.manage", "orders.activity.read", ...loadLocalTypeScript("src/lib/admin/orders/operations.ts").p1Permissions];
 const matrix = {
   admin: all,
-  product_manager: all.filter(p => !p.startsWith("orders.") && !["products.delete", "products.pricing.manage", "inventory.manage", "roles.manage", "vouchers.manage"].includes(p)),
+  product_manager: all.filter(p => !p.startsWith("orders.") && !["products.delete", "products.pricing.manage", "inventory.manage", "roles.manage", "vouchers.manage", "articles.manage"].includes(p)),
   inventory_manager: ["admin.access", "products.read", "inventory.manage"],
   customer: [],
 };

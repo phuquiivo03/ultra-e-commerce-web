@@ -21,14 +21,14 @@ export type Database = {
                   ]
                 },"articles": {
                   Row: {
-                    "content": string | null,"cover_url": string | null,"created_at": string,"excerpt": string | null,"id": string,"is_published": boolean,"published_at": string | null,"slug": string,"title": string,"type": string
+                    "content": string | null,"content_html": string | null,"cover_url": string | null,"created_at": string,"excerpt": string | null,"id": string,"is_published": boolean,"published_at": string | null,"slug": string,"title": string,"type": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "content"?: string | null,"cover_url"?: string | null,"created_at"?: string,"excerpt"?: string | null,"id"?: string,"is_published"?: boolean,"published_at"?: string | null,"slug": string,"title": string,"type": string
+                    "content"?: string | null,"content_html"?: string | null,"cover_url"?: string | null,"created_at"?: string,"excerpt"?: string | null,"id"?: string,"is_published"?: boolean,"published_at"?: string | null,"slug": string,"title": string,"type": string,"updated_at"?: string
                   }
                   Update: {
-                    "content"?: string | null,"cover_url"?: string | null,"created_at"?: string,"excerpt"?: string | null,"id"?: string,"is_published"?: boolean,"published_at"?: string | null,"slug"?: string,"title"?: string,"type"?: string
+                    "content"?: string | null,"content_html"?: string | null,"cover_url"?: string | null,"created_at"?: string,"excerpt"?: string | null,"id"?: string,"is_published"?: boolean,"published_at"?: string | null,"slug"?: string,"title"?: string,"type"?: string,"updated_at"?: string
                   }
                   Relationships: [
 

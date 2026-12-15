@@ -18,7 +18,7 @@ const navigation: Array<{ href: string; label: string; icon: IconName }> = [
   { href: "/admin/spec-definitions", label: "Thông số kỹ thuật", icon: "sliders" },
 ];
 
-const future = ["Tồn kho", "Khách hàng", "Khuyến mãi", "Bài viết", "Cài đặt"];
+const future = ["Tồn kho", "Khách hàng", "Khuyến mãi", "Cài đặt"];
 
 export function AdminShell({ children, name, email, canReadOrders = false, sourcingCount = null, allowedNavigation }: { children: React.ReactNode; name: string; email: string; canReadOrders?: boolean; sourcingCount?: number | null; allowedNavigation?: string[] }) {
   const pathname = usePathname();
@@ -40,6 +40,7 @@ export function AdminShell({ children, name, email, canReadOrders = false, sourc
   const items = canReadOrders ? [...baseNavigation, { href: "/admin/orders", label: "Đơn hàng", icon: "box" as const }] : baseNavigation;
   if (allowedNavigation?.includes("/admin/vouchers")) items.push({ href: "/admin/vouchers", label: "Voucher", icon: "credit-card" });
   if (allowedNavigation?.includes("/admin/sourcing")) items.push({ href: "/admin/sourcing", label: "Yêu cầu tìm linh kiện", icon: "cpu" });
+  if (allowedNavigation?.includes("/admin/articles")) items.push({ href: "/admin/articles", label: "Bài viết", icon: "book-open" });
   const current = items.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
   const prefetchOnIntent = (href: string) => {
     if (prefetchTimer.current !== null) window.clearTimeout(prefetchTimer.current);

@@ -1,8 +1,7 @@
 import "server-only";
 import { cache } from "react";
-import { createClient } from "@supabase/supabase-js";
-import type { Database, Json } from "@/lib/supabase/database.types";
-import { publicSupabaseEnv } from "@/lib/supabase/env";
+import { createPublicSupabase } from "@/lib/supabase/server";
+import type { Json } from "@/lib/supabase/database.types";
 import { categoryDto, catalogDto, detailDto, type CatalogRow } from "./dto";
 import type {
   CatalogCategory,
@@ -12,13 +11,6 @@ import type {
 import { parseCatalogSearch } from "@/lib/catalog";
 import { priceRanges } from "@/data/catalog/mock-filter-config";
 import { discountedPrice } from "@/lib/product-discount";
-// Public clients never receive user cookies or privileged credentials; no private shared caches.
-function publicClient() {
-  const { url, key } = publicSupabaseEnv();
-  return createClient<Database>(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-}
 export const catalogSelect =
   "id,slug,sku,name,tags,discount_percent,mpn,category_id,specs,short_spec,description,is_genuine,data_verified,catalog_content,selling_unit,package_contents,technical_warnings,created_at,sold_count,datasheet_url,brand:brands!products_brand_id_fkey(id,name),category:categories!products_category_id_fkey(id,slug,name,ui_metadata),variants:product_variants!product_variants_product_id_fkey(id,name,sku,price,compare_at_price,stock,is_default,is_active,min_order_qty,quantity_step,attributes,specs,mpn,catalog_content),images:product_images!product_images_product_id_fkey(id,url,alt_text,variant_id,image_type,sort_order)" as const;
 function databaseError(error: { message: string } | null) {
@@ -28,7 +20,7 @@ function databaseError(error: { message: string } | null) {
     });
 }
 export const getCategories = cache(async () => {
-  const { data, error } = await publicClient()
+  const { data, error } = await createPublicSupabase()
     .from("categories")
     .select("id,slug,name,description,parent_id,ui_metadata")
     .order("sort_order")
@@ -97,7 +89,7 @@ const search = async (category: string | null, state: CatalogState) => {
   const ranges = priceRanges
     .filter((r) => state.filters.selected.price?.includes(r.value))
     .map((r) => ({ min: r.min, max: Number.isFinite(r.max) ? r.max : null }));
-  const { data, error } = await publicClient().rpc("catalog_search", {
+  const { data, error } = await createPublicSupabase().rpc("catalog_search", {
     p_category: category ?? undefined,
     p_filters: { ...state.filters, selected, ranges } as Json,
     p_query: state.query,
@@ -142,7 +134,7 @@ export async function loadHomeShelves(
   };
 }
 async function getCatalogFilterSpecs() {
-  const { data, error } = await publicClient()
+  const { data, error } = await createPublicSupabase()
     .from("spec_definitions")
     .select("key,label,is_filterable,category_id,unit");
   databaseError(error);
@@ -226,7 +218,7 @@ export async function loadCatalog(
 export async function getCatalogByIds(ids: string[]) {
   if (!ids.length) return [];
   if (ids.length > 100) throw new Error("Catalog batch too large");
-  const { data, error } = await publicClient()
+  const { data, error } = await createPublicSupabase()
     .from("products")
     .select(catalogSelect)
     .in("id", ids);
@@ -236,7 +228,7 @@ export async function getCatalogByIds(ids: string[]) {
   return ids.flatMap((id) => (map.get(id) ? [map.get(id)!] : []));
 }
 export const getDetail = cache(async (slug: string) => {
-  const client = publicClient();
+  const client = createPublicSupabase();
   const { data, error } = await client
     .from("products")
     .select(catalogSelect)
@@ -332,7 +324,7 @@ export const getDetail = cache(async (slug: string) => {
   return { product: detail, related, category: cat, categories };
 });
 export async function resolveVariants(ids: string[]) {
-  const client = publicClient();
+  const client = createPublicSupabase();
   if (ids.length > 100 || ids.some((id) => !/^[-a-f0-9]{36}$/i.test(id)))
     throw new Error("Invalid variant references");
   const { data, error } = await client

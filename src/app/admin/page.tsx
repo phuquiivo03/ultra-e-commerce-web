@@ -6,5 +6,6 @@ export default async function AdminPage() {
   if (await hasPermission("products.read")) redirect("/admin/products");
   if (await hasPermission("orders.read")) redirect("/admin/orders");
   if (await hasPermission("vouchers.manage")) redirect("/admin/vouchers");
+  if (await hasPermission("articles.manage")) redirect("/admin/articles");
   redirect("/admin/access-denied");
 }
