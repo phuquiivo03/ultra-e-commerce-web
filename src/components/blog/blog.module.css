@@ -150,8 +150,15 @@
   min-width: 0;
   overflow: hidden;
   aspect-ratio: 16 / 9;
+}
+
+
+.cardCover
+{
+  
   background: var(--info-surface);
 }
+
 
 .cardCover img {
   object-fit: cover;
@@ -330,7 +337,6 @@
   width: min(100%, 1000px);
   max-height: 540px;
   margin: 0 auto clamp(26px, 5vw, 55px);
-  border: 1px solid var(--border);
   border-radius: 12px;
 }
 
