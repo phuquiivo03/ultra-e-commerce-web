@@ -1,5 +1,4 @@
 .navigation {
-  position: relative;
   display: flex;
   flex: 1;
   min-width: 0;
@@ -24,8 +23,9 @@
 .panel {
   position: absolute;
   z-index: 11;
-  inset: 100% 0 auto auto;
+  inset: 100% 0 auto;
   width: min(660px, 100%);
+  margin-inline: auto;
   max-height: calc(100dvh - var(--site-header-height) - 16px);
   overflow-y: auto;
   border: 1px solid var(--border);
@@ -82,6 +82,10 @@
 }
 
 @media (max-width: 767px) {
+  .navigation {
+    position: relative;
+  }
+
   .panel {
     inset-inline: 16px;
     width: auto;

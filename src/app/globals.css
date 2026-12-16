@@ -352,6 +352,7 @@ summary:focus-visible {
   background: var(--background);
 }
 .main-navigation__inner {
+  position: relative;
   display: flex;
   min-height: 46px;
   align-items: stretch;
