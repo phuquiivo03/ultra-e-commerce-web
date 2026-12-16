@@ -5,7 +5,7 @@ export function PaymentInstructions({
   compact?: boolean;
 }) {
   const steps = compact
-    ? ["Quét mã QR.", "Chuyển khoản.", "Gửi ảnh qua Zalo."]
+    ? ["Quét mã QR.", "Chuyển khoản.", "Bộ phận kỹ thuật kiểm tra và xác nhận"]
     : [
         "Mở ứng dụng ngân hàng và quét mã QR.",
         "Kiểm tra người nhận, số tiền và nội dung chuyển khoản.",

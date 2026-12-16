@@ -72,7 +72,7 @@ export function orderConfirmationEmail(
 
   const paymentDescription = isCOD
     ? `Bạn sẽ thanh toán ${currency.format(order.total)} khi nhận hàng.`
-    : "Đang chờ thanh toán hoặc shop xác nhận thanh toán. Vui lòng mở trang thanh toán của đơn hàng, chuyển khoản đúng thông tin và gửi ảnh qua Zalo. Đơn hàng sẽ được xử lý sau khi shop kiểm tra giao dịch thực nhận.";
+    : "Đang chờ thanh toán hoặc shop xác nhận thanh toán. Vui lòng mở trang thanh toán của đơn hàng, chuyển khoản đúng thông tin. Đơn hàng sẽ được xử lý sau khi shop kiểm tra giao dịch thực nhận.";
 
   const totalQuantity = order.items.reduce(
     (sum, item) => sum + item.quantity,
