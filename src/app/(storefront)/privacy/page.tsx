@@ -1,3 +1,4 @@
+import { ZaloSupportLink } from "@/components/zalo-support-link";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalDocument } from "@/components/legal-document";
@@ -87,7 +88,7 @@ export default function PrivacyPage() {
           content: (
             <p>
               Để hỏi về dữ liệu cá nhân hoặc gửi yêu cầu thực hiện quyền, hãy liên hệ{" "}
-              {zalo ? <a href={zalo}>VOLT Store qua Zalo</a> : "VOLT Store qua kênh hỗ trợ đã dùng để trao đổi về đơn hàng hoặc yêu cầu tìm linh kiện"}.
+              {zalo ? <ZaloSupportLink href={zalo}>VOLT Store qua Zalo</ZaloSupportLink> : "VOLT Store qua kênh hỗ trợ đã dùng để trao đổi về đơn hàng hoặc yêu cầu tìm linh kiện"}.
             </p>
           ),
         },

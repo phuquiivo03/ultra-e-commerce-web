@@ -4,16 +4,19 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useStorefront } from "@/components/storefront-interactions";
 import { Icon } from "@/components/ui/icon";
+import { ZaloSupportLink } from "@/components/zalo-support-link";
 import Image from "next/image";
 import { Brand } from "../brand";
 
 export function ShoppingChrome({
   header,
   footer,
+  zaloUrl,
   children,
 }: {
   header: ReactNode;
   footer: ReactNode;
+  zaloUrl: string | null;
   children: ReactNode;
 }) {
   const {fixture}=useStorefront();
@@ -31,9 +34,12 @@ export function ShoppingChrome({
               <Link href="/cart" className="checkout-back">
                 ← Trở lại giỏ hàng
               </Link>
-              <a className="checkout-support" href="tel:02866704455">
-                <Icon name="headphones" size={18} /> Hỗ trợ: 0868686868
-              </a>
+              {zaloUrl ? (
+                <ZaloSupportLink className="checkout-support" href={zaloUrl}>
+                  <Image src="/zalo-icon.png" alt="" width={26} height={26} />
+                  <strong>Liên hệ qua Zalo</strong>
+                </ZaloSupportLink>
+              ) : null}
             </div>
           </header>
           <nav

@@ -1,3 +1,4 @@
+import { ZaloSupportLink } from "@/components/zalo-support-link";
 import { Icon } from "@/components/ui/icon";
 import { shopZaloUrl } from "@/lib/server/support-contact";
 import Image from "next/image";
@@ -42,7 +43,7 @@ export function SiteFooter() {
         {zalo && (
           <div className="footer-links">
             <h2>Thông tin liên hệ</h2>
-            <a href={zalo}>Zalo hỗ trợ</a>
+            <ZaloSupportLink href={zalo}>Zalo hỗ trợ</ZaloSupportLink>
           </div>
         )}
         {/* <div className="site-footer__social">

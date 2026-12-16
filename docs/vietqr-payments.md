@@ -5,12 +5,12 @@
 
 ## Phạm vi và kết quả kiểm tra
 
-Checkout dùng `bank_transfer` hiện có. VietQR chỉ tạo mã chuyển khoản; nhân viên kiểm tra khoản ghi có tại ngân hàng trước khi xác nhận. COD, giá theo số lượng, kiểm tra tồn kho, quyền sở hữu đơn, RBAC/RLS và quy trình P0/P1 được giữ nguyên. Không dùng thêm dịch vụ trả phí, Redis, backend riêng, API Zalo hoặc tải ảnh chứng từ lên Supabase.
+Checkout chỉ nhận `bank_transfer` cho đơn mới. Khách và nhân viên vẫn có thể tra cứu, xử lý các đơn COD đã tạo. VietQR chỉ tạo mã chuyển khoản; nhân viên kiểm tra khoản ghi có tại ngân hàng trước khi xác nhận. Giá theo số lượng, kiểm tra tồn kho, quyền sở hữu đơn, RBAC/RLS và quy trình P0/P1 được giữ nguyên. Không dùng thêm dịch vụ trả phí, Redis, backend riêng, API Zalo hoặc tải ảnh chứng từ lên Supabase.
 
 Audit kho mã và Cloud staging ngày 06/12/2026 cho thấy:
 
 - Không có cổng VNPay, khởi tạo giao dịch, return/IPN handler hay bí mật VNPay trong mã nguồn hiện tại. `online` là chức năng mô phỏng cũ; mã nguồn đó được giữ lại nhưng không xuất hiện trong bộ chọn thanh toán.
-- Schema hiện tại cho phép `cod`, `bank_transfer`, `store`; checkout thực tế chỉ nhận hai phương thức đầu. Cloud staging có 10 đơn COD, không có giao dịch VNPay hoặc chuyển khoản đang chờ. Đây là kết quả audit staging, không phải cam kết về môi trường production khác.
+- Trước khi bỏ COD, checkout nhận `cod` và `bank_transfer`. Tại thời điểm audit, Cloud staging có 10 đơn COD, không có giao dịch VNPay hoặc chuyển khoản đang chờ. Đây là kết quả audit staging, không phải cam kết về môi trường production khác.
 - Kho đã có bảng `order_payment_confirmations`, hoạt động đơn hàng, email outbox và kiểm soát hủy/hoàn tồn kho. Không có Notification Center dùng được; báo cáo chuyển khoản xuất hiện trong lịch sử và bộ lọc Admin.
 - Kho không có bộ tạo VietQR nội bộ. Quick Link được chọn vì không cần khóa API hoặc hạ tầng mới; `sharp` đã có sẵn để chuyển ảnh sang PNG.
 - Coupon và hóa đơn điện tử chưa được bật trong checkout thực tế; RPC vẫn từ chối các tính năng này. Không thêm dữ liệu giả hoặc cơ chế giảm giá song song.
@@ -28,13 +28,13 @@ Audit kho mã và Cloud staging ngày 06/12/2026 cho thấy:
 | `ZALO_SUPPORT_URL` | Địa chỉ chính thức dạng `https://zalo.me/<identifier>`, 3–100 ký tự chữ/số/`_`/`-`, không query/fragment |
 | `PAYMENT_REVIEW_AFTER_HOURS` | Tùy chọn, số nguyên 1–8760: ngưỡng đưa đơn vào danh sách cần rà soát, **không** tự hủy |
 
-`.env.example` để trống tên chủ tài khoản và Zalo để tránh điền thông tin phỏng đoán. Khi triển khai thay đổi này, chuyển URL đang dùng từ `PAYMENT_ZALO_URL` sang `ZALO_SUPPORT_URL` trong cấu hình môi trường. Shop vẫn cần đối chiếu tên đăng ký và liên hệ chính thức. Các tệp `.env` và `.env.local` thật không được agent sửa. Thiếu/sai một trường nhận tiền hoặc Zalo sẽ vô hiệu hóa lựa chọn VietQR; RPC cũng từ chối tạo mới với `PAYMENT_CONFIGURATION_REQUIRED`. COD vẫn hoạt động. DTO checkout chỉ trả danh sách phương thức và thông báo vận hành.
+`.env.example` để trống tên chủ tài khoản và Zalo để tránh điền thông tin phỏng đoán. Khi triển khai thay đổi này, chuyển URL đang dùng từ `PAYMENT_ZALO_URL` sang `ZALO_SUPPORT_URL` trong cấu hình môi trường. Shop vẫn cần đối chiếu tên đăng ký và liên hệ chính thức. Các tệp `.env` và `.env.local` thật không được agent sửa. Thiếu/sai một trường nhận tiền hoặc Zalo sẽ tạm dừng đặt hàng; RPC cũng từ chối tạo mới với `PAYMENT_CONFIGURATION_REQUIRED`. DTO checkout chỉ trả danh sách phương thức và thông báo vận hành.
 
 Cấu hình phải được xác minh với chủ shop và triển khai sau migration. Thay đổi tài khoản/Zalo chỉ áp dụng cho đơn mới; đơn đang chờ dùng bản chụp đã lưu. Không cập nhật hàng loạt bản chụp của đơn cũ.
 
 ## Luồng khách hàng
 
-1. Chọn COD hoặc “Chuyển khoản ngân hàng (VietQR)”. VietQR có hướng dẫn ba bước, lưu ý xác minh thủ công và nút “Đặt hàng & nhận mã QR”. Khi chưa cấu hình, phương thức hiển thị trạng thái không khả dụng.
+1. Checkout hiển thị “Chuyển khoản ngân hàng (VietQR)”, hướng dẫn chuyển khoản và nút “Đặt hàng & nhận mã QR”. Khách được hướng dẫn liên hệ cửa hàng nếu VietQR chưa khả dụng hoặc tổng đơn là 0 ₫.
 2. RPC checkout hiện tại kiểm tra biến thể, giá bậc, tổng tiền và phí giao hàng; tạo đơn và trừ tồn kho một lần trong giao dịch. Không tin tổng tiền/tài khoản gửi từ trình duyệt. Phát lại cùng yêu cầu dùng lại đơn cũ, kể cả khi cấu hình ngân hàng thay đổi hoặc tạm thiếu.
 3. `/checkout/payment/[orderId]` tra cứu đơn đã lưu bằng tài khoản chủ đơn, cookie khách ký số hoặc mã bảo mật. Mã đơn/nội dung chuyển khoản không phải thông tin xác thực. Người dùng ở thiết bị khác có thể nhập mã bảo mật trong trang tra cứu; proof được giữ trong context khi chuyển sang trang thanh toán, không đưa vào URL.
 4. Trang thanh toán hiển thị trạng thái, tổng tiền chính xác, ảnh VietQR, thông tin nhận tiền, từng nút sao chép, lưu PNG, hướng dẫn bốn bước và liên hệ Zalo. Người dùng tự gửi ảnh; nội dung sao chép chứa mã đơn, số tiền, nội dung chuyển khoản, không chứa thông tin cá nhân hoặc proof.

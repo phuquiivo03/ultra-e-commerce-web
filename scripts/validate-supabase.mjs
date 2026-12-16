@@ -138,7 +138,7 @@ try {
       response.url() === base + "/api/checkout" &&
       response.request().method() === "POST",
   );
-  await page.getByRole("button", { name: "Đặt hàng", exact: true }).click();
+  await page.getByRole("button", { name: "Đặt hàng & nhận mã QR", exact: true }).click();
   const checkoutResponse = await responsePromise;
   const submitted = checkoutResponse.request().postDataJSON();
   const accepted = await checkoutResponse.json();
@@ -147,7 +147,8 @@ try {
   assert.equal(accepted.order.paymentStatus, "pending");
   assert.ok(accepted.accessProof?.length >= 43);
   assert.ok(!("phone" in accepted.order));
-  await page.waitForURL("**/checkout/success/*");
+  await page.waitForURL("**/checkout/payment/*");
+  await page.goto(`${base}/checkout/success/${accepted.order.code}`);
   await page.getByRole("heading", { name: "Đặt hàng thành công!" }).waitFor();
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.getByRole("button", { name: "Sao chép mã đơn hàng" }).click();
@@ -175,7 +176,7 @@ try {
   ])
     assert.ok(!serialized.includes(privateValue));
   checks.push(
-    "real browser COD checkout; Buy Now preservation; no sensitive persistence",
+    "real browser VietQR checkout; Buy Now preservation; no sensitive persistence",
   );
   const repeat = await post("/api/checkout", submitted);
   assert.equal(repeat.status(), 200);

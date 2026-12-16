@@ -575,6 +575,12 @@
   gap: 8px;
   font-size: var(--font-size-medium);
 }
+.checkout-support {
+  min-height: 44px;
+}
+.checkout-support img {
+  flex: none;
+}
 .checkout-progress {
   display: flex;
   justify-content: center;
@@ -680,6 +686,8 @@
   align-items: center;
   border: 1px solid var(--border);
   border-radius: 4px;
+}
+label.checkout-option {
   cursor: pointer;
 }
 .checkout-option > input,
@@ -1023,9 +1031,6 @@
   .checkout-header > div {
     gap: 18px;
   }
-  .checkout-support {
-    display: none;
-  }
   .checkout-summary {
     max-width: none;
   }
@@ -1083,7 +1088,11 @@
     font-size: var(--font-size-large);
   }
   .checkout-header > div {
+    gap: 8px;
     min-height: 76px;
+  }
+  .checkout-support {
+    font-size: var(--font-size-small);
   }
   .checkout-header .brand__mark {
     width: 34px;

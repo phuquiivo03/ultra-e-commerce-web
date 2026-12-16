@@ -1,3 +1,4 @@
+import { ZaloSupportLink } from "@/components/zalo-support-link";
 import Image from "next/image";
 import { HeaderActions } from "@/components/storefront-interactions";
 import { CategoryNavigation } from "@/components/category-navigation";
@@ -35,7 +36,7 @@ export async function SiteHeader() {
           <HeaderSearch />
 
           {zalo ? (
-            <a className="masthead__contact" href={zalo}>
+            <ZaloSupportLink className="masthead__contact" href={zalo}>
               <span className="masthead__contact-icon">
                 <Image src="/zalo-icon.png" alt="" width={26} height={26} />
               </span>
@@ -43,7 +44,7 @@ export async function SiteHeader() {
                 <small>Cần tư vấn kỹ thuật?</small>
                 <strong>Liên hệ qua Zalo</strong>
               </span>
-            </a>
+            </ZaloSupportLink>
           ) : (
             <span className="masthead__contact" aria-hidden="true" />
           )}

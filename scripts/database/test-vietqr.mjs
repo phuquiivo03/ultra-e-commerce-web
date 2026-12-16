@@ -75,10 +75,9 @@ export async function runVietQrChecks(h) {
       client,
     );
   await check(
-    "VietQR: COD works without bank config; online/VNPay and missing config fail closed",
+    "VietQR: COD, online/VNPay and missing bank config are rejected",
     async () => {
-      assert.equal((await create(input("cod"), null)).paymentMethod, "cod");
-      for (const method of ["vnpay", "online"])
+      for (const method of ["cod", "vnpay", "online"])
         await denied(() => create(input(method)), /PAYMENT_METHOD_UNSUPPORTED/);
       for (const config of [
         null,

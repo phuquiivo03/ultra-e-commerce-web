@@ -9,11 +9,7 @@ import { VoucherList, vouchersQueryKey } from "./voucher-list";
 import { useRouter } from "nextjs-toploader/app";
 import { useStorefront } from "@/components/storefront-interactions";
 import { Icon } from "@/components/ui/icon";
-import {
-  paymentMethods,
-  shippingMethods as fixtureShippingMethods,
-  type PaymentMethod,
-} from "@/data/shopping/config";
+import { shippingMethods as fixtureShippingMethods } from "@/data/shopping/config";
 import {
   checkoutTotals,
   couponResult,
@@ -116,7 +112,7 @@ export function CheckoutPageClient({
   } = useStorefront();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [enabledPayments, setEnabledPayments] = useState<string[]>(["cod"]);
+  const [bankTransferAvailable, setBankTransferAvailable] = useState(fixture);
   const [bankTransferError, setBankTransferError] = useState<string | null>(
     null,
   );
@@ -132,7 +128,6 @@ export function CheckoutPageClient({
   const locations = useShippingLocations(fields.city);
   const { provinces, province: location, wards } = locations;
   const [shipping, setShipping] = useState("");
-  const [payment, setPayment] = useState<PaymentMethod>("cod");
   const [couponDraft, setCouponDraft] = useState("");
   const [voucherOpen, setVoucherOpen] = useState(false);
   const [coupon, setCoupon] = useState("");
@@ -145,7 +140,7 @@ export function CheckoutPageClient({
       .then((data) => {
         if (active) {
           setLiveShipping(data.shippingMethods);
-          setEnabledPayments(data.paymentMethods);
+          setBankTransferAvailable(data.paymentMethods.includes("bank_transfer"));
           setBankTransferError(data.bankTransferError);
           setTestContext(data.test);
           setContextReady(true);
@@ -194,8 +189,8 @@ export function CheckoutPageClient({
   });
   const totals = quote.data?.quote ?? checkoutTotals(items, method?.fee ?? 0, fixture ? coupon : "");
   const couponError = fixture ? couponResult(coupon, totals.subtotal).error : "";
-  const noTransfer = !fixture && method && quote.data?.quote.total === 0;
-  const activePayment = noTransfer ? "cod" : payment;
+  const zeroTotal = !fixture && Boolean(method) && quote.data?.quote.total === 0;
+  const paymentUnavailable = !bankTransferAvailable || zeroTotal;
 
   function selectVoucher(value: string) {
     const code = normalizeVoucherCode(value);
@@ -259,7 +254,7 @@ export function CheckoutPageClient({
   );
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (lock.current || !checkoutSession) return;
+    if (lock.current || !checkoutSession || paymentUnavailable) return;
     const validation = validateCheckout(fields);
     if (fields.city && !location) validation.city = "Chọn tỉnh / thành phố.";
     if (fields.ward && !wards.some((ward) => ward.name === fields.ward))
@@ -299,7 +294,7 @@ export function CheckoutPageClient({
           session,
           fields: recipient,
           shippingId: method.id,
-          paymentMethod: activePayment,
+          paymentMethod: "bank_transfer",
           expectedTotal: totals.total,
           coupon: coupon || undefined,
         });
@@ -319,11 +314,7 @@ export function CheckoutPageClient({
         } catch {
           // The order is already committed; storage is only a one-time UI hint.
         }
-        router.push(
-          activePayment === "cod"
-            ? `/checkout/success/${result.order.code}`
-            : `/checkout/payment/${result.order.code}`,
-        );
+        router.push(`/checkout/payment/${result.order.code}`);
         return;
       }
       const { submitMockOrder } = await import("@/lib/mock-shopping-service");
@@ -331,17 +322,13 @@ export function CheckoutPageClient({
         session,
         fields: recipient,
         shippingId: method.id,
-        paymentMethod: payment,
+        paymentMethod: "bank_transfer",
         coupon,
         orders,
         simulateFailure,
       });
       finishCheckout(order, session);
-      router.push(
-        payment === "cod"
-          ? `/checkout/success/${order.id}`
-          : `/checkout/payment/${order.id}`,
-      );
+      router.push(`/checkout/payment/${order.id}`);
     } catch (error) {
       if (error instanceof CheckoutRequestError && error.code &&
         (error.code === "PRICE_CHANGED" || error.code === "INVALID_VOUCHER" || error.code.startsWith("VOUCHER_") ||
@@ -523,44 +510,22 @@ export function CheckoutPageClient({
             <h2 id="payment-title">
               <span>3</span> Phương thức thanh toán
             </h2>
-            <fieldset className="checkout-options">
-              <legend className="visually-hidden">
-                Chọn phương thức thanh toán
-              </legend>
-              {paymentMethods
-                .filter((item) => item.id !== "online")
-                .map((item) => (
-                  <label
-                    key={item.id}
-                    className={`checkout-option${activePayment === item.id ? " is-selected" : ""}`}
-                  >
-                    <input
-                      type="radio"
-                      name="payment"
-                      value={item.id}
-                      checked={activePayment === item.id}
-                      disabled={!fixture && (!enabledPayments.includes(item.id) || (Boolean(noTransfer) && item.id === "bank_transfer"))}
-                      onChange={() => setPayment(item.id)}
-                    />
-                    <Icon
-                      name={item.id === "cod" ? "box" : "credit-card"}
-                      size={21}
-                    />
-                    <span>
-                      <strong>{item.name}</strong>
-                      <small>
-                        {fixture
-                          ? item.description
-                          : item.id === "cod"
-                            ? "Thanh toán khi nhận hàng."
-                            : noTransfer ? "Đơn hàng 0 ₫ không cần chuyển khoản." : (bankTransferError ??
-                              "Quét mã QR bằng ứng dụng ngân hàng, chuyển khoản và gửi ảnh giao dịch qua Zalo để VOLT Store xác nhận.")}
-                      </small>
-                    </span>
-                  </label>
-                ))}
-            </fieldset>
-            {activePayment === "bank_transfer" ? (
+            <div className="checkout-options">
+              <div className={`checkout-option${paymentUnavailable ? "" : " is-selected"}`}>
+                <Icon name="credit-card" size={21} />
+                <span>
+                  <strong>Chuyển khoản ngân hàng (VietQR)</strong>
+                  <small>
+                    {zeroTotal
+                      ? "Đơn hàng 0 ₫ không cần chuyển khoản. Vui lòng liên hệ cửa hàng để đặt hàng."
+                      : bankTransferError ?? (fixture
+                        ? "Xem hướng dẫn chuyển khoản minh họa sau khi đặt hàng."
+                        : "Quét mã QR bằng ứng dụng ngân hàng, chuyển khoản và gửi ảnh giao dịch qua Zalo để VOLT Store xác nhận.")}
+                  </small>
+                </span>
+              </div>
+            </div>
+            {!paymentUnavailable && (
               <>
                 <PaymentInstructions compact />
                 <p className="shopping-muted">
@@ -568,19 +533,9 @@ export function CheckoutPageClient({
                   toán.
                 </p>
               </>
-            ) : null}
+            )}
           </section>
           <section className="shopping-card checkout-section">
-            <label className="checkout-invoice">
-              <input
-                type="checkbox"
-                disabled={!fixture}
-                checked={fields.invoice}
-                onChange={(event) => change("invoice", event.target.checked)}
-              />{" "}
-              Tôi cần xuất hóa đơn VAT{" "}
-              {!fixture ? "(chưa hỗ trợ trực tuyến)" : ""}
-            </label>
             {fields.invoice ? (
               <>
                 <p className="shopping-muted">
@@ -775,7 +730,7 @@ export function CheckoutPageClient({
           </p>
           <button
             className="button button--primary checkout-submit"
-            disabled={!contextReady || submitting || Boolean(stockError) ||
+            disabled={!contextReady || paymentUnavailable || submitting || Boolean(stockError) ||
               (!fixture && (!quote.data || quote.isError || quote.isFetching))}
             type="submit"
           >
@@ -783,13 +738,9 @@ export function CheckoutPageClient({
               ? fixture
                 ? "Đang tạo đơn mô phỏng…"
                 : "Đang xác nhận đơn hàng…"
-              : activePayment === "cod"
-                ? "Đặt hàng"
-                : activePayment === "bank_transfer"
-                  ? fixture
-                    ? "Đặt hàng và xem QR mẫu"
-                    : "Đặt hàng & nhận mã QR"
-                  : "Tiếp tục thanh toán"}
+              : fixture
+                ? "Đặt hàng và xem QR mẫu"
+                : "Đặt hàng & nhận mã QR"}
             <Icon name="arrow-right" size={17} />
           </button>
           <p className="shopping-muted">

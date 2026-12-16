@@ -100,7 +100,7 @@ export function submitOrder(input: {
   session: CheckoutSession;
   fields: CheckoutFields;
   shippingId: string;
-  paymentMethod: string;
+  paymentMethod: "bank_transfer";
   expectedTotal: number;
   coupon?: string;
 }) {

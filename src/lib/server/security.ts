@@ -223,7 +223,7 @@ export function publicError(error: unknown) {
   };
 }
 export const orderMessages: Record<string, string> = {
-  PAYMENT_CONFIGURATION_REQUIRED: "Chuyển khoản VietQR tạm chưa sẵn sàng. Vui lòng chọn COD hoặc liên hệ cửa hàng.",
+  PAYMENT_CONFIGURATION_REQUIRED: "Chuyển khoản VietQR tạm chưa sẵn sàng. Vui lòng liên hệ cửa hàng.",
   ORDER_NOT_PAYABLE: "Đơn hàng không còn chờ chuyển khoản. Hãy kiểm tra lại trạng thái hoặc liên hệ shop.",
   PRICE_CHANGED: "Số tiền thanh toán đã thay đổi. Hãy kiểm tra lại trước khi đặt đơn.",
   INVALID_VOUCHER: "Mã voucher không khả dụng. Hãy chọn mã khác hoặc gỡ mã.",
@@ -231,7 +231,7 @@ export const orderMessages: Record<string, string> = {
   VOUCHER_EXPIRED: "Voucher đã hết hạn. Hãy chọn mã khác hoặc gỡ mã.",
   VOUCHER_USED: "Tài khoản của bạn đã dùng voucher này.",
   VOUCHER_MINIMUM: "Tiền hàng chưa đạt giá trị đơn tối thiểu của voucher.",
-  VOUCHER_ZERO_TRANSFER: "Đơn hàng 0 ₫ không cần chuyển khoản. Hãy chọn thanh toán khi nhận hàng.",
+  VOUCHER_ZERO_TRANSFER: "Đơn hàng 0 ₫ không cần chuyển khoản. Vui lòng liên hệ cửa hàng để đặt hàng.",
   TOTAL_LIMIT: "Giá trị đơn hàng vượt giới hạn cho phép.",
   INSUFFICIENT_STOCK: "Số lượng tồn kho không đủ. Giỏ hàng vẫn được giữ.",
   IDEMPOTENCY_PAYLOAD_CHANGED:

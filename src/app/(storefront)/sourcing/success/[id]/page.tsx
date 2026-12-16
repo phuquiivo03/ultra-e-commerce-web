@@ -1,3 +1,4 @@
+import { ZaloSupportLink } from "@/components/zalo-support-link";
 import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
 import { CopyButton } from "@/components/product-detail/copy-button";
@@ -89,9 +90,9 @@ export default async function SourcingSuccess({
           đăng nhập khi gửi. Hãy lưu mã yêu cầu để trao đổi với VOLT Store.
         </p>
         {zalo ? (
-          <a className="text-link" href={zalo} target="_blank" rel="noreferrer">
+          <ZaloSupportLink className="text-link" href={zalo} target="_blank" rel="noreferrer">
             Liên hệ VOLT Store <Icon name="arrow-up-right" size={15} />
-          </a>
+          </ZaloSupportLink>
         ) : null}
       </div>
     </main>

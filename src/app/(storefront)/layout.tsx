@@ -3,6 +3,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ShoppingChrome } from "@/components/shopping/shopping-chrome";
 import { GrandOpeningWelcome } from "@/components/grand-opening/grand-opening-welcome";
+import { shopZaloUrl } from "@/lib/server/support-contact";
 
 export default function StorefrontLayout({
   children,
@@ -10,7 +11,11 @@ export default function StorefrontLayout({
   children: React.ReactNode;
 }) {
   return (
-    <ShoppingChrome header={<SiteHeader />} footer={<SiteFooter />}>
+    <ShoppingChrome
+      header={<SiteHeader />}
+      footer={<SiteFooter />}
+      zaloUrl={shopZaloUrl()}
+    >
       {children}
       <GrandOpeningWelcome />
     </ShoppingChrome>

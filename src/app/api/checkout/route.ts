@@ -35,7 +35,7 @@ export async function POST(request: Request) {
       !/^[a-f0-9-]{36}$/i.test(body.idempotencyKey)
     )
       throw new RequestError("Mã phiên không hợp lệ.");
-    if (body.paymentMethod !== "cod" && body.paymentMethod !== "bank_transfer")
+    if (body.paymentMethod !== "bank_transfer")
       throw new RequestError("Phương thức thanh toán chưa được hỗ trợ.");
     if (!paymentPolicy[body.paymentMethod]) throw new RequestError("Phương thức thanh toán tạm ngưng.", 503);
     const proof =

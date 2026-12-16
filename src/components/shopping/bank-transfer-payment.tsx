@@ -1,4 +1,5 @@
 "use client";
+import { ZaloSupportLink } from "@/components/zalo-support-link";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
@@ -310,14 +311,14 @@ export function BankTransferPayment({
       )}
       {bank && !paid ? (
         <div className="vietqr-actions">
-          <a
+          <ZaloSupportLink
             className="button button--primary"
             href={bank.zaloUrl}
             target="_blank"
             rel="noopener noreferrer"
           >
             {cancelled ? "Liên hệ shop qua Zalo" : "Gửi xác nhận qua Zalo"}
-          </a>
+          </ZaloSupportLink>
           {!cancelled ? (
             <button
               className="button shopping-outline"

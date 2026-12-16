@@ -233,22 +233,24 @@ try {
       paymentMethod: index === 1 ? "bank_transfer" : "cod",
       expectedTotal: 27000,
     };
-    const o = (
-      await db.query(
-        "select public.create_order($1::jsonb,null,$2,$2,true,$3::jsonb) result",
-        [
-          JSON.stringify(request),
-          scope,
-          JSON.stringify({
+    const params = [JSON.stringify(request), scope];
+    // Seed historical COD for the admin fulfillment scenario.
+    const placement = request.paymentMethod === "cod"
+      ? await db.query(
+          "select private.create_order_before_vietqr($1::jsonb,null,$2,$2,true) result",
+          params,
+        )
+      : await db.query(
+          "select public.create_order($1::jsonb,null,$2,$2,true,$3::jsonb) result",
+          [...params, JSON.stringify({
             bankBin: "970418",
             bankName: "BIDV",
             accountNumber: "7110428482",
             accountName: "TEST ACCOUNT ONLY",
             zaloUrl: "https://zalo.me/test-fixture",
-          }),
-        ],
-      )
-    ).rows[0].result;
+          })],
+        );
+    const o = placement.rows[0].result;
     orders.push(o);
     await db.query(
       "update public.orders set created_at=now()-make_interval(secs=>$2::int) where id=$1",

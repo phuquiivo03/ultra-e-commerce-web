@@ -66,11 +66,12 @@ function request(overrides = {}) {
     address: "Test only address",
     note: "",
     shippingMethodId: shipping,
-    paymentMethod: "cod",
+    paymentMethod: "bank_transfer",
     expectedTotal: 27000,
     ...overrides,
   };
 }
+const testBank = { bankBin: "970418", bankName: "BIDV", accountNumber: "7110428482", accountName: "TEST ACCOUNT ONLY", zaloUrl: "https://zalo.me/test-fixture" };
 async function create(
   requestBody,
   actor = null,
@@ -81,8 +82,8 @@ async function create(
 ) {
   return (
     await client.query(
-      "select public.create_order($1::jsonb,$2::uuid,$3,$4,$5) result",
-      [JSON.stringify(requestBody), actor, guest, guestProof, allow],
+      "select public.create_order($1::jsonb,$2::uuid,$3,$4,$5,$6::jsonb) result",
+      [JSON.stringify(requestBody), actor, guest, guestProof, allow, JSON.stringify(testBank)],
     )
   ).rows[0].result;
 }

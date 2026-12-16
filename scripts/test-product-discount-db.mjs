@@ -46,12 +46,13 @@ const saved = async () => (await db.query("select discount_percent,price_from::i
 const search = (filters, sort = "price_asc") => asRole("anon", null, async () => (await db.query(
   "select public.catalog_search($1,$2::jsonb,'',$3,1,12) result", [product.slug, JSON.stringify(filters), sort],
 )).rows[0].result);
+const testBank = { bankBin: "970418", bankName: "BIDV", accountNumber: "7110428482", accountName: "TEST ACCOUNT ONLY", zaloUrl: "https://zalo.me/test-fixture" };
 const checkout = (quantity, expectedTotal, extra = {}) => asRole("service_role", null, async () => (await db.query(
-  "select public.create_order($1::jsonb,null,$2,$2,true,null) result", [JSON.stringify({
+  "select public.create_order($1::jsonb,null,$2,$2,true,$3::jsonb) result", [JSON.stringify({
     idempotencyKey: randomUUID(), items: [{ variantId: variants[0].id, quantity }],
     name: "Người kiểm thử", phone: "0901234567", address: "Địa chỉ kiểm thử", city: "test", ward: "Phường kiểm thử",
-    shippingMethodId: shippingId, paymentMethod: "cod", expectedTotal, ...extra,
-  }), "a".repeat(64)],
+    shippingMethodId: shippingId, paymentMethod: "bank_transfer", expectedTotal, ...extra,
+  }), "a".repeat(64), JSON.stringify(testBank)],
 )).rows[0].result);
 
 const migrationState = async () => (await db.query(`

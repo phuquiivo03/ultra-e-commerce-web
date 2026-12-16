@@ -88,7 +88,7 @@ async function audit(name) {
 }
 try {
   await run(
-    "A: quick add, synchronized quantities, drawer, cart and COD confirmation",
+    "A: quick add, synchronized quantities, drawer, cart and VietQR checkout",
     async () => {
       await reset();
       await quickAdd("demo-esp32-wroom-32e", "esp32-wroom-32e");
@@ -118,11 +118,12 @@ try {
         () => document.activeElement?.id === "gio-hang",
       );
       await checkout();
+      assert.equal(await page.getByText(/Thanh toán khi nhận hàng/).count(), 0);
       await fillCheckout();
-      await page.getByRole("button", { name: "Đặt hàng", exact: true }).click();
-      await page.waitForURL("**/checkout/success/**");
-      assert.match(await page.locator("h1").textContent(), /tiếp nhận/);
-      assert.match(await page.locator("main").textContent(), /Chưa thanh toán/);
+      await page.getByRole("button", { name: "Đặt hàng và xem QR mẫu", exact: true }).click();
+      await page.waitForURL("**/checkout/payment/**");
+      assert.match(await page.locator("h1").textContent(), /Hướng dẫn chuyển khoản/);
+      assert.match(await page.locator("main").textContent(), /Chờ thanh toán/);
       const saved = await page.evaluate(() =>
         JSON.parse(localStorage.getItem("machmo.orders.v1")),
       );
@@ -215,8 +216,8 @@ try {
       await page.locator(".checkout-items li").first().waitFor();
       assert.equal(await page.locator(".checkout-items li").count(), 1);
       await fillCheckout();
-      await page.getByRole("button", { name: "Đặt hàng", exact: true }).click();
-      await page.waitForURL("**/checkout/success/**");
+      await page.getByRole("button", { name: "Đặt hàng và xem QR mẫu", exact: true }).click();
+      await page.waitForURL("**/checkout/payment/**");
       await open("/cart");
       assert.equal(await page.locator(".cart-line").count(), 1);
       assert.match(
@@ -243,8 +244,8 @@ try {
       await page.locator(".checkout-items li").first().waitFor();
       assert.equal(await page.locator(".checkout-items li").count(), 1);
       await fillCheckout();
-      await page.getByRole("button", { name: "Đặt hàng", exact: true }).click();
-      await page.waitForURL("**/checkout/success/**");
+      await page.getByRole("button", { name: "Đặt hàng và xem QR mẫu", exact: true }).click();
+      await page.waitForURL("**/checkout/payment/**");
       assert.equal(
         await page.evaluate(() => localStorage.getItem("machmo.cart.v1")),
         before,
@@ -315,7 +316,7 @@ try {
       await page
         .getByRole("button", { name: "Mô phỏng thành công", exact: true })
         .click();
-      await page.waitForURL("**/checkout/success/**");
+      await page.waitForURL("**/checkout/payment/**");
       const saved = await page.evaluate(() =>
         JSON.parse(localStorage.getItem("machmo.orders.v1")),
       );
@@ -350,12 +351,12 @@ try {
     },
   );
   await run(
-    "Validation, coupons, VAT, shipping failure, submission failure, bank verification and storage privacy",
+    "Validation, coupons, shipping failure, submission failure, bank verification and storage privacy",
     async () => {
       await reset();
       await quickAdd("demo-esp32-wroom-32e", "esp32-wroom-32e");
       await checkout();
-      await page.getByRole("button", { name: "Đặt hàng", exact: true }).click();
+      await page.getByRole("button", { name: "Đặt hàng và xem QR mẫu", exact: true }).click();
       assert.equal(
         await page
           .locator("#checkout-name")
@@ -365,21 +366,12 @@ try {
       await fillCheckout();
       await page.getByLabel("Tỉnh / Thành phố").selectOption("4");
       await page.getByLabel("Phường / Xã").selectOption({ index: 1 });
-      await page.getByRole("button", { name: "Đặt hàng", exact: true }).click();
+      await page.getByRole("button", { name: "Đặt hàng và xem QR mẫu", exact: true }).click();
       assert.match(
         await page.locator(".checkout-summary [role='alert']").textContent(),
         /chưa có phương thức/,
       );
       await fillCheckout();
-      await page.getByLabel("Tôi cần xuất hóa đơn VAT").check();
-      await page.getByRole("button", { name: "Đặt hàng", exact: true }).click();
-      assert.equal(
-        await page
-          .locator("#checkout-company")
-          .evaluate((input) => input === document.activeElement),
-        true,
-      );
-      await page.getByLabel("Tôi cần xuất hóa đơn VAT").uncheck();
       await page.getByText("Bạn có mã giảm giá?", { exact: true }).click();
       for (const code of ["BAD", "HETHAN", "MACHMO10"]) {
         await page.getByLabel("Mã giảm giá", { exact: true }).fill(code);
@@ -395,7 +387,7 @@ try {
       await page
         .getByRole("checkbox", { name: /Mô phỏng lỗi tạo đơn/ })
         .check();
-      await page.getByRole("button", { name: "Đặt hàng", exact: true }).click();
+      await page.getByRole("button", { name: "Đặt hàng và xem QR mẫu", exact: true }).click();
       assert.match(
         await page.locator(".checkout-summary [role='alert']").textContent(),
         /Chưa tạo đơn/,
@@ -407,7 +399,6 @@ try {
       await page
         .getByRole("checkbox", { name: /Mô phỏng lỗi tạo đơn/ })
         .uncheck();
-      await page.getByRole("radio", { name: /Chuyển khoản ngân hàng/ }).check();
       await page.getByRole("button", { name: /Đặt hàng và xem QR/ }).click();
       await page.waitForURL("**/checkout/payment/**");
       await page
@@ -443,7 +434,6 @@ try {
       await quickAdd("demo-breadboard-400", "breadboard 400");
       await checkout();
       await fillCheckout();
-      await page.getByRole("radio", { name: /Chuyển khoản ngân hàng/ }).check();
       await page.getByRole("button", { name: /Đặt hàng và xem QR/ }).click();
       await page.waitForURL("**/checkout/payment/**");
       const responsiveOrderId = page.url().split("/").at(-1);
@@ -512,7 +502,7 @@ try {
         if ([1440, 390].includes(width)) await audit(`checkout ${width}`);
         assert.ok(
           await page
-            .getByRole("button", { name: "Đặt hàng", exact: true })
+            .getByRole("button", { name: "Đặt hàng và xem QR mẫu", exact: true })
             .isEnabled(),
         );
       }
@@ -543,8 +533,8 @@ try {
         })
         .click();
       await fillCheckout();
-      await page.getByRole("button", { name: "Đặt hàng", exact: true }).click();
-      await page.waitForURL("**/checkout/success/**");
+      await page.getByRole("button", { name: "Đặt hàng và xem QR mẫu", exact: true }).click();
+      await page.waitForURL("**/checkout/payment/**");
       assert.equal(
         await page.evaluate(
           () => document.documentElement.scrollWidth > innerWidth,
@@ -559,7 +549,7 @@ try {
     },
   );
   await run(
-    "Touch device: mobile variant sheet, drawer quantity editing and COD checkout",
+    "Touch device: mobile variant sheet, drawer quantity editing and VietQR checkout",
     async () => {
       const mobileContext = await browser.newContext({
         viewport: { width: 390, height: 844 },
@@ -593,8 +583,8 @@ try {
         })
         .tap();
       await fillCheckout(mobile);
-      await mobile.getByRole("button", { name: "Đặt hàng", exact: true }).tap();
-      await mobile.waitForURL("**/checkout/success/**");
+      await mobile.getByRole("button", { name: "Đặt hàng và xem QR mẫu", exact: true }).tap();
+      await mobile.waitForURL("**/checkout/payment/**");
       assert.equal(
         await mobile.evaluate(
           () => document.documentElement.scrollWidth > innerWidth,

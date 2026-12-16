@@ -3,7 +3,6 @@ import { validPaymentBank, type PaymentBank } from "@/lib/payments/vietqr";
 import { shopZaloUrl } from "./support-contact";
 
 export const paymentPolicy = {
-  cod: true,
   bank_transfer: true,
   vnpay: false,
   online: false,
@@ -22,10 +21,10 @@ export function checkoutPaymentConfiguration() {
   const ready =
     paymentPolicy.bank_transfer && Boolean(paymentBankConfiguration());
   return {
-    paymentMethods: ready ? ["cod", "bank_transfer"] : ["cod"],
+    paymentMethods: ready ? ["bank_transfer"] : [],
     bankTransferError: ready
       ? null
-      : "Chuyển khoản VietQR tạm chưa sẵn sàng. Vui lòng chọn COD hoặc liên hệ cửa hàng.",
+      : "Chuyển khoản VietQR tạm chưa sẵn sàng. Vui lòng liên hệ cửa hàng.",
   };
 }
 

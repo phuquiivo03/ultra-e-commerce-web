@@ -55,7 +55,7 @@ export async function runVoucherChecks({
     address: "Địa chỉ kiểm thử",
     city: "test",
     ward: "Phường kiểm thử",
-    paymentMethod: "cod",
+    paymentMethod: "bank_transfer",
     ...options,
   });
   const quote = async (
@@ -263,10 +263,13 @@ export async function runVoucherChecks({
         ids.shipping,
       ]);
       await denied(
-        () => place(request(fixed, 0, { paymentMethod: "bank_transfer" })),
+        () => place(request(fixed, 0)),
         /VOUCHER_ZERO_TRANSFER/,
       );
-      assert.equal((await place(request(fixed, 0))).total, 0);
+      await denied(
+        () => place(request(fixed, 0, { paymentMethod: "cod" })),
+        /PAYMENT_METHOD_UNSUPPORTED/,
+      );
     },
   );
 

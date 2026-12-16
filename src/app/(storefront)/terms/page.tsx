@@ -1,3 +1,4 @@
+import { ZaloSupportLink } from "@/components/zalo-support-link";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalDocument } from "@/components/legal-document";
@@ -37,7 +38,7 @@ export default function TermsPage() {
         },
         {
           title: "Phương thức thanh toán",
-          content: <p>Checkout hiển thị các phương thức đang khả dụng, gồm thanh toán khi nhận hàng (COD) hoặc chuyển khoản qua VietQR. Nếu chọn chuyển khoản, hãy kiểm tra tài khoản nhận, số tiền và nội dung chuyển khoản theo thông tin hiển thị cho đơn.</p>,
+          content: <p>Đơn hàng được thanh toán bằng chuyển khoản ngân hàng qua VietQR. Hãy kiểm tra tài khoản nhận, số tiền và nội dung chuyển khoản theo thông tin hiển thị cho đơn.</p>,
         },
         {
           title: "Vận chuyển và giao nhận",
@@ -68,7 +69,7 @@ export default function TermsPage() {
           content: (
             <p>
               Để được hỗ trợ, hãy liên hệ{" "}
-              {zalo ? <a href={zalo}>VOLT Store qua Zalo</a> : "VOLT Store qua kênh hỗ trợ đã dùng để trao đổi về đơn hàng hoặc yêu cầu tìm linh kiện"}.
+              {zalo ? <ZaloSupportLink href={zalo}>VOLT Store qua Zalo</ZaloSupportLink> : "VOLT Store qua kênh hỗ trợ đã dùng để trao đổi về đơn hàng hoặc yêu cầu tìm linh kiện"}.
             </p>
           ),
         },

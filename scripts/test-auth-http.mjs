@@ -133,7 +133,7 @@ try {
     address: "Local test only address",
     note: "",
     shippingMethodId: shipping.id,
-    paymentMethod: "cod",
+    paymentMethod: "bank_transfer",
     expectedTotal: Number(product.price) + Number(shipping.fee),
     userId: b.id,
     p_actor_user: b.id,

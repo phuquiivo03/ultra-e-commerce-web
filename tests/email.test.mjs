@@ -408,7 +408,7 @@ test("checkout schedules email only after successful order creation and returns 
         NextResponse: { json: Response.json },
       },
       "@/lib/supabase/server": { deploymentEnvironment: () => "staging" },
-      "@/lib/server/payment-config": {paymentPolicy: {cod: true, bank_transfer: true}, paymentBankConfiguration: () => null},
+      "@/lib/server/payment-config": {paymentPolicy: {bank_transfer: true}, paymentBankConfiguration: () => null},
       "@/lib/server/order-email": {
         sendOrderConfirmation: async (order, recipient) =>
           delivered.push({ order, recipient }),
@@ -422,7 +422,7 @@ test("checkout schedules email only after successful order creation and returns 
           },
         }),
         readJson: async () => ({
-          paymentMethod: "cod",
+          paymentMethod: "bank_transfer",
           idempotencyKey: "00000000-0000-4000-8000-000000000001",
           ...acceptedRecipient,
         }),

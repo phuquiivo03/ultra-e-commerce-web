@@ -78,9 +78,10 @@ try {
   assert.equal((await post("/api/checkout/context", {}, stranger, "https://example.invalid")).status(), 403);
   check("cart, shipping context, signed HttpOnly guest cookie and foreign origin rejection work");
 
+  assert.deepEqual(config.paymentMethods, ["bank_transfer"]);
   const tier = (await db.query("select price::int price from public.price_tiers where variant_id=$1 and min_qty<=$2 order by min_qty desc limit 1", [product.variant_id, product.min_order_qty])).rows[0];
   const expected = Math.round(((tier?.price ?? product.price) * (100 - product.discount_percent)) / 100) * product.min_order_qty + Number(shipping.fee);
-  for (const paymentMethod of ["cod", ...(config.paymentMethods.includes("bank_transfer") ? ["bank_transfer"] : [])]) {
+  for (const paymentMethod of config.paymentMethods) {
     const request = {
       idempotencyKey: randomUUID(), items: [{ variantId: product.variant_id, quantity: product.min_order_qty }],
       name: "Cloud dev smoke test", phone: "0901234567", email: "", address: "Địa chỉ kiểm thử", city: "hcm", ward: "Phường kiểm thử",

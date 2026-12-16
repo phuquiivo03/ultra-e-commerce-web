@@ -169,7 +169,7 @@ export async function submitMockOrder(input: {
     throw new Error(
       "Địa chỉ hoặc vận chuyển chưa được hỗ trợ. Giỏ và biểu mẫu vẫn được giữ; hãy chọn lại địa chỉ.",
     );
-  if (!paymentMethods.some((method) => method.id === input.paymentMethod))
+  if (input.paymentMethod === "cod" || !paymentMethods.some((method) => method.id === input.paymentMethod))
     throw new Error("Chọn lại phương thức thanh toán.");
   if (input.simulateFailure)
     throw new Error(

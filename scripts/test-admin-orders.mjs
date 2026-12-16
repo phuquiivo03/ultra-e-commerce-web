@@ -93,11 +93,12 @@ async function order(method = "cod", user = null, client = db) {
     paymentMethod: method,
     expectedTotal: 27000,
   };
-  const config = {bankBin: "970418", bankName: "BIDV", accountNumber: "7110428482", accountName: "TEST ACCOUNT ONLY", zaloUrl: "https://zalo.me/test-fixture"};
-  const result = (await client.query("select public.create_order($1::jsonb,$2,$3,$3,true,$4::jsonb) result", [JSON.stringify(request), user, scope, JSON.stringify(config)])).rows[0].result;
-  // P0 regression scenarios deliberately model pre-migration bank orders.
-  // New snapshot-bearing orders are covered by runVietQrChecks below.
-  if (method === "bank_transfer") await client.query("update public.orders set payment_reference=null,payment_bank_snapshot=null where id=$1", [result.id]);
+  // Model historical orders for the fulfillment regression checks.
+  // Current VietQR checkout is exercised by runVietQrChecks.
+  const result = (await client.query(
+    "select private.create_order_before_vietqr($1::jsonb,$2,$3,$3,true) result",
+    [JSON.stringify(request), user, scope],
+  )).rows[0].result;
   return result;
 }
 const mutate = (o, action, payload = {}, client = db) =>

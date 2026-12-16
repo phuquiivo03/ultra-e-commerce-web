@@ -42,6 +42,8 @@ test("checkout reports a missing RPC as temporarily unavailable without exposing
   const scheduled = [];
   const logs = [];
   t.mock.method(console, "error", (...args) => logs.push(args));
+  let paymentMethod = "bank_transfer";
+  let rpcCalls = 0;
   const { POST } = loadServer("src/app/api/checkout/route.ts", {
     "next/server": {
       NextResponse: { json: Response.json },
@@ -56,15 +58,15 @@ test("checkout reports a missing RPC as temporarily unavailable without exposing
         user: { id: "owner" },
         guest: null,
         client: {
-          rpc: async () => ({
-            data: null,
-            error: { code: "PGRST202", message: databaseMessage },
-          }),
+          rpc: async () => {
+            rpcCalls += 1;
+            return { data: null, error: { code: "PGRST202", message: databaseMessage } };
+          },
         },
       }),
       readJson: async () => ({
         idempotencyKey: "00000000-0000-4000-8000-000000000001",
-        paymentMethod: "bank_transfer",
+        paymentMethod,
       }),
     },
   });
@@ -77,6 +79,11 @@ test("checkout reports a missing RPC as temporarily unavailable without exposing
   assert.equal(scheduled.length, 0);
   assert.equal(logs.length, 1);
   assert.deepEqual(logs[0][1], { code: "PGRST202" });
+  paymentMethod = "cod";
+  const rejected = await POST(new Request("http://localhost/api/checkout"));
+  assert.equal(rejected.status, 400);
+  assert.equal(rpcCalls, 1);
+  assert.equal(scheduled.length, 0);
   assert.equal(security.rpcError("INSUFFICIENT_STOCK", "P0001").status, 409);
   assert.match(security.rpcError("INSUFFICIENT_STOCK").message, /tồn kho/);
 });
@@ -85,15 +92,12 @@ test("payment config exposes only availability, requires official Zalo and regis
   assert.equal(config().paymentPolicy.vnpay, false);
   assert.equal(config().paymentPolicy.online, false);
   assert.deepEqual(config().checkoutPaymentConfiguration().paymentMethods, [
-    "cod",
     "bank_transfer",
   ]);
   for (const key of Object.keys(environment)) {
     const missing = config({ ...environment, [key]: "" });
     assert.equal(missing.paymentBankConfiguration(), null);
-    assert.deepEqual(missing.checkoutPaymentConfiguration().paymentMethods, [
-      "cod",
-    ]);
+    assert.deepEqual(missing.checkoutPaymentConfiguration().paymentMethods, []);
   }
   for (const url of [
     "http://zalo.me/test",

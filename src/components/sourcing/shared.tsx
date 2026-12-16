@@ -1,3 +1,4 @@
+import { ZaloSupportLink } from "@/components/zalo-support-link";
 import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
 import {
@@ -57,14 +58,14 @@ export function SourcingSupport({ zalo }: { zalo: string | null }) {
       <h3>Cần hỗ trợ thêm?</h3>
       <p>Trao đổi trực tiếp với đội ngũ VOLT Store qua Zalo.</p>
       {zalo ? (
-        <a
+        <ZaloSupportLink
           className="sourcing-outline-button"
           href={zalo}
           target="_blank"
           rel="noreferrer"
         >
           Liên hệ Zalo <Icon name="arrow-up-right" size={15} />
-        </a>
+        </ZaloSupportLink>
       ) : (
         <p>Vui lòng gửi yêu cầu để đội ngũ liên hệ với bạn.</p>
       )}
