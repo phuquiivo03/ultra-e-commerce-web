@@ -22,6 +22,8 @@ export default async function CompleteProfile({ searchParams }: { searchParams: 
     <ProfileForm onboarding next={next} initialValues={{
       full_name: customer.profile?.full_name?.trim() || (display.name === "Khách hàng" ? "" : display.name),
       phone: customer.profile?.phone ?? "", address: customer.profile?.address ?? "",
+      province_code: customer.profile?.province_code?.toString() ?? "",
+      ward_code: customer.profile?.ward_code?.toString() ?? "",
     }} />
     <div className="auth-switch"><SignOut label="Đăng xuất hoặc đổi tài khoản Google" /></div>
   </section>;

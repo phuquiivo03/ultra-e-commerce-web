@@ -39,6 +39,18 @@ test("profile validation supports Vietnamese names and requires all delivery fie
   assert.equal(profile.isProfileComplete(null), false);
 });
 
+test("delivery saves require both location codes while legacy profiles stay complete", () => {
+  const contact = { full_name: "Nguyễn Thị Ánh", phone: "0912345678", address: "12 Đường Lê Lợi" };
+  assert.equal(profile.isProfileComplete(contact), true);
+  const missing = profile.validateDeliveryProfile(contact);
+  assert.equal(missing.success, false);
+  assert.deepEqual(Object.keys(missing.errors), ["province_code", "ward_code"]);
+
+  const delivery = { ...contact, province_code: "79", ward_code: "26734" };
+  assert.deepEqual(profile.validateDeliveryProfile(delivery), { success: true, data: delivery });
+  assert.equal(profile.validateDeliveryProfile({ ...delivery, ward_code: "0" }).success, false);
+});
+
 test("return paths retain internal context and reject unsafe or protected destinations", () => {
   for (const path of ["https://outside.example", "//outside.example", "/%2F%2Foutside.example", "/auth/callback", "/auth%2fcallback", "/api/private", "javascript:alert(1)"]) {
     assert.equal(navigation.safeReturnPath(path), "/", path);

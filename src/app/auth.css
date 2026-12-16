@@ -52,7 +52,7 @@
   .auth-main { padding: 16px; align-content: start; }
   .auth-card { padding: 24px 20px; }
   .auth-card h1 { font-size: var(--font-size-x-large); }
-  .profile-form input, .profile-form textarea { font-size: var(--font-size-large); }
+  .profile-form input, .profile-form select, .profile-form textarea { font-size: var(--font-size-large); }
   .header-actions .header-action--account { display: grid; }
   .header-actions { gap: 8px; }
   .account-menu__panel { right: -104px; max-width: calc(100vw - 32px); }

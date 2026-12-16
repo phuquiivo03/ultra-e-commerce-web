@@ -507,14 +507,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "address": string | null,"created_at": string,"full_name": string | null,"id": string,"phone": string | null
+                    "address": string | null,"created_at": string,"full_name": string | null,"id": string,"phone": string | null,"province_code": number | null,"ward_code": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"created_at"?: string,"full_name"?: string | null,"id": string,"phone"?: string | null
+                    "address"?: string | null,"created_at"?: string,"full_name"?: string | null,"id": string,"phone"?: string | null,"province_code"?: number | null,"ward_code"?: number | null
                   }
                   Update: {
-                    "address"?: string | null,"created_at"?: string,"full_name"?: string | null,"id"?: string,"phone"?: string | null
+                    "address"?: string | null,"created_at"?: string,"full_name"?: string | null,"id"?: string,"phone"?: string | null,"province_code"?: number | null,"ward_code"?: number | null
                   }
                   Relationships: [
 

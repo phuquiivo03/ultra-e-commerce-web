@@ -16,6 +16,10 @@ const nextConfig: NextConfig = {
     maximumRedirects: 0,
   },
   distDir: process.env.MACHMO_DIST_DIR ?? ".next",
+  outputFileTracingIncludes: {
+    "/api/account/profile": ["./public/data/locations/wards/*.json"],
+    "/checkout": ["./public/data/locations/wards/*.json"],
+  },
   turbopack: {
     root: process.cwd(),
   },

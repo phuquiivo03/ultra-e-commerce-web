@@ -347,6 +347,7 @@ summary:focus-visible {
   font-size: var(--font-size-small);
 }
 .main-navigation {
+  --navigation-gap: 24px;
   border-block: 1px solid var(--border);
   background: var(--background);
 }
@@ -354,7 +355,7 @@ summary:focus-visible {
   display: flex;
   min-height: 46px;
   align-items: stretch;
-  gap: 24px;
+  gap: var(--navigation-gap);
 }
 .category-dropdown {
   position: relative;
@@ -379,6 +380,12 @@ summary:focus-visible {
 }
 .all-categories__chevron {
   margin-left: auto;
+}
+.main-navigation__bar {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: var(--navigation-gap);
 }
 .main-navigation__links {
   display: flex;
@@ -424,7 +431,8 @@ summary:focus-visible {
 .main-navigation__links > :is(a, button):focus-visible::after,
 .main-navigation__links a[aria-current="page"]::after,
 .main-navigation__help:hover::after,
-.main-navigation__help:focus-visible::after {
+.main-navigation__help:focus-visible::after,
+.main-navigation__help[aria-current="page"]::after {
   transform: scaleX(1);
 }
 .main-navigation__links a[aria-current="page"] {
@@ -2102,6 +2110,11 @@ summary:focus-visible {
     margin: 0;
   }
 }
+@media (max-width: 1279px) {
+  .main-navigation__links {
+    gap: 16px;
+  }
+}
 @media (max-width: 1199px) {
   .masthead {
     grid-template-columns: 184px minmax(240px, 1fr) 190px;
@@ -2110,11 +2123,8 @@ summary:focus-visible {
   .masthead__contact {
     display: none;
   }
-  .main-navigation__inner {
-    gap: 16px;
-  }
-  .main-navigation__links {
-    gap: 18px;
+  .main-navigation {
+    --navigation-gap: 16px;
   }
   .hero-panel {
     padding: 28px;
@@ -2194,26 +2204,33 @@ summary:focus-visible {
 }
 @media (max-width: 767px) {
   :root {
-    --site-header-height: 238px;
+    /* Masthead 112px, categories 44px, page links 52px, outer borders 2px. */
+    --site-header-height: 210px;
   }
   .container {
     width: calc(100% - 32px);
   }
   .utility-bar {
-    font-size: var(--font-size-small);
-  }
-  .utility-bar__extra,
-  .utility-bar__links {
     display: none;
   }
+  .site-header {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
   .masthead {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     min-height: auto;
-    gap: 12px;
-    padding-block: 14px 12px;
+    gap: 8px;
+    padding-block: 8px;
   }
   .brand {
     gap: 8px;
+  }
+  .masthead .brand img {
+    max-width: 100%;
+    max-height: 44px;
+    object-fit: contain;
+    object-position: left;
   }
   .brand__mark {
     width: 36px;
@@ -2243,47 +2260,57 @@ summary:focus-visible {
   .header-action {
     min-width: 44px;
     min-height: 44px;
+    white-space: nowrap;
+  }
+  .header-action__icon {
+    height: 23px;
   }
   .header-action small {
     font-size: var(--font-size-small);
   }
   .main-navigation__inner {
-    gap: 10px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    width: 100%;
   }
   .category-dropdown {
-    flex-basis: 100%;
+    margin-inline: 16px;
   }
   .all-categories {
     min-height: 44px;
-    padding-inline: 10px;
+    padding-inline: 0;
     background: var(--background);
     font-size: var(--font-size-medium);
     font-weight: var(--font-weight-semibold);
   }
-  .main-navigation__inner {
-    flex-wrap: wrap;
-    gap: 0;
+  .main-navigation__bar {
+    gap: 4px;
+    padding: 3px 12px 4px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+    border-top: 1px solid var(--border);
   }
   .main-navigation__links {
-    display: flex;
-    width: 100%;
-    flex: 0 0 100%;
-    gap: 18px;
-    overflow-x: auto;
-    border-top: 1px solid var(--border);
+    flex: 0 0 auto;
+    gap: 4px;
+    overflow: visible;
   }
-  .main-navigation__links > :is(a, button) {
-    min-height: 36px;
+  .main-navigation__bar :is(a, button) {
+    min-height: 44px;
+    padding-inline: 6px;
+    border-radius: 6px;
     font-size: var(--font-size-medium);
-    font-weight: var(--font-weight-semibold);
   }
-  .main-navigation__help {
-    min-height: 36px;
-    margin-left: 10px;
-    padding-inline: 8px;
-    border-top: 1px solid var(--border);
+  .main-navigation__bar :is(a, button)::after {
+    content: none;
+  }
+  .main-navigation__bar :is([aria-current="page"], [data-active="true"], [aria-expanded="true"]) {
     background: var(--info-surface);
-    font-size: var(--font-size-medium);
+  }
+  .main-navigation__bar :is(a, button):focus-visible {
+    outline-offset: -3px;
   }
   .hero-layout {
     margin-top: 12px;

@@ -1,5 +1,6 @@
 export type ProfileValues = { full_name: string; phone: string; address: string };
-export type ProfileErrors = Partial<Record<keyof ProfileValues, string>>;
+export type DeliveryProfileValues = ProfileValues & { province_code: string; ward_code: string };
+export type ProfileErrors = Partial<Record<keyof DeliveryProfileValues, string>>;
 export type ProfileResult =
   | { success: true; data: ProfileValues }
   | { success: false; errors: ProfileErrors };
@@ -13,8 +14,6 @@ export function normalizeVietnamesePhone(value: string): string | null {
   return /^0[35789]\d{8}$/.test(phone) ? phone : null;
 }
 
-// Shared by the browser and every authoritative server completion check.
-// The repository uses dependency-free validation for its existing forms.
 export function validateProfile(input: Record<string, unknown>): ProfileResult {
   const full_name = typeof input.full_name === "string"
     ? input.full_name.normalize("NFC").trim().replace(/\s+/g, " ") : "";
@@ -30,6 +29,19 @@ export function validateProfile(input: Record<string, unknown>): ProfileResult {
   return Object.keys(errors).length
     ? { success: false, errors }
     : { success: true, data: { full_name, phone: phone!, address } };
+}
+
+export function validateDeliveryProfile(input: Record<string, unknown>):
+  | { success: true; data: DeliveryProfileValues }
+  | { success: false; errors: ProfileErrors } {
+  const contact = validateProfile(input);
+  const errors: ProfileErrors = contact.success ? {} : { ...contact.errors };
+  const province_code = typeof input.province_code === "string" ? input.province_code : "";
+  const ward_code = typeof input.ward_code === "string" ? input.ward_code : "";
+  if (!/^[1-9]\d{0,4}$/.test(province_code)) errors.province_code = "Chọn tỉnh / thành phố.";
+  if (!/^[1-9]\d{0,4}$/.test(ward_code)) errors.ward_code = "Chọn phường / xã.";
+  if (!contact.success || Object.keys(errors).length) return { success: false, errors };
+  return { success: true, data: { ...contact.data, province_code, ward_code } };
 }
 
 export function isProfileComplete(profile: Partial<Record<keyof ProfileValues, string | null>> | null | undefined): boolean {

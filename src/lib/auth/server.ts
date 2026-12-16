@@ -16,7 +16,7 @@ export const getCustomer = cache(async () => {
     return null;
   }
   const { data: profile, error: profileError } = await client.from("profiles")
-    .select("id,full_name,phone,address,created_at").eq("id", data.user.id).maybeSingle();
+    .select("id,full_name,phone,address,created_at,province_code,ward_code").eq("id", data.user.id).maybeSingle();
   if (profileError) throw new Error("Không thể tải hồ sơ. Vui lòng thử lại.");
   return { user: data.user, profile, complete: isProfileComplete(profile) };
 });

@@ -23,14 +23,8 @@ import {
 } from "@/lib/shopping";
 import { lineTotal } from "@/lib/pricing";
 import { currency } from "@/lib/format";
-import {
-  loadProvinces,
-  loadWards,
-  provinceCityId,
-  shippingRegion,
-  type Province,
-  type Ward,
-} from "@/lib/locations";
+import { provinceCityId, shippingRegion } from "@/lib/locations";
+import { ShippingLocationFields, useShippingLocations } from "@/components/shipping-location-fields";
 import {
   checkoutContext,
   CheckoutRequestError,
@@ -107,7 +101,7 @@ export function CheckoutPageClient({
   signedIn = false,
 }: {
   signedIn?: boolean;
-  defaults?: Pick<CheckoutFields, "name" | "phone" | "email" | "address">;
+  defaults?: Pick<CheckoutFields, "name" | "phone" | "email" | "address" | "city" | "ward">;
 }) {
   const {
     ready,
@@ -134,19 +128,8 @@ export function CheckoutPageClient({
     ...defaults,
   }));
   const [errors, setErrors] = useState<Errors>({});
-  const [provinces, setProvinces] = useState<Province[]>([]);
-  const [wardData, setWardData] = useState<{
-    provinceCode: number;
-    wards: Ward[];
-  } | null>(null);
-  const location = provinces.find(
-    (item) => provinceCityId(item) === fields.city,
-  );
-  const provinceCode = location?.code;
-  const wards =
-    wardData && wardData.provinceCode === provinceCode ? wardData.wards : [];
-  const wardsLoading =
-    provinceCode !== undefined && wardData?.provinceCode !== provinceCode;
+  const locations = useShippingLocations(fields.city);
+  const { provinces, province: location, wards } = locations;
   const [shipping, setShipping] = useState("");
   const [payment, setPayment] = useState<PaymentMethod>("cod");
   const [couponDraft, setCouponDraft] = useState("");
@@ -154,43 +137,6 @@ export function CheckoutPageClient({
   const [coupon, setCoupon] = useState("");
   const [couponMessage, setCouponMessage] = useState("");
   const [problem, setProblem] = useState("");
-  useEffect(() => {
-    let active = true;
-    loadProvinces()
-      .then((data) => {
-        if (active) setProvinces(data);
-      })
-      .catch(() => {
-        if (active)
-          setErrors((current) => ({
-            ...current,
-            city: "Không thể tải danh sách tỉnh / thành phố. Hãy tải lại trang.",
-          }));
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-  useEffect(() => {
-    if (provinceCode === undefined) return;
-    let active = true;
-    loadWards(provinceCode)
-      .then((data) => {
-        if (active) setWardData({ provinceCode, wards: data });
-      })
-      .catch(() => {
-        if (active) {
-          setWardData({ provinceCode, wards: [] });
-          setErrors((current) => ({
-            ...current,
-            ward: "Không thể tải danh sách phường / xã. Hãy chọn lại tỉnh / thành phố.",
-          }));
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, [provinceCode]);
   useEffect(() => {
     if (fixture) return;
     let active = true;
@@ -478,58 +424,17 @@ export function CheckoutPageClient({
                 "email",
                 "email",
               )}
-              <div className="checkout-field">
-                <label htmlFor="checkout-city">Tỉnh / Thành phố *</label>
-                <select
-                  id="checkout-city"
-                  name="city"
-                  value={fields.city}
-                  onChange={(event) => change("city", event.target.value)}
-                  disabled={!provinces.length}
-                  aria-busy={!provinces.length && !errors.city}
-                  required
-                  aria-invalid={Boolean(errors.city)}
-                  aria-describedby={errors.city ? "error-city" : "address-demo"}
-                >
-                  <option value="">Chọn tỉnh / thành phố</option>
-                  {provinces.map((item) => (
-                    <option key={item.code} value={provinceCityId(item)}>
-                      {item.name}
-                    </option>
-                  ))}
-                </select>
-                {errors.city ? (
-                  <p className="field-error" id="error-city">
-                    ! {errors.city}
-                  </p>
-                ) : null}
-              </div>
-              <div className="checkout-field">
-                <label htmlFor="checkout-ward">Phường / Xã *</label>
-                <select
-                  id="checkout-ward"
-                  name="ward"
-                  required
-                  value={fields.ward}
-                  disabled={!location || wardsLoading || !wards.length}
-                  aria-busy={wardsLoading}
-                  onChange={(event) => change("ward", event.target.value)}
-                  aria-invalid={Boolean(errors.ward)}
-                  aria-describedby={errors.ward ? "error-ward" : undefined}
-                >
-                  <option value="">Chọn phường / xã</option>
-                  {wards.map((ward) => (
-                    <option value={ward.name} key={ward.code}>
-                      {ward.name}
-                    </option>
-                  ))}
-                </select>
-                {errors.ward ? (
-                  <p className="field-error" id="error-ward">
-                    ! {errors.ward}
-                  </p>
-                ) : null}
-              </div>
+              <ShippingLocationFields
+                idPrefix="checkout"
+                locations={locations}
+                provinceValue={fields.city}
+                wardValue={fields.ward}
+                onProvinceChange={(value) => change("city", value)}
+                onWardChange={(value) => change("ward", value)}
+                provinceError={errors.city}
+                wardError={errors.ward}
+                provinceDescription="address-demo"
+              />
               {field(
                 "address",
                 "Địa chỉ cụ thể",

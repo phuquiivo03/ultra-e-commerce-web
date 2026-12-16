@@ -15,7 +15,11 @@ export default async function Profile() {
       <CustomerIdentity customer={customerDisplay(customer)} />
       <p className="profile-orders-link"><Link className="text-link" href="/account/orders">Xem đơn hàng của tôi →</Link></p>
       <p className="profile-orders-link"><Link className="text-link" href="/account/sourcing">Yêu cầu tìm linh kiện của tôi →</Link></p>
-      <ProfileForm initialValues={{ full_name: customer.profile!.full_name!, phone: customer.profile!.phone!, address: customer.profile!.address! }} />
+      <ProfileForm initialValues={{
+        full_name: customer.profile!.full_name!, phone: customer.profile!.phone!, address: customer.profile!.address!,
+        province_code: customer.profile!.province_code?.toString() ?? "",
+        ward_code: customer.profile!.ward_code?.toString() ?? "",
+      }} />
       <div className="auth-switch"><SignOut /></div>
     </section>
   </main>;

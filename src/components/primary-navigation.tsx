@@ -15,6 +15,14 @@ const links = [
   { label: "Bài viết", href: "/blog" },
 ];
 
+function isCurrentPage(pathname: string, href: string) {
+  const [linkPath] = href.split("?");
+  return (
+    pathname === linkPath ||
+    (linkPath !== "/" && pathname.startsWith(`${linkPath}/`))
+  );
+}
+
 export function PrimaryNavigation() {
   const pathname = usePathname();
   return <PrimaryNavigationContent key={pathname} pathname={pathname} />;
@@ -72,58 +80,61 @@ function PrimaryNavigationContent({ pathname }: { pathname: string }) {
       }}
       ref={root}
     >
-      <div className="main-navigation__links">
-        {links.map((link) =>
-          link.href === "/projects" ? (
-            <button
-              aria-controls={panelId}
-              aria-expanded={projectsOpen}
-              className={styles.trigger}
-              data-active={
-                pathname === "/projects" || pathname.startsWith("/projects/")
-              }
-              key={link.label}
-              onClick={() => setProjectsOpen((open) => !open)}
-              onKeyDown={(event) => {
-                if (event.key !== "ArrowDown") return;
-                event.preventDefault();
-                setProjectsOpen(true);
-                requestAnimationFrame(() =>
-                  panel.current?.querySelector("a")?.focus(),
-                );
-              }}
-              onPointerEnter={(event) => {
-                if (event.pointerType === "mouse") setProjectsOpen(true);
-              }}
-              ref={trigger}
-              type="button"
-            >
-              {link.label}
-              <Icon name="chevron-down" size={14} />
-            </button>
-          ) : (
-            <Link
-              href={link.href}
-              key={link.label}
-              onPointerEnter={() => setProjectsOpen(false)}
-              aria-current={
-                (link.href === "/" && pathname === "/") ||
-                (link.href === "/products" &&
-                  pathname.startsWith("/products")) ||
-                (link.href === "/blog" && (pathname === "/blog" || pathname.startsWith("/blog/"))) ||
-                (link.href.startsWith("/sourcing") &&
-                  pathname.startsWith("/sourcing"))
-                  ? "page"
-                  : undefined
-              }
-            >
-              {link.label}
-            </Link>
-          ),
-        )}
-        <Link className="main-navigation__sale" href="/#san-pham-moi">
-          <Icon name="sparkles" size={15} />
-          Ưu đãi
+      <div className="main-navigation__bar">
+        <div className="main-navigation__links">
+          {links.map((link) =>
+            link.href === "/projects" ? (
+              <button
+                aria-controls={panelId}
+                aria-expanded={projectsOpen}
+                className={styles.trigger}
+                data-active={isCurrentPage(pathname, link.href)}
+                key={link.label}
+                onClick={() => setProjectsOpen((open) => !open)}
+                onKeyDown={(event) => {
+                  if (event.key !== "ArrowDown") return;
+                  event.preventDefault();
+                  setProjectsOpen(true);
+                  requestAnimationFrame(() =>
+                    panel.current?.querySelector("a")?.focus(),
+                  );
+                }}
+                onPointerEnter={(event) => {
+                  if (event.pointerType === "mouse") setProjectsOpen(true);
+                }}
+                ref={trigger}
+                type="button"
+              >
+                {link.label}
+                <Icon name="chevron-down" size={14} />
+              </button>
+            ) : (
+              <Link
+                href={link.href}
+                key={link.label}
+                onPointerEnter={() => setProjectsOpen(false)}
+                aria-current={
+                  isCurrentPage(pathname, link.href) ? "page" : undefined
+                }
+              >
+                {link.label}
+              </Link>
+            ),
+          )}
+          <Link className="main-navigation__sale" href="/#san-pham-moi">
+            <Icon name="sparkles" size={15} />
+            Ưu đãi
+          </Link>
+        </div>
+        <Link
+          aria-current={
+            isCurrentPage(pathname, "/goc-kien-thuc") ? "page" : undefined
+          }
+          className="main-navigation__help"
+          href="/goc-kien-thuc"
+          onPointerEnter={() => setProjectsOpen(false)}
+        >
+          <Icon name="book-open" size={16} /> Góc kiến thức
         </Link>
       </div>
       <div
