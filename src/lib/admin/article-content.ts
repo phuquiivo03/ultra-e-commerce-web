@@ -1,6 +1,6 @@
 import "server-only";
 import TurndownService from "turndown";
-import { hasArticleText, sanitizeArticleHtml } from "@/lib/articles/content";
+import { hasArticleContent, sanitizeArticleHtml } from "@/lib/articles/content";
 
 const toMarkdown = new TurndownService({
   headingStyle: "atx",
@@ -22,12 +22,16 @@ toMarkdown.addRule("inlineHtml", {
     (node.nodeName === "SPAN" && node.hasAttribute("style")),
   replacement: (_content, node) => node.outerHTML,
 });
+toMarkdown.addRule("articleImage", {
+  filter: "img",
+  replacement: (_content, node) => `\n\n${node.outerHTML}\n\n`,
+});
 
 export function prepareArticleContent(source: string) {
   const html = sanitizeArticleHtml(source);
   return {
     html,
     markdown: toMarkdown.turndown(html),
-    hasText: hasArticleText(html),
+    hasContent: hasArticleContent(html),
   };
 }

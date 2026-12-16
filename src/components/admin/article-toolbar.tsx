@@ -1,9 +1,14 @@
 "use client";
 
-import { useState, type MouseEvent, type ReactNode } from "react";
+import { useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { type Editor, useEditorState } from "@tiptap/react";
+import { Fragment } from "@tiptap/pm/model";
+import { NodeSelection } from "@tiptap/pm/state";
 import {
+  ArrowDown,
+  ArrowUp,
   Bold,
+  ImagePlus,
   Italic,
   Link2,
   List,
@@ -11,8 +16,11 @@ import {
   Strikethrough,
   Undo2,
   Redo2,
+  Trash2,
 } from "lucide-react";
-import { isArticleLink } from "@/lib/articles/model";
+import { articleCoverTypes } from "@/lib/admin/articles";
+import { articleImageWidths, isArticleLink } from "@/lib/articles/model";
+import { ArticleImage } from "./article-image";
 
 function Tool({
   label,
@@ -66,28 +74,82 @@ function pickerColor(value: string | undefined, fallback: string) {
   );
 }
 
-export function ArticleToolbar({ editor }: { editor: Editor }) {
+function imageMove(selection: NodeSelection, direction: -1 | 1) {
+  const { $from, node } = selection;
+  const index = $from.index();
+  const sibling = $from.parent.maybeChild(index + direction);
+  if (!sibling) return;
+  const up = direction === -1;
+  const content = Fragment.fromArray(up ? [node, sibling] : [sibling, node]);
+  const start = up ? index - 1 : index;
+  if (!$from.parent.canReplace(start, start + 2, content)) return;
+  const from = up ? selection.from - sibling.nodeSize : selection.from;
+  return {
+    content,
+    from,
+    to: from + content.size,
+    imagePosition: up ? from : from + sibling.nodeSize,
+  };
+}
+
+export function ArticleToolbar({
+  editor,
+  onUploadImage,
+}: {
+  editor: Editor;
+  onUploadImage: (file: File) => void;
+}) {
   const state = useEditorState({
     editor,
-    selector: ({ editor }) => ({
-      heading:
-        headings.find((level) => editor.isActive("heading", { level })) ?? 0,
-      bold: editor.isActive("bold"),
-      italic: editor.isActive("italic"),
-      strike: editor.isActive("strike"),
-      bullets: editor.isActive("bulletList"),
-      numbers: editor.isActive("orderedList"),
-      link: editor.isActive("link"),
-      color: editor.getAttributes("textStyle").color as string | undefined,
-      background: editor.getAttributes("textStyle").backgroundColor as
-        string | undefined,
-      canUndo: editor.can().undo(),
-      canRedo: editor.can().redo(),
-    }),
+    selector: ({ editor }) => {
+      const { selection } = editor.state;
+      const image =
+        selection instanceof NodeSelection &&
+        selection.node.type.name === ArticleImage.name
+          ? {
+              width: selection.node.attrs.width as string,
+              align: selection.node.attrs.align as string,
+              canMoveUp: !!imageMove(selection, -1),
+              canMoveDown: !!imageMove(selection, 1),
+            }
+          : null;
+      return {
+        heading:
+          headings.find((level) => editor.isActive("heading", { level })) ?? 0,
+        bold: editor.isActive("bold"),
+        italic: editor.isActive("italic"),
+        strike: editor.isActive("strike"),
+        bullets: editor.isActive("bulletList"),
+        numbers: editor.isActive("orderedList"),
+        link: editor.isActive("link"),
+        color: editor.getAttributes("textStyle").color as string | undefined,
+        background: editor.getAttributes("textStyle").backgroundColor as
+          string | undefined,
+        canUndo: editor.can().undo(),
+        canRedo: editor.can().redo(),
+        image,
+      };
+    },
   });
 
+  const imageInput = useRef<HTMLInputElement>(null);
   const [linkUrl, setLinkUrl] = useState<string | null>(null);
   const [invalidLink, setInvalidLink] = useState(false);
+
+  function moveImage(direction: -1 | 1) {
+    const { selection, tr } = editor.state;
+    if (
+      !(selection instanceof NodeSelection) ||
+      selection.node.type.name !== ArticleImage.name
+    )
+      return;
+    const move = imageMove(selection, direction);
+    if (!move) return;
+    tr.replaceWith(move.from, move.to, move.content);
+    tr.setSelection(NodeSelection.create(tr.doc, move.imagePosition));
+    editor.view.dispatch(tr.scrollIntoView());
+    editor.commands.focus();
+  }
 
   function applyLink() {
     const url = linkUrl?.trim() ?? "";
@@ -123,6 +185,24 @@ export function ArticleToolbar({ editor }: { editor: Editor }) {
         role="group"
         aria-label="Định dạng nội dung"
       >
+        <input
+          ref={imageInput}
+          type="file"
+          accept={articleCoverTypes.join(",")}
+          aria-label="Ảnh nội dung"
+          hidden
+          onChange={(event) => {
+            const file = event.currentTarget.files?.[0];
+            event.currentTarget.value = "";
+            if (file) onUploadImage(file);
+          }}
+        />
+        <Tool
+          label="Chèn ảnh nội dung"
+          onClick={() => imageInput.current?.click()}
+        >
+          <ImagePlus size={16} />
+        </Tool>
         <select
           aria-label="Kiểu đoạn văn"
           value={state.heading}
@@ -248,6 +328,70 @@ export function ArticleToolbar({ editor }: { editor: Editor }) {
           </Tool>
         </div>
       </div>
+      {state.image ? (
+        <div
+          className="article-toolbar article-image-tools"
+          role="group"
+          aria-label="Chỉnh ảnh nội dung"
+        >
+          <select
+            aria-label="Kích thước ảnh"
+            value={state.image.width}
+            onChange={(event) =>
+              editor
+                .chain()
+                .focus()
+                .updateAttributes(ArticleImage.name, {
+                  width: event.target.value,
+                })
+                .run()
+            }
+          >
+            {articleImageWidths.map((width) => (
+              <option key={width} value={width}>
+                {width}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Căn lề ảnh"
+            value={state.image.align}
+            onChange={(event) =>
+              editor
+                .chain()
+                .focus()
+                .updateAttributes(ArticleImage.name, {
+                  align: event.target.value,
+                })
+                .run()
+            }
+          >
+            <option value="left">Trái</option>
+            <option value="center">Giữa</option>
+            <option value="right">Phải</option>
+          </select>
+          <Tool
+            label="Di chuyển ảnh lên"
+            disabled={!state.image.canMoveUp}
+            onClick={() => moveImage(-1)}
+          >
+            <ArrowUp size={16} />
+          </Tool>
+          <Tool
+            label="Di chuyển ảnh xuống"
+            disabled={!state.image.canMoveDown}
+            onClick={() => moveImage(1)}
+          >
+            <ArrowDown size={16} />
+          </Tool>
+          <Tool
+            label="Xóa ảnh nội dung"
+            onClick={() => editor.chain().focus().deleteSelection().run()}
+          >
+            <Trash2 size={16} />
+          </Tool>
+        </div>
+      ) : null}
       {linkUrl !== null ? (
         <div className="article-link-editor">
           <div className="admin-field">

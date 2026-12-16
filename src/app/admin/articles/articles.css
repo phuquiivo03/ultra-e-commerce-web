@@ -70,6 +70,14 @@
   background: var(--background);
   font-size: 12px;
 }
+.article-image-tools {
+  border-radius: 0;
+}
+.article-image-feedback {
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 13px;
+}
 .article-tool-group {
   display: inline-flex;
   gap: 2px;
@@ -150,6 +158,23 @@
 }
 .article-prose p {
   margin: 0 0 0.75em;
+}
+.article-prose img[data-align] {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-block: 0.75em;
+  cursor: grab;
+}
+.article-prose img[data-align="center"] {
+  margin-inline: auto;
+}
+.article-prose img[data-align="right"] {
+  margin-inline-start: auto;
+}
+.article-prose img.ProseMirror-selectednode {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
 }
 .article-prose h1,
 .article-prose h2,

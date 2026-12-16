@@ -21,6 +21,7 @@ import {
 } from "@/lib/admin/articles";
 import { articleTypes, isArticleLink } from "@/lib/articles/model";
 import { blogArticlePath } from "@/lib/blog/model";
+import { ArticleImage } from "./article-image";
 import { ArticleToolbar } from "./article-toolbar";
 
 const extensions = [
@@ -30,6 +31,7 @@ const extensions = [
   TextStyle,
   Color,
   BackgroundColor,
+  ArticleImage,
 ];
 
 export function ArticleEditor({ initial }: { initial?: ArticleDraft }) {
@@ -48,12 +50,15 @@ export function ArticleEditor({ initial }: { initial?: ArticleDraft }) {
   );
   const [removeCover, setRemoveCover] = useState(false);
   const [coverError, setCoverError] = useState("");
+  const [imageError, setImageError] = useState("");
   const [message, setMessage] = useState<{ text: string; error?: boolean }>();
   const [publicationMessage, setPublicationMessage] = useState<{
     text: string;
     error?: boolean;
   }>();
-  const [pending, setPending] = useState<"save" | "publication" | null>(null);
+  const [pending, setPending] = useState<
+    "save" | "publication" | "image" | null
+  >(null);
   const submitting = useRef(false);
   const coverInput = useRef<HTMLInputElement>(null);
   const editor = useEditor({
@@ -81,16 +86,70 @@ export function ArticleEditor({ initial }: { initial?: ArticleDraft }) {
   const cover = preview ?? (removeCover ? null : saved?.cover_url);
   const generatedSlug = articleSlug(title);
 
+  async function uploadImage(source: File) {
+    if (!editor || submitting.current) return;
+    setImageError("");
+    if (
+      !articleCoverTypes.includes(source.type) ||
+      !source.size ||
+      source.size > articleCoverMaxBytes
+    ) {
+      setImageError("Chọn ảnh JPEG, PNG hoặc WebP có dung lượng tối đa 4 MB.");
+      return;
+    }
+
+    const position = editor.state.selection.to;
+    const body = new FormData();
+    body.set("file", source);
+    submitting.current = true;
+    setPending("image");
+    editor.setEditable(false);
+    try {
+      const response = await fetch("/api/admin/articles/images", {
+        method: "POST",
+        body,
+      });
+      if (response.status === 413)
+        throw new Error("Ảnh nội dung vượt giới hạn 4 MB.");
+      const result = await response.json();
+      if (!response.ok)
+        throw new Error(result.error ?? "Không thể tải ảnh lên.");
+      if (editor.isDestroyed) return;
+      editor.setEditable(true);
+      const inserted = editor
+        .chain()
+        .focus()
+        .insertContentAt(position, {
+          type: ArticleImage.name,
+          attrs: { src: result.url },
+        })
+        .run();
+      if (!inserted) throw new Error("Không thể chèn ảnh tại vị trí đã chọn.");
+    } catch (error) {
+      setImageError(
+        error instanceof Error &&
+          !(error instanceof SyntaxError) &&
+          !(error instanceof TypeError)
+          ? error.message
+          : "Không thể tải ảnh lên. Vui lòng thử lại.",
+      );
+    } finally {
+      submitting.current = false;
+      setPending(null);
+      if (!editor.isDestroyed && !editor.isEditable) editor.setEditable(true);
+    }
+  }
+
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!editor || submitting.current || coverError) return;
-    if (editor.isEmpty || !editor.getText().trim()) {
+    const html = editor.getHTML();
+    if (!editor.getText().trim() && !html.includes("<img ")) {
       setMessage({ text: "Hãy nhập nội dung bài viết.", error: true });
       editor.commands.focus();
       return;
     }
     const body = new FormData(event.currentTarget);
-    const html = editor.getHTML();
     if (new TextEncoder().encode(html).byteLength > articleContentMaxBytes) {
       setMessage({
         text: "Nội dung bài viết vượt giới hạn dung lượng.",
@@ -271,7 +330,22 @@ export function ArticleEditor({ initial }: { initial?: ArticleDraft }) {
           >
             <h2 id="article-content-label">Nội dung bài viết</h2>
             <div className="article-writing-surface">
-              {editor ? <ArticleToolbar editor={editor} /> : null}
+              {editor ? (
+                <ArticleToolbar editor={editor} onUploadImage={uploadImage} />
+              ) : null}
+              {pending === "image" ? (
+                <p className="article-image-feedback" role="status">
+                  Đang tải ảnh và chuyển sang WebP…
+                </p>
+              ) : null}
+              {imageError ? (
+                <p
+                  className="article-image-feedback article-error"
+                  role="alert"
+                >
+                  {imageError}
+                </p>
+              ) : null}
               <EditorContent editor={editor} />
             </div>
           </section>

@@ -2,6 +2,7 @@ import { blogCacheTag } from "@/lib/blog/model";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { requireArticleAccess } from "@/lib/admin/article-access";
 import { prepareArticleContent } from "@/lib/admin/article-content";
+import { readArticleForm } from "@/lib/admin/article-form";
 import {
   articleContentMaxBytes,
   articleCoverMaxBytes,
@@ -10,7 +11,7 @@ import {
   articleSlug,
   articleSlugPattern,
 } from "@/lib/admin/articles";
-import { articleTypes } from "@/lib/articles/model";
+import { articleImageBucket, articleTypes } from "@/lib/articles/model";
 import {
   convertImageToWebp,
   matchesImageMimeType,
@@ -29,35 +30,6 @@ const maxRequestBytes =
   articleCoverMaxBytes + articleContentMaxBytes + 16 * 1024;
 const staleMessage =
   "Bài viết đã thay đổi. Hãy mở lại bài trước khi tiếp tục chỉnh sửa.";
-
-async function readArticleForm(request: Request) {
-  const contentType = request.headers.get("content-type");
-  if (!contentType?.startsWith("multipart/form-data;") || !request.body) {
-    throw new RequestError("Biểu mẫu bài viết không hợp lệ.", 415);
-  }
-  let size = 0;
-  const tooLarge = new RequestError(
-    "Biểu mẫu hoặc ảnh bìa vượt giới hạn dung lượng.",
-    413,
-  );
-  const stream = request.body.pipeThrough(
-    new TransformStream<Uint8Array, Uint8Array>({
-      transform(chunk, controller) {
-        size += chunk.byteLength;
-        if (size > maxRequestBytes) throw tooLarge;
-        controller.enqueue(chunk);
-      },
-    }),
-  );
-  try {
-    return await new Response(stream, {
-      headers: { "content-type": contentType },
-    }).formData();
-  } catch {
-    if (size > maxRequestBytes) throw tooLarge;
-    throw new RequestError("Không thể đọc biểu mẫu bài viết.");
-  }
-}
 
 function readText(form: FormData, key: string) {
   const value = form.get(key);
@@ -95,7 +67,11 @@ async function saveArticle(request: Request, updating: boolean) {
   try {
     checkOrigin(request, { requireJson: false });
     await requireArticleAccess();
-    const form = await readArticleForm(request);
+    const form = await readArticleForm(
+      request,
+      maxRequestBytes,
+      "Biểu mẫu hoặc ảnh bìa vượt giới hạn dung lượng.",
+    );
     const title = readText(form, "title");
     const excerpt = readText(form, "excerpt");
     const type = readText(form, "type");
@@ -127,8 +103,8 @@ async function saveArticle(request: Request, updating: boolean) {
     ) {
       throw new RequestError("Biểu mẫu bài viết không hợp lệ.");
     }
-    const { html, markdown, hasText } = prepareArticleContent(source);
-    if (!hasText) throw new RequestError("Hãy nhập nội dung bài viết.");
+    const { html, markdown, hasContent } = prepareArticleContent(source);
+    if (!hasContent) throw new RequestError("Hãy nhập nội dung bài viết.");
 
     const client = createPrivilegedSupabase();
     let previous = null;
@@ -153,7 +129,7 @@ async function saveArticle(request: Request, updating: boolean) {
       );
     }
 
-    const bucket = client.storage.from("article-covers");
+    const bucket = client.storage.from(articleImageBucket);
     async function cleanupCover(path: string) {
       try {
         const { error } = await bucket.remove([path]);

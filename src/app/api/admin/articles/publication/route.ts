@@ -1,7 +1,7 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { requireArticleAccess } from "@/lib/admin/article-access";
 import { articleIdPattern } from "@/lib/admin/articles";
-import { hasArticleText, renderArticleHtml } from "@/lib/articles/content";
+import { hasArticleContent, renderArticleHtml } from "@/lib/articles/content";
 import { blogCacheTag, isBlogSlug } from "@/lib/blog/model";
 import {
   checkOrigin,
@@ -51,7 +51,7 @@ export async function PATCH(request: Request) {
       is_published &&
       (!title.trim() ||
         !isBlogSlug(current.slug) ||
-        !hasArticleText(renderArticleHtml(content_html, content)))
+        !hasArticleContent(renderArticleHtml(content_html, content)))
     ) {
       throw new RequestError(
         "Hãy lưu tiêu đề, slug hợp lệ và nội dung trước khi xuất bản.",
