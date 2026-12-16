@@ -1,5 +1,5 @@
 import { Icon } from "@/components/ui/icon";
-import { shopZaloUrl } from "@/lib/sourcing/server";
+import { shopZaloUrl } from "@/lib/server/support-contact";
 import Image from "next/image";
 import Link from "next/link";
 

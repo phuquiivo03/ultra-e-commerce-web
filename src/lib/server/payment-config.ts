@@ -1,5 +1,6 @@
 import "server-only";
 import { validPaymentBank, type PaymentBank } from "@/lib/payments/vietqr";
+import { shopZaloUrl } from "./support-contact";
 
 export const paymentPolicy = {
   cod: true,
@@ -13,7 +14,7 @@ export function paymentBankConfiguration(): PaymentBank | null {
     bankName: process.env.PAYMENT_BANK_NAME?.trim() ?? "",
     accountNumber: process.env.PAYMENT_BANK_ACCOUNT_NUMBER?.trim() ?? "",
     accountName: process.env.PAYMENT_BANK_ACCOUNT_NAME?.trim() ?? "",
-    zaloUrl: process.env.PAYMENT_ZALO_URL?.trim() ?? "",
+    zaloUrl: shopZaloUrl() ?? "",
   };
   return validPaymentBank(bank) ? bank : null;
 }

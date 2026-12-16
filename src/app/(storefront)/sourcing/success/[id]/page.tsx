@@ -7,7 +7,8 @@ import {
 } from "@/components/sourcing/shared";
 import { SourcingReceiptConfirmed } from "@/components/sourcing/success";
 import { requestSummary, sourcingDate } from "@/lib/sourcing/model";
-import { customerSourcingDetail, shopZaloUrl } from "@/lib/sourcing/server";
+import { customerSourcingDetail } from "@/lib/sourcing/server";
+import { shopZaloUrl } from "@/lib/server/support-contact";
 export default async function SourcingSuccess({
   params,
 }: {

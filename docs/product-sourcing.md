@@ -13,7 +13,7 @@ Implemented December 6, 2026. The working tree contains the complete feature. Bo
 - Existing profile/display helpers, `normalizeVietnamesePhone`, `CustomerAvatar`, account order navigation/CSS conventions, and `CopyButton`.
 - Existing `AdminShell`, RBAC roles/permissions, compact Admin table/detail conventions, and database-backed `consume_rate_limit` infrastructure.
 - Existing same-origin validation, bounded JSON reader, safe public errors, private cache headers, verified identity, HMAC guest cookie and project/environment guards.
-- Existing Sharp dependency, official `PAYMENT_ZALO_URL`, Node test runner, Playwright, Axe and isolated PostgreSQL harness. No dependency was added.
+- Existing Sharp dependency, official `ZALO_SUPPORT_URL`, Node test runner, Playwright, Axe and isolated PostgreSQL harness. No dependency was added.
 
 All new customer and Admin interface copy is Vietnamese. Existing storefront brand/font/color tokens were not changed. The original first-slide wording was intentionally preserved exactly as requested.
 
@@ -142,7 +142,7 @@ SOURCING_MAX_QUANTITY=1000000
 SOURCING_MAX_UPLOAD_BYTES=20971520
 ```
 
-Total original image bytes default to 20 MB (bounded at 25 MB); the hard per-image maximum is 5 MB and maximum count is five. Hosts/proxies must accept the upload route's 5 MB request body. Official shop Zalo reuses `PAYMENT_ZALO_URL`; the action is hidden when absent/invalid. No new Zalo identity was invented.
+Total original image bytes default to 20 MB (bounded at 25 MB); the hard per-image maximum is 5 MB and maximum count is five. Hosts/proxies must accept the upload route's 5 MB request body. The shop Zalo link uses `ZALO_SUPPORT_URL`, shared with the storefront and VietQR; the action is hidden when absent/invalid. No new Zalo identity was invented.
 
 Cleanup worker:
 

@@ -18,12 +18,15 @@ const environment = {
   PAYMENT_BANK_NAME: bank.bankName,
   PAYMENT_BANK_ACCOUNT_NUMBER: bank.accountNumber,
   PAYMENT_BANK_ACCOUNT_NAME: bank.accountName,
-  PAYMENT_ZALO_URL: bank.zaloUrl,
+  ZALO_SUPPORT_URL: bank.zaloUrl,
 };
 const config = (env = environment) =>
   loadServer(
     "src/lib/server/payment-config.ts",
-    { "@/lib/payments/vietqr": payment },
+    {
+      "@/lib/payments/vietqr": payment,
+      "./support-contact": loadServer("src/lib/server/support-contact.ts", {}, env),
+    },
     env,
   );
 
@@ -103,7 +106,7 @@ test("payment config exposes only availability, requires official Zalo and regis
     assert.equal(
       config({
         ...environment,
-        PAYMENT_ZALO_URL: url,
+        ZALO_SUPPORT_URL: url,
       }).paymentBankConfiguration(),
       null,
     );

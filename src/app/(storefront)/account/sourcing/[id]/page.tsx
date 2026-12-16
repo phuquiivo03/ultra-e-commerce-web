@@ -1,7 +1,8 @@
 import { requireCustomer } from "@/lib/auth/server";
 import { CustomerSourcingDetails } from "@/components/sourcing/request-details";
 import { SourcingEmpty } from "@/components/sourcing/shared";
-import { customerSourcingDetail, shopZaloUrl } from "@/lib/sourcing/server";
+import { customerSourcingDetail } from "@/lib/sourcing/server";
+import { shopZaloUrl } from "@/lib/server/support-contact";
 import "@/components/sourcing/sourcing.css";
 export const dynamic = "force-dynamic";
 export default async function AccountSourcingDetail({

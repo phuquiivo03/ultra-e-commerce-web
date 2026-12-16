@@ -1,6 +1,7 @@
 import { CustomerSourcingDetails } from "@/components/sourcing/request-details";
 import { SourcingEmpty } from "@/components/sourcing/shared";
-import { customerSourcingDetail, shopZaloUrl } from "@/lib/sourcing/server";
+import { customerSourcingDetail } from "@/lib/sourcing/server";
+import { shopZaloUrl } from "@/lib/server/support-contact";
 export default async function SourcingDetails({
   params,
 }: {

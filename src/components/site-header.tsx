@@ -1,4 +1,4 @@
-import { Icon } from "@/components/ui/icon";
+import Image from "next/image";
 import { HeaderActions } from "@/components/storefront-interactions";
 import { CategoryNavigation } from "@/components/category-navigation";
 import "@/components/sourcing/search.css";
@@ -10,9 +10,11 @@ import { PrimaryNavigation } from "@/components/primary-navigation";
 import { getCustomer, customerDisplay } from "@/lib/auth/server";
 import { AccountMenu, LoginLink } from "@/components/auth/account-menu";
 import { Brand } from "@/components/brand";
+import { shopZaloUrl } from "@/lib/server/support-contact";
 
 export async function SiteHeader() {
   const [categories, customer] = await Promise.all([storefrontCategories(), getCustomer()]);
+  const zalo = shopZaloUrl();
   return (
     <>
       <header className="site-header" id="top">
@@ -32,15 +34,19 @@ export async function SiteHeader() {
 
           <HeaderSearch />
 
-          <a className="masthead__contact" href="tel:02866704455">
-            <span className="masthead__contact-icon">
-              <Icon name="headphones" size={19} />
-            </span>
-            <span>
-              <small>Cần tư vấn kỹ thuật?</small>
-              <strong>0868686868</strong>
-            </span>
-          </a>
+          {zalo ? (
+            <a className="masthead__contact" href={zalo}>
+              <span className="masthead__contact-icon">
+                <Image src="/zalo-icon.png" alt="" width={26} height={26} />
+              </span>
+              <span>
+                <small>Cần tư vấn kỹ thuật?</small>
+                <strong>Liên hệ qua Zalo</strong>
+              </span>
+            </a>
+          ) : (
+            <span className="masthead__contact" aria-hidden="true" />
+          )}
 
           <HeaderActions account={<AccountMenu customer={customer ? customerDisplay(customer) : null} />} />
         </div>

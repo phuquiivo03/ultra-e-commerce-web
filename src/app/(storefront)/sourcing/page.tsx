@@ -5,7 +5,8 @@ import { SourcingRequestForm } from "@/components/sourcing/request-form";
 import { SourcingProcess, SourcingSupport } from "@/components/sourcing/shared";
 import { getCustomer, customerDisplay } from "@/lib/auth/server";
 import { sourcingContext } from "@/lib/sourcing/model";
-import { shopZaloUrl, sourcingLimits } from "@/lib/sourcing/server";
+import { sourcingLimits } from "@/lib/sourcing/server";
+import { shopZaloUrl } from "@/lib/server/support-contact";
 
 export default async function SourcingPage({
   searchParams,

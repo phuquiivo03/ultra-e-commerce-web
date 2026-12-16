@@ -29,12 +29,6 @@ export function sourcingLimits() {
     ),
   };
 }
-export function shopZaloUrl() {
-  const value = process.env.PAYMENT_ZALO_URL?.trim() ?? "";
-  return /^https:\/\/zalo\.me\/[A-Za-z0-9_-]{3,100}$/.test(value)
-    ? value
-    : null;
-}
 export const asJson = (value: unknown) =>
   JSON.parse(JSON.stringify(value)) as Json;
 export function sourcingRpcError(error: { message: string; code?: string }) {

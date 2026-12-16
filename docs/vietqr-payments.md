@@ -25,10 +25,10 @@ Audit kho mã và Cloud staging ngày 06/12/2026 cho thấy:
 | `PAYMENT_BANK_NAME` | `BIDV` |
 | `PAYMENT_BANK_ACCOUNT_NUMBER` | `7110428482` |
 | `PAYMENT_BANK_ACCOUNT_NAME` | Tên đăng ký thực tế tại ngân hàng, viết hoa không dấu, 5–50 ký tự chữ/số/khoảng trắng |
-| `PAYMENT_ZALO_URL` | Địa chỉ chính thức dạng `https://zalo.me/<identifier>`, 3–100 ký tự chữ/số/`_`/`-`, không query/fragment |
+| `ZALO_SUPPORT_URL` | Địa chỉ chính thức dạng `https://zalo.me/<identifier>`, 3–100 ký tự chữ/số/`_`/`-`, không query/fragment |
 | `PAYMENT_REVIEW_AFTER_HOURS` | Tùy chọn, số nguyên 1–8760: ngưỡng đưa đơn vào danh sách cần rà soát, **không** tự hủy |
 
-`.env.example` để trống tên chủ tài khoản và Zalo để tránh điền thông tin phỏng đoán. Môi trường staging hiện đã có đủ cấu hình hợp lệ về định dạng; shop vẫn cần đối chiếu tên đăng ký và liên hệ chính thức. Các tệp `.env` và `.env.local` thật không được agent sửa. Thiếu/sai một trường nhận tiền hoặc Zalo sẽ vô hiệu hóa lựa chọn VietQR; RPC cũng từ chối tạo mới với `PAYMENT_CONFIGURATION_REQUIRED`. COD vẫn hoạt động. DTO checkout chỉ trả danh sách phương thức và thông báo vận hành.
+`.env.example` để trống tên chủ tài khoản và Zalo để tránh điền thông tin phỏng đoán. Khi triển khai thay đổi này, chuyển URL đang dùng từ `PAYMENT_ZALO_URL` sang `ZALO_SUPPORT_URL` trong cấu hình môi trường. Shop vẫn cần đối chiếu tên đăng ký và liên hệ chính thức. Các tệp `.env` và `.env.local` thật không được agent sửa. Thiếu/sai một trường nhận tiền hoặc Zalo sẽ vô hiệu hóa lựa chọn VietQR; RPC cũng từ chối tạo mới với `PAYMENT_CONFIGURATION_REQUIRED`. COD vẫn hoạt động. DTO checkout chỉ trả danh sách phương thức và thông báo vận hành.
 
 Cấu hình phải được xác minh với chủ shop và triển khai sau migration. Thay đổi tài khoản/Zalo chỉ áp dụng cho đơn mới; đơn đang chờ dùng bản chụp đã lưu. Không cập nhật hàng loạt bản chụp của đơn cũ.
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalDocument } from "@/components/legal-document";
-import { shopZaloUrl } from "@/lib/sourcing/server";
+import { shopZaloUrl } from "@/lib/server/support-contact";
 
 const title = "Điều khoản sử dụng";
 
