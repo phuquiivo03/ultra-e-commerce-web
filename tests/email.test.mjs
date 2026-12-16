@@ -336,6 +336,16 @@ test("order notification uses accepted recipient and RPC snapshots, with a stabl
   assert.ok(notification.deliveries[0].text.includes("255.000"));
   assert.ok(notification.deliveries[0].text.includes("ESP32"));
   assert.doesNotMatch(notification.deliveries[0].text, /forged item/);
+  for (const body of [
+    notification.deliveries[0].html,
+    notification.deliveries[0].text,
+  ]) {
+    assert.ok(body.includes("***678"));
+    assert.ok(body.includes("***, TP. Hồ Chí Minh"));
+    assert.ok(!body.includes(acceptedRecipient.phone));
+    assert.ok(!body.includes(acceptedRecipient.address));
+    assert.ok(!body.includes(acceptedRecipient.ward));
+  }
   assert.equal(notification.logs.length, 0);
 });
 

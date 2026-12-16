@@ -763,6 +763,10 @@ export function CheckoutPageClient({
               {problem}
             </p>
           ) : null}
+          <p className="shopping-muted checkout-privacy">
+            Thông tin của bạn được sử dụng để xử lý đơn hàng, giao nhận và hỗ trợ sau bán hàng. Xem{" "}
+            <Link href="/privacy" target="_blank" rel="noopener">Chính sách bảo mật</Link>.
+          </p>
           <button
             className="button button--primary checkout-submit"
             disabled={!contextReady || submitting || Boolean(stockError) ||

@@ -555,6 +555,13 @@ export function SourcingRequestForm({
             ) : null}
           </div>
         ) : null}
+        <p className="sourcing-privacy">
+          VOLT Store dùng thông tin bạn nhập, từ khóa tìm kiếm (nếu có) và ảnh
+          tham khảo để tìm linh kiện và tư vấn qua Zalo. Hệ thống lưu bản nháp
+          khi bạn gửi yêu cầu và ghi tên tệp khi ảnh được tải lên. Vui lòng tránh tải lên dữ liệu
+          cá nhân nhạy cảm không cần thiết. Xem{" "}
+          <Link href="/privacy" target="_blank" rel="noopener">Chính sách bảo mật</Link>.
+        </p>
         <button
           className="button button--primary sourcing-submit"
           type="submit"
@@ -571,10 +578,6 @@ export function SourcingRequestForm({
             </>
           )}
         </button>
-        <p className="sourcing-privacy">
-          Thông tin liên hệ và hình ảnh được sử dụng để xử lý yêu cầu của bạn.{" "}
-          <Link href="/privacy">Chính sách bảo mật</Link>.
-        </p>
         <span role="status" className="visually-hidden">
           {busy ? phase : ""}
         </span>

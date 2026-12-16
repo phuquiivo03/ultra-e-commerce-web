@@ -781,6 +781,14 @@
 .checkout-summary .shopping-grand-total strong {
   font-size: var(--font-size-x-large);
 }
+.checkout-privacy {
+  margin: 12px 0;
+  font-size: var(--font-size-small);
+}
+.checkout-privacy a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .shopping-simulation {
   padding: 16px;
   margin-top: 20px;

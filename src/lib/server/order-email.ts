@@ -7,8 +7,6 @@ export type OrderEmailRecipient = {
   name: string;
   email?: string;
   phone: string;
-  address: string;
-  ward: string;
   city: string;
 };
 
@@ -28,8 +26,8 @@ export async function sendOrderConfirmation(
       code: order.code,
       createdAt: order.createdAt,
       customerName: recipient.name.trim(),
-      phone: recipient.phone,
-      address: `${recipient.address.trim()}, ${recipient.ward}, ${recipient.city}`,
+      phone: `***${recipient.phone.slice(-3)}`,
+      address: `***, ${recipient.city}`,
       paymentMethod: order.paymentMethod,
       subtotal: order.subtotal,
       discount: order.discount,

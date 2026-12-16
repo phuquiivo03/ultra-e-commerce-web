@@ -23,7 +23,10 @@ export default async function Login({ searchParams }: { searchParams: Promise<Re
     <p>Đăng nhập để lưu thông tin giao hàng, quản lý tài khoản và mua sắm thuận tiện hơn.</p>
     {message ? <p className="auth-notice" role="alert">{message}</p> : null}
     <GoogleSignIn callbackUrl={callback.href} loginUrl={new URL(loginPath(next), origin).href} />
-    <p className="auth-legal">Khi tiếp tục, bạn đồng ý với <Link href="/terms">Điều khoản sử dụng</Link> và <Link href="/privacy">Chính sách bảo mật</Link> của VOLT Store.</p>
+    <p className="auth-legal">
+      Khi tiếp tục, bạn đồng ý với <Link href="/terms">Điều khoản sử dụng</Link>. Xem{" "}
+      <Link href="/privacy">Chính sách bảo mật</Link> để biết cách VOLT Store xử lý dữ liệu.
+    </p>
     <Link href="/" className="text-link auth-back">← Tiếp tục khám phá cửa hàng</Link>
   </section>;
 }

@@ -112,7 +112,7 @@ export function orderConfirmationEmail(
     "",
     `Xin chào ${order.customerName},`,
     "",
-    "Cảm ơn bạn đã lựa chọn Mạch Ultra.",
+    "Cảm ơn bạn đã lựa chọn VOLT Store.",
     "Đơn hàng của bạn đã được ghi nhận và đang chờ xác nhận.",
     "",
     `Mã đơn hàng: ${order.code}`,
@@ -156,8 +156,8 @@ export function orderConfirmationEmail(
     "",
     "Vui lòng giữ mã đơn hàng để liên hệ khi cần hỗ trợ.",
     "",
-    "Cảm ơn bạn đã đồng hành cùng Mạch Ultra!",
-    "Mạch Ultra — Ý tưởng của bạn, bắt đầu từ đây.",
+    "Cảm ơn bạn đã đồng hành cùng VOLT Store!",
+    "VOLT Store — Ý tưởng của bạn, bắt đầu từ đây.",
   ].join("\n");
 
   // Product rows
@@ -407,7 +407,7 @@ export function orderConfirmationEmail(
     mso-hide:all;
   ">
     Đơn hàng của bạn đã được ghi nhận.
-    Cảm ơn bạn đã lựa chọn Mạch Ultra!
+    Cảm ơn bạn đã lựa chọn VOLT Store!
   </div>
 
   <table
@@ -458,7 +458,7 @@ export function orderConfirmationEmail(
                 letter-spacing:2px;
                 color:#ffffff;
               ">
-                MẠCH<span style="color:#fdba74;">MỞ</span>
+                VOLT STORE</span>
               </p>
 
               <p style="
@@ -534,7 +534,7 @@ export function orderConfirmationEmail(
                 font-size:14px;
                 color:${colors.muted};
               ">
-                Cảm ơn bạn đã lựa chọn Mạch Ultra.
+                Cảm ơn bạn đã lựa chọn VOLT Store.
               </p>
             </td>
           </tr>
@@ -561,7 +561,7 @@ export function orderConfirmationEmail(
                 line-height:1.8;
                 color:${colors.muted};
               ">
-                Mạch Ultra đã nhận được đơn hàng của bạn.
+                VOLT Store đã nhận được đơn hàng của bạn.
                 Chúng tôi sẽ kiểm tra và chuẩn bị các linh kiện
                 để gửi đến bạn sớm nhất.
               </p>
@@ -929,7 +929,7 @@ export function orderConfirmationEmail(
                 ${renderStep(
                   1,
                   "Xác nhận đơn hàng",
-                  "Mạch Ultra kiểm tra thông tin đơn hàng và tình trạng sản phẩm.",
+                  "VOLT Store kiểm tra thông tin đơn hàng và tình trạng sản phẩm.",
                 )}
 
                 ${renderStep(
@@ -978,7 +978,7 @@ export function orderConfirmationEmail(
                       color:${colors.muted};
                     ">
                       Vui lòng cung cấp mã đơn hàng khi liên hệ
-                      với Mạch Ultra để được hỗ trợ nhanh hơn.
+                      với VOLT Store để được hỗ trợ nhanh hơn.
                     </p>
 
                     <p style="
@@ -986,7 +986,7 @@ export function orderConfirmationEmail(
                       font-size:13px;
                       font-weight:600;
                     ">
-                      Cảm ơn bạn đã đồng hành cùng Mạch Ultra!
+                      Cảm ơn bạn đã đồng hành cùng VOLT Store!
                     </p>
                   </td>
                 </tr>
@@ -1036,7 +1036,7 @@ export function orderConfirmationEmail(
                 font-size:11px;
                 color:#94a3b8;
               ">
-                &copy; ${new Date().getFullYear()} Mạch Ultra.
+                &copy; ${new Date().getFullYear()} VOLT Store.
                 Bảo lưu mọi quyền.
               </p>
             </td>

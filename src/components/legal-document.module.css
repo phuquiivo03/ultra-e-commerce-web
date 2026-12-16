@@ -1,0 +1,84 @@
+.page {
+  background: #fff;
+}
+
+.document {
+  max-width: 768px;
+  padding-block: 40px 64px;
+  font-size: var(--font-size-large);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.header {
+  padding-bottom: 30px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: clamp(30px, 4vw, 36px);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+}
+
+.header p {
+  margin: 8px 0 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-medium);
+}
+
+.section {
+  padding-block: 15px;
+  border-top: 1px solid var(--border);
+}
+
+.section:last-child {
+  padding-bottom: 0;
+}
+
+.section h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 12px;
+  font-size: var(--font-size-heading);
+  line-height: 1.4;
+  font-weight: var(--font-weight-semibold);
+}
+
+.section h2 span {
+  flex-shrink: 0;
+  color: #3b82f6;
+  font-variant-numeric: tabular-nums;
+}
+
+.section p,
+.section ul {
+  margin: 0;
+}
+
+.section ul {
+  padding-inline-start: 22px;
+}
+
+.section > * + :is(p, ul),
+.section li + li {
+  margin-top: 8px;
+}
+
+.section a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+  .document {
+    padding-block: 32px 48px;
+    font-size: 15px;
+  }
+
+  .section h2 {
+    font-size: 17px;
+  }
+}

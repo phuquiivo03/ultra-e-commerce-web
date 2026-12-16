@@ -1,28 +1,19 @@
 import { Icon } from "@/components/ui/icon";
+import { shopZaloUrl } from "@/lib/sourcing/server";
 import Image from "next/image";
+import Link from "next/link";
 
-const footerGroups = [
-  {
-    title: "Hỗ trợ",
-    links: [
-      "Hướng dẫn mua hàng",
-      "Chính sách giao hàng",
-      "Đổi trả & bảo hành",
-      "Câu hỏi thường gặp",
-      "Liên hệ kỹ thuật",
-    ],
-  },
-  {
-    title: "Thông tin liên hệ",
-    links: [
-      "Địa chỉ: Lê Thị Kỉnh, Nhà Bè, TP.HCM",
-      "Hotline: 086868686",
-      "Zalo hỗ trợ: link...",
-    ],
-  },
+const supportLinks = [
+  "Hướng dẫn mua hàng",
+  "Chính sách giao hàng",
+  "Đổi trả & bảo hành",
+  "Câu hỏi thường gặp",
+  "Liên hệ kỹ thuật",
 ];
 
 export function SiteFooter() {
+  const zalo = shopZaloUrl();
+
   return (
     <footer className="site-footer" id="footer">
       <div className="container site-footer__main">
@@ -40,16 +31,20 @@ export function SiteFooter() {
             <Icon name="map-pin" size={18} /> TP. Hồ Chí Minh, Việt Nam
           </a> */}
         </div>
-        {footerGroups.map((group) => (
-          <div className="footer-links" key={group.title}>
-            <h2>{group.title}</h2>
-            {group.links.map((link) => (
-              <a href="#san-pham-moi" key={link}>
-                {link}
-              </a>
-            ))}
+        <div className="footer-links">
+          <h2>Hỗ trợ</h2>
+          {supportLinks.map((link) => (
+            <a href="#san-pham-moi" key={link}>
+              {link}
+            </a>
+          ))}
+        </div>
+        {zalo && (
+          <div className="footer-links">
+            <h2>Thông tin liên hệ</h2>
+            <a href={zalo}>Zalo hỗ trợ</a>
           </div>
-        ))}
+        )}
         {/* <div className="site-footer__social">
           <h2>Theo dõi hành trình</h2>
           <p>Chia sẻ dự án và khám phá cảm hứng mới cùng cộng đồng VOLT Store.</p>
@@ -69,8 +64,8 @@ export function SiteFooter() {
       <div className="container site-footer__bottom">
         <p>© 2026 VOLT Store - Vietnam Open  Lab & Tech</p>
         <div>
-          <a href="#footer">Chính sách bảo mật</a>
-          <a href="#footer">Điều khoản sử dụng</a>
+          <Link href="/privacy">Chính sách bảo mật</Link>
+          <Link href="/terms">Điều khoản sử dụng</Link>
           <span>
             Thiết kế cho maker <Icon name="sparkles" size={13} />
           </span>
