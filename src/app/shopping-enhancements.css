@@ -782,10 +782,25 @@
   font-size: var(--font-size-x-large);
 }
 .checkout-privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   margin: 12px 0;
-  font-size: var(--font-size-small);
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+}
+.checkout-privacy svg {
+  flex-shrink: 0;
+  margin-top: 3px;
 }
 .checkout-privacy a {
+  color: #3b82f6;
+  font-weight: 500;
+}
+.checkout-privacy a:hover,
+.checkout-privacy a:focus-visible {
   text-decoration: underline;
   text-underline-offset: 2px;
 }

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { LockKeyhole } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LoginLink } from "@/components/auth/account-menu";
 import { normalizeVoucherCode, voucherCodePattern } from "@/lib/vouchers";
@@ -763,9 +764,14 @@ export function CheckoutPageClient({
               {problem}
             </p>
           ) : null}
-          <p className="shopping-muted checkout-privacy">
-            Thông tin của bạn được sử dụng để xử lý đơn hàng, giao nhận và hỗ trợ sau bán hàng. Xem{" "}
-            <Link href="/privacy" target="_blank" rel="noopener">Chính sách bảo mật</Link>.
+          <p className="checkout-privacy">
+            <LockKeyhole size={14} aria-hidden="true" />
+            <span>
+              Thông tin của bạn được sử dụng để xử lý đơn hàng, giao nhận và hỗ trợ sau bán hàng.{" "}
+              <Link href="/privacy" target="_blank" rel="noopener noreferrer">
+                Chính sách bảo mật
+              </Link>
+            </span>
           </p>
           <button
             className="button button--primary checkout-submit"

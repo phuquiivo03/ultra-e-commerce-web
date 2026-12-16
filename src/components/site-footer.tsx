@@ -66,9 +66,6 @@ export function SiteFooter() {
         <div>
           <Link href="/privacy">Chính sách bảo mật</Link>
           <Link href="/terms">Điều khoản sử dụng</Link>
-          <span>
-            Thiết kế cho maker <Icon name="sparkles" size={13} />
-          </span>
         </div>
       </div>
     </footer>
