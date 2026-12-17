@@ -19,8 +19,13 @@ import {
   articleSlugPattern,
   type ArticleDraft,
 } from "@/lib/admin/articles";
-import { articleTypes, isArticleLink } from "@/lib/articles/model";
-import { blogArticlePath } from "@/lib/blog/model";
+import { isArticleLink } from "@/lib/articles/model";
+import {
+  articleCollections,
+  blogArticlePath,
+  type ArticleCollection,
+} from "@/lib/blog/model";
+import { projectCategoryGroups } from "@/data/projects";
 import { ArticleImage } from "./article-image";
 import { ArticleToolbar } from "./article-toolbar";
 
@@ -34,7 +39,15 @@ const extensions = [
   ArticleImage,
 ];
 
-export function ArticleEditor({ initial }: { initial?: ArticleDraft }) {
+export function ArticleEditor({
+  initial,
+  collection = "articles",
+}: {
+  initial?: ArticleDraft;
+  collection?: ArticleCollection;
+}) {
+  const { adminPath, item, labels } = articleCollections[collection];
+  const heading = collection === "projects" ? "Đề tài" : "Bài viết";
   const router = useRouter();
   const [title, setTitle] = useState(initial?.title ?? "");
   const [slug, setSlug] = useState(initial?.slug ?? "");
@@ -145,14 +158,14 @@ export function ArticleEditor({ initial }: { initial?: ArticleDraft }) {
     if (!editor || submitting.current || coverError) return;
     const html = editor.getHTML();
     if (!editor.getText().trim() && !html.includes("<img ")) {
-      setMessage({ text: "Hãy nhập nội dung bài viết.", error: true });
+      setMessage({ text: `Hãy nhập nội dung ${item}.`, error: true });
       editor.commands.focus();
       return;
     }
     const body = new FormData(event.currentTarget);
     if (new TextEncoder().encode(html).byteLength > articleContentMaxBytes) {
       setMessage({
-        text: "Nội dung bài viết vượt giới hạn dung lượng.",
+        text: `Nội dung ${item} vượt giới hạn dung lượng.`,
         error: true,
       });
       return;
@@ -160,7 +173,7 @@ export function ArticleEditor({ initial }: { initial?: ArticleDraft }) {
 
     const effectiveSlug = slug.trim() || generatedSlug;
     if (!effectiveSlug) {
-      setMessage({ text: "Hãy nhập slug cho bài viết.", error: true });
+      setMessage({ text: `Hãy nhập slug cho ${item}.`, error: true });
       event.currentTarget
         .querySelector<HTMLInputElement>("#article-slug")
         ?.focus();
@@ -180,7 +193,7 @@ export function ArticleEditor({ initial }: { initial?: ArticleDraft }) {
     setPublicationMessage(undefined);
     editor.setEditable(false);
     try {
-      const response = await fetch("/api/admin/articles", {
+      const response = await fetch(`/api${adminPath}`, {
         method: saved ? "PATCH" : "POST",
         body,
       });
@@ -188,14 +201,14 @@ export function ArticleEditor({ initial }: { initial?: ArticleDraft }) {
         throw new Error("Nội dung hoặc ảnh bìa vượt giới hạn dung lượng.");
       const result = await response.json();
       if (!response.ok)
-        throw new Error(result.error ?? "Không thể lưu bài viết.");
+        throw new Error(result.error ?? `Không thể lưu ${item}.`);
       setSaved(result.article);
       setSlug(result.article.slug);
       setRemoveCover(false);
       setFile(null);
       if (coverInput.current) coverInput.current.value = "";
-      setMessage({ text: "Đã lưu bài viết." });
-      if (!saved) router.replace(`/admin/articles/${result.article.id}/edit`);
+      setMessage({ text: `Đã lưu ${item}.` });
+      if (!saved) router.replace(`${adminPath}/${result.article.id}/edit`);
     } catch (error) {
       setMessage({
         text:
@@ -203,7 +216,7 @@ export function ArticleEditor({ initial }: { initial?: ArticleDraft }) {
           !(error instanceof SyntaxError) &&
           !(error instanceof TypeError)
             ? error.message
-            : "Không thể xác nhận đã lưu bài viết. Vui lòng kiểm tra lại kết nối.",
+            : `Không thể xác nhận đã lưu ${item}. Vui lòng kiểm tra lại kết nối.`,
         error: true,
       });
     } finally {
@@ -222,7 +235,7 @@ export function ArticleEditor({ initial }: { initial?: ArticleDraft }) {
     setMessage(undefined);
     editor?.setEditable(false);
     try {
-      const response = await fetch("/api/admin/articles/publication", {
+      const response = await fetch(`/api${adminPath}/publication`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -233,12 +246,12 @@ export function ArticleEditor({ initial }: { initial?: ArticleDraft }) {
       });
       const result = await response.json();
       if (!response.ok)
-        throw new Error(result.error ?? "Không thể đổi trạng thái bài viết.");
+        throw new Error(result.error ?? `Không thể đổi trạng thái ${item}.`);
       setSaved(result.article);
       setPublicationMessage({
         text: publish
-          ? "Bài viết đã được xuất bản."
-          : "Bài viết đã được chuyển về bản nháp.",
+          ? `${heading} đã được xuất bản.`
+          : `${heading} đã được chuyển về bản nháp.`,
       });
     } catch (error) {
       setPublicationMessage({
@@ -247,7 +260,7 @@ export function ArticleEditor({ initial }: { initial?: ArticleDraft }) {
           !(error instanceof SyntaxError) &&
           !(error instanceof TypeError)
             ? error.message
-            : "Không thể xác nhận trạng thái bài viết. Vui lòng kiểm tra lại kết nối.",
+            : `Không thể xác nhận trạng thái ${item}. Vui lòng kiểm tra lại kết nối.`,
         error: true,
       });
     } finally {
@@ -259,12 +272,12 @@ export function ArticleEditor({ initial }: { initial?: ArticleDraft }) {
 
   return (
     <form className="article-form" onSubmit={save}>
-      <Link href="/admin/articles" className="article-back">
-        <ArrowLeft size={16} /> Bài viết
+      <Link href={adminPath} className="article-back">
+        <ArrowLeft size={16} /> {heading}
       </Link>
       <header className="admin-page-heading">
         <div>
-          <h1>{initial ? "Chỉnh sửa bài viết" : "Tạo bài viết"}</h1>
+          <h1>{initial ? `Chỉnh sửa ${item}` : `Tạo ${item}`}</h1>
           <p>{saved?.is_published ? "Đã xuất bản" : "Bản nháp"}</p>
         </div>
         <button
@@ -296,7 +309,7 @@ export function ArticleEditor({ initial }: { initial?: ArticleDraft }) {
         <div className="article-main">
           <section
             className="admin-editor-section article-details"
-            aria-label="Thông tin bài viết"
+            aria-label={`Thông tin ${item}`}
           >
             <div className="admin-field">
               <label htmlFor="article-title">
@@ -309,7 +322,7 @@ export function ArticleEditor({ initial }: { initial?: ArticleDraft }) {
                 maxLength={200}
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
-                placeholder="Nhập tiêu đề bài viết"
+                placeholder={`Nhập tiêu đề ${item}`}
               />
             </div>
             <div className="admin-field">
@@ -320,7 +333,7 @@ export function ArticleEditor({ initial }: { initial?: ArticleDraft }) {
                 rows={2}
                 maxLength={500}
                 defaultValue={initial?.excerpt ?? ""}
-                placeholder="Mô tả ngắn về bài viết"
+                placeholder={`Mô tả ngắn về ${item}`}
               />
             </div>
           </section>
@@ -328,7 +341,7 @@ export function ArticleEditor({ initial }: { initial?: ArticleDraft }) {
             className="admin-editor-section article-writing"
             aria-labelledby="article-content-label"
           >
-            <h2 id="article-content-label">Nội dung bài viết</h2>
+            <h2 id="article-content-label">Nội dung {item}</h2>
             <div className="article-writing-surface">
               {editor ? (
                 <ArticleToolbar editor={editor} onUploadImage={uploadImage} />
@@ -360,7 +373,7 @@ export function ArticleEditor({ initial }: { initial?: ArticleDraft }) {
               <>
                 {!saved.is_published ? (
                   <p className="article-publication-help">
-                    Xuất bản phiên bản đã lưu của bài viết.
+                    Xuất bản phiên bản đã lưu của {item}.
                   </p>
                 ) : null}
                 <button
@@ -381,11 +394,11 @@ export function ArticleEditor({ initial }: { initial?: ArticleDraft }) {
                 {saved.is_published ? (
                   <a
                     className="article-publication-link"
-                    href={blogArticlePath(saved.slug)}
+                    href={blogArticlePath(saved.slug, collection)}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Xem bài công khai{" "}
+                    Xem {item} công khai{" "}
                     <ArrowUpRight size={14} aria-hidden="true" />
                   </a>
                 ) : null}
@@ -414,17 +427,32 @@ export function ArticleEditor({ initial }: { initial?: ArticleDraft }) {
           >
             <h2 id="article-settings">Thông tin phân loại</h2>
             <div className="admin-field">
-              <label htmlFor="article-type">Loại bài viết</label>
+              <label htmlFor="article-type">Loại {item}</label>
               <select
                 id="article-type"
                 name="type"
-                defaultValue={initial?.type ?? "news"}
+                defaultValue={
+                  initial?.type ??
+                  (collection === "projects"
+                    ? projectCategoryGroups[0].types[0].id
+                    : "news")
+                }
               >
-                {Object.entries(articleTypes).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
+                {collection === "projects"
+                  ? projectCategoryGroups.map((group) => (
+                      <optgroup key={group.id} label={group.label}>
+                        {group.types.map((type) => (
+                          <option key={type.id} value={type.id}>
+                            {type.label}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))
+                  : Object.entries(labels).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
               </select>
             </div>
             <div className="admin-field">

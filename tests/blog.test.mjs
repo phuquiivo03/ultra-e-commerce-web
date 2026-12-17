@@ -3,7 +3,9 @@ import test from "node:test";
 import { loadServer } from "./admin-orders/load-server.mjs";
 
 const articleModel = loadServer("src/lib/articles/model.ts");
+const projectData = loadServer("src/data/projects.ts");
 const model = loadServer("src/lib/blog/model.ts", {
+  "@/data/projects": projectData,
   "@/lib/articles/model": articleModel,
 });
 
@@ -30,6 +32,10 @@ test("blog filters and pagination use the same cache keys for URLs and server pr
     blogArticleOptions("mot-bai").queryKey,
     blogArticleOptions("bai-khac").queryKey,
   );
+  assert.notDeepEqual(
+    blogArticleOptions("mot-bai").queryKey,
+    blogArticleOptions("mot-bai", "projects").queryKey,
+  );
   assert.equal(
     model.blogSearch(model.parseBlogFilters("constructor", "999999999")),
     "",
@@ -38,6 +44,7 @@ test("blog filters and pagination use the same cache keys for URLs and server pr
 
 test("both blog queries require public articles and list rows omit article bodies", async () => {
   const calls = [];
+  const [group, otherGroup] = projectData.projectCategoryGroups;
   const entries = [
     {
       id: "public",
@@ -56,13 +63,30 @@ test("both blog queries require public articles and list rows omit article bodie
       is_published: false,
     },
   ];
+  const projects = [
+    { ...entries[0], id: "project-one", type: group.types[0].id },
+    {
+      ...entries[0],
+      id: "project-two",
+      slug: "project-two",
+      type: group.types[1].id,
+    },
+    {
+      ...entries[0],
+      id: "project-three",
+      slug: "project-three",
+      type: otherGroup.types[0].id,
+    },
+    { ...entries[1], id: "project-draft", type: group.types[0].id },
+  ];
   const { getBlogList, getBlogArticle } = loadServer(
     "src/lib/blog/queries.ts",
     {
       "next/cache": { unstable_cache: (query) => query },
       react: { cache: (query) => query },
+      "@/data/projects": projectData,
       "@/lib/articles/model": articleModel,
-    "@/lib/articles/content": {
+      "@/lib/articles/content": {
         renderArticleHtml: (html, markdown) => html ?? markdown,
       },
       "@/lib/supabase/env": {
@@ -74,7 +98,7 @@ test("both blog queries require public articles and list rows omit article bodie
           from(table) {
             const query = { table, filters: {} };
             calls.push(query);
-            let matched = entries;
+            let matched = table === "projects" ? projects : entries;
             const chain = {
               select(fields) {
                 query.fields = fields;
@@ -83,6 +107,12 @@ test("both blog queries require public articles and list rows omit article bodie
               eq(key, value) {
                 query.filters[key] = value;
                 matched = matched.filter((article) => article[key] === value);
+                return chain;
+              },
+              in(key, values) {
+                matched = matched.filter((article) =>
+                  values.includes(article[key]),
+                );
                 return chain;
               },
               order() {
@@ -117,4 +147,24 @@ test("both blog queries require public articles and list rows omit article bodie
     ),
   );
   assert.doesNotMatch(calls[0].fields, /\bcontent(?:_html)?\b/);
+
+  const groupFilters = model.parseBlogFilters(group.id, null, "projects");
+  const projectList = await getBlogList(groupFilters, "projects");
+  assert.deepEqual(
+    projectList.articles.map(({ id }) => id),
+    ["project-one", "project-two"],
+  );
+  const childFilters = model.parseBlogFilters(
+    group.types[0].id,
+    null,
+    "projects",
+  );
+  const childList = await getBlogList(childFilters, "projects");
+  assert.deepEqual(
+    childList.articles.map(({ id }) => id),
+    ["project-one"],
+  );
+  assert.equal(model.parseBlogFilters("project", null, "projects").type, null);
+  assert.equal(await getBlogArticle("draft", "projects"), null);
+  assert.equal((await getBlogArticle("visible", "projects")).id, "project-one");
 });

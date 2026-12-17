@@ -5,9 +5,11 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen } from "lucide-react";
-import { articleTypes, type ArticleType } from "@/lib/articles/model";
+import { projectCategoryGroups } from "@/data/projects";
 import {
+  articleCollections,
   blogArticlePath,
+  type ArticleCollection,
   blogSearch,
   parseBlogFilters,
   type BlogFilters,
@@ -18,20 +20,20 @@ import { BlogCover } from "./blog-cover";
 import { BlogMeta } from "./blog-meta";
 import styles from "./blog.module.css";
 
-const categories = Object.entries(articleTypes) as [ArticleType, string][];
-
 function BlogPageLink({
   filters,
+  collection,
   label,
   current,
   paginate = false,
 }: {
   filters: BlogFilters;
+  collection: ArticleCollection;
   label: string;
   current?: boolean;
   paginate?: boolean;
 }) {
-  const href = `/blog${blogSearch(filters)}`;
+  const href = `${articleCollections[collection].publicPath}${blogSearch(filters)}`;
   function navigate(event: MouseEvent<HTMLAnchorElement>) {
     if (
       event.button !== 0 ||
@@ -69,21 +71,23 @@ function BlogPageLink({
 
 function ArticleCard({
   article,
+  collection,
   featured = false,
 }: {
   article: BlogSummary;
+  collection: ArticleCollection;
   featured?: boolean;
 }) {
   return (
     <article className={featured ? styles.featured : styles.card}>
       <Link
-        href={blogArticlePath(article.slug)}
+        href={blogArticlePath(article.slug, collection)}
         prefetch={false}
         className={styles.cardLink}
       >
         <BlogCover src={article.coverUrl} featured={featured} />
         <div className={styles.cardContent}>
-          <BlogMeta article={article} />
+          <BlogMeta article={article} collection={collection} />
           <div className={styles.cardHeading}>
             <h2>{article.title}</h2>
             <ArrowUpRight size={19} aria-hidden="true" />
@@ -95,45 +99,77 @@ function ArticleCard({
   );
 }
 
-export function BlogList() {
+export function BlogList({ collection }: { collection: ArticleCollection }) {
+  const { item, labels } = articleCollections[collection];
+  const projects = collection === "projects";
   const params = useSearchParams();
-  const filters = parseBlogFilters(params.get("type"), params.get("page"));
-  const query = useQuery(blogListOptions(filters));
+  const filters = parseBlogFilters(
+    params.get("type"),
+    params.get("page"),
+    collection,
+  );
+  const query = useQuery(blogListOptions(filters, collection));
   const articles = query.data?.articles ?? [];
   const featured =
-    !filters.type && filters.page === 1 ? articles[0] : undefined;
+    !projects && !filters.type && filters.page === 1 ? articles[0] : undefined;
   const cards = featured ? articles.slice(1) : articles;
 
   return (
     <section
       id="blog-articles"
       tabIndex={-1}
-      className={styles.results}
-      aria-label="Danh sách bài viết"
+      className={
+        projects ? `${styles.results} ${styles.projectResults}` : styles.results
+      }
+      aria-label={`Danh sách ${item}`}
     >
-      <nav className={styles.filters} aria-label="Lọc bài viết">
+      <nav className={styles.filters} aria-label={`Lọc ${item}`}>
         <BlogPageLink
+          collection={collection}
           filters={{ type: null, page: 1 }}
           label="Tất cả"
           current={!filters.type}
         />
-        {categories.map(([type, label]) => (
-          <BlogPageLink
-            key={type}
-            filters={{ type, page: 1 }}
-            label={label}
-            current={type === filters.type}
-          />
-        ))}
+        {projects
+          ? projectCategoryGroups.map((group) => (
+              <div key={group.id} className={styles.filterGroup}>
+                <BlogPageLink
+                  collection={collection}
+                  filters={{ type: group.id, page: 1 }}
+                  label={group.label}
+                  current={group.id === filters.type}
+                />
+                <div role="group" aria-label={group.label}>
+                  {group.types.map((type) => (
+                    <BlogPageLink
+                      key={type.id}
+                      collection={collection}
+                      filters={{ type: type.id, page: 1 }}
+                      label={type.label}
+                      current={type.id === filters.type}
+                    />
+                  ))}
+                </div>
+              </div>
+            ))
+          : Object.entries(labels).map(([type, label]) => (
+              <BlogPageLink
+                key={type}
+                collection={collection}
+                filters={{ type, page: 1 }}
+                label={label}
+                current={type === filters.type}
+              />
+            ))}
       </nav>
 
       {query.isPending ? (
         <div className={styles.notice} role="status">
-          Đang tải bài viết…
+          Đang tải {item}…
         </div>
       ) : query.isError && !query.data ? (
         <div className={styles.notice}>
-          <h2>Không thể tải bài viết</h2>
+          <h2>Không thể tải {item}</h2>
           <button
             type="button"
             className={styles.action}
@@ -145,18 +181,24 @@ export function BlogList() {
       ) : !articles.length ? (
         <div className={styles.notice}>
           <BookOpen size={28} strokeWidth={1.5} aria-hidden="true" />
-          <h2>Chưa có bài viết</h2>
+          <h2>Chưa có {item}</h2>
           {filters.type ? (
-            <p>Thử chọn một chủ đề khác hoặc xem tất cả bài viết.</p>
+            <p>Thử chọn một chủ đề khác hoặc xem tất cả {item}.</p>
           ) : null}
         </div>
       ) : (
         <>
-          {featured ? <ArticleCard article={featured} featured /> : null}
+          {featured ? (
+            <ArticleCard article={featured} collection={collection} featured />
+          ) : null}
           {cards.length ? (
             <div className={styles.grid}>
               {cards.map((article) => (
-                <ArticleCard key={article.id} article={article} />
+                <ArticleCard
+                  key={article.id}
+                  article={article}
+                  collection={collection}
+                />
               ))}
             </div>
           ) : null}
@@ -164,9 +206,10 @@ export function BlogList() {
       )}
 
       {filters.page > 1 || query.data?.hasNext ? (
-        <nav className={styles.pagination} aria-label="Phân trang bài viết">
+        <nav className={styles.pagination} aria-label={`Phân trang ${item}`}>
           {filters.page > 1 ? (
             <BlogPageLink
+              collection={collection}
               filters={{ ...filters, page: filters.page - 1 }}
               label="Trang trước"
               paginate
@@ -175,6 +218,7 @@ export function BlogList() {
           <span>Trang {filters.page}</span>
           {query.data?.hasNext && filters.page < 99999 ? (
             <BlogPageLink
+              collection={collection}
               filters={{ ...filters, page: filters.page + 1 }}
               label="Trang sau"
               paginate

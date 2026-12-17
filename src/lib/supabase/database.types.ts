@@ -505,6 +505,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"projects": {
+                  Row: {
+                    "content": string | null,"content_html": string | null,"cover_url": string | null,"created_at": string,"excerpt": string | null,"id": string,"is_published": boolean,"published_at": string | null,"slug": string,"title": string,"type": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content"?: string | null,"content_html"?: string | null,"cover_url"?: string | null,"created_at"?: string,"excerpt"?: string | null,"id"?: string,"is_published"?: boolean,"published_at"?: string | null,"slug": string,"title": string,"type": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "content"?: string | null,"content_html"?: string | null,"cover_url"?: string | null,"created_at"?: string,"excerpt"?: string | null,"id"?: string,"is_published"?: boolean,"published_at"?: string | null,"slug"?: string,"title"?: string,"type"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+
+                  ]
                 },"profiles": {
                   Row: {
                     "address": string | null,"created_at": string,"full_name": string | null,"id": string,"phone": string | null,"province_code": number | null,"ward_code": number | null

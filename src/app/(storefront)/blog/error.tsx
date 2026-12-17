@@ -1,16 +1,7 @@
 "use client";
 
-import styles from "@/components/blog/blog.module.css";
+import { BlogError } from "@/components/blog/blog-error";
 
-export default function BlogError({ retry }: { retry: () => void }) {
-  return (
-    <main id="main-content" className={`container ${styles.noticePage}`}>
-      <div className={styles.notice}>
-        <h1>Không thể tải bài viết</h1>
-        <button className={styles.action} type="button" onClick={retry}>
-          Thử lại
-        </button>
-      </div>
-    </main>
-  );
+export default function Error({ retry }: { retry: () => void }) {
+  return <BlogError retry={retry} collection="articles" />;
 }

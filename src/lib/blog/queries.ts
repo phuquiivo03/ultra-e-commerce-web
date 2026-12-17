@@ -1,12 +1,14 @@
 import "server-only";
+import { projectCategoryGroups } from "@/data/projects";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { renderArticleHtml } from "@/lib/articles/content";
-import { isArticleLink, type ArticleType } from "@/lib/articles/model";
+import { isArticleLink } from "@/lib/articles/model";
 import { createPublicSupabase } from "@/lib/supabase/server";
 import { fixtureMode, publicSupabaseEnv } from "@/lib/supabase/env";
 import {
-  blogCacheTag,
+  articleCollections,
+  type ArticleCollection,
   isBlogSlug,
   type BlogArticle,
   type BlogFilters,
@@ -17,7 +19,9 @@ import {
 const summaryFields =
   "id, slug, title, type, excerpt, cover_url, published_at, created_at";
 const pageSize = 9;
-const cacheOptions = { revalidate: 60, tags: [blogCacheTag] };
+function cacheOptions(collection: ArticleCollection) {
+  return { revalidate: 60, tags: [articleCollections[collection].cacheTag] };
+}
 
 function summary(row: {
   id: string;
@@ -34,7 +38,7 @@ function summary(row: {
     id: row.id,
     slug: row.slug,
     title: row.title,
-    type: row.type as ArticleType,
+    type: row.type,
     excerpt: row.excerpt,
     coverUrl:
       cover && !cover.startsWith("#") && isArticleLink(cover) ? cover : null,
@@ -42,13 +46,25 @@ function summary(row: {
   };
 }
 
-async function fetchBlogList({ type, page }: BlogFilters): Promise<BlogList> {
+async function fetchBlogList(
+  { type, page }: BlogFilters,
+  collection: ArticleCollection,
+): Promise<BlogList> {
   const offset = (page - 1) * pageSize;
   const query = createPublicSupabase()
-    .from("articles")
+    .from(collection)
     .select(summaryFields)
     .eq("is_published", true);
-  if (type) query.eq("type", type);
+  const group =
+    collection === "projects"
+      ? projectCategoryGroups.find(({ id }) => id === type)
+      : undefined;
+  if (group)
+    query.in(
+      "type",
+      group.types.map(({ id }) => id),
+    );
+  else if (type) query.eq("type", type);
   const { data, error } = await query
     .order("published_at", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: false })
@@ -62,9 +78,12 @@ async function fetchBlogList({ type, page }: BlogFilters): Promise<BlogList> {
   };
 }
 
-async function fetchBlogArticle(slug: string): Promise<BlogArticle | null> {
+async function fetchBlogArticle(
+  slug: string,
+  collection: ArticleCollection,
+): Promise<BlogArticle | null> {
   const { data, error } = await createPublicSupabase()
-    .from("articles")
+    .from(collection)
     .select(`${summaryFields}, content, content_html`)
     .eq("is_published", true)
     .eq("slug", slug)
@@ -78,22 +97,27 @@ async function fetchBlogArticle(slug: string): Promise<BlogArticle | null> {
     : null;
 }
 
-export async function getBlogList(filters: BlogFilters): Promise<BlogList> {
+export async function getBlogList(
+  filters: BlogFilters,
+  collection: ArticleCollection = "articles",
+): Promise<BlogList> {
   return fixtureMode()
     ? { articles: [], hasNext: false }
     : unstable_cache(
         fetchBlogList,
         ["blog-list", publicSupabaseEnv().url],
-        cacheOptions,
-      )(filters);
+        cacheOptions(collection),
+      )(filters, collection);
 }
 
-export const getBlogArticle = cache(async (slug: string) => {
-  return fixtureMode() || !isBlogSlug(slug)
-    ? null
-    : unstable_cache(
-        fetchBlogArticle,
-        ["blog-article", publicSupabaseEnv().url],
-        cacheOptions,
-      )(slug);
-});
+export const getBlogArticle = cache(
+  async (slug: string, collection: ArticleCollection = "articles") => {
+    return fixtureMode() || !isBlogSlug(slug)
+      ? null
+      : unstable_cache(
+          fetchBlogArticle,
+          ["blog-article", publicSupabaseEnv().url],
+          cacheOptions(collection),
+        )(slug, collection);
+  },
+);

@@ -5,12 +5,20 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { blogArticleOptions, BlogRequestError } from "@/lib/blog/query-options";
+import { articleCollections, type ArticleCollection } from "@/lib/blog/model";
 import { BlogCover } from "./blog-cover";
 import { BlogMeta } from "./blog-meta";
 import styles from "./blog.module.css";
 
-export function BlogArticle({ slug }: { slug: string }) {
-  const query = useQuery(blogArticleOptions(slug));
+export function BlogArticle({
+  slug,
+  collection,
+}: {
+  slug: string;
+  collection: ArticleCollection;
+}) {
+  const { item, publicPath, title } = articleCollections[collection];
+  const query = useQuery(blogArticleOptions(slug, collection));
   const article = query.data;
   const missing =
     query.error instanceof BlogRequestError && query.error.status === 404;
@@ -24,14 +32,14 @@ export function BlogArticle({ slug }: { slug: string }) {
               <Breadcrumb
                 items={[
                   { label: "Trang chủ", href: "/" },
-                  { label: "Bài viết", href: "/blog" },
+                  { label: title, href: publicPath },
                   { label: article.title },
                 ]}
               />
             </div>
             <article>
               <header className={styles.detailHeader}>
-                <BlogMeta article={article} />
+                <BlogMeta article={article} collection={collection} />
                 <h1>{article.title}</h1>
                 {article.excerpt ? <p>{article.excerpt}</p> : null}
               </header>
@@ -49,13 +57,11 @@ export function BlogArticle({ slug }: { slug: string }) {
         ) : (
           <div className={styles.notice}>
             {query.isPending ? (
-              <p role="status">Đang tải bài viết…</p>
+              <p role="status">Đang tải {item}…</p>
             ) : (
               <>
                 <h1>
-                  {missing
-                    ? "Không tìm thấy bài viết"
-                    : "Không thể tải bài viết"}
+                  {missing ? `Không tìm thấy ${item}` : `Không thể tải ${item}`}
                 </h1>
                 {!missing ? (
                   <button
@@ -71,8 +77,8 @@ export function BlogArticle({ slug }: { slug: string }) {
           </div>
         )}
         <div className={styles.articleFooter}>
-          <Link href="/blog">
-            <ArrowLeft size={17} aria-hidden="true" /> Tất cả bài viết
+          <Link href={publicPath}>
+            <ArrowLeft size={17} aria-hidden="true" /> Tất cả {item}
           </Link>
         </div>
       </div>

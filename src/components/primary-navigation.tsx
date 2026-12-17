@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Icon } from "@/components/ui/icon";
-import { projectDisciplines, projectTypes } from "@/data/projects";
+import { projectCategoryGroups } from "@/data/projects";
+import { blogSearch } from "@/lib/blog/model";
 import styles from "./primary-navigation.module.css";
 
 const links = [
@@ -144,7 +145,7 @@ function PrimaryNavigationContent({ pathname }: { pathname: string }) {
         ref={panel}
       >
         <div className={styles.columns}>
-          {projectDisciplines.map((discipline) => (
+          {projectCategoryGroups.map((discipline) => (
             <div
               aria-labelledby={`${panelId}-${discipline.id}`}
               key={discipline.id}
@@ -152,17 +153,22 @@ function PrimaryNavigationContent({ pathname }: { pathname: string }) {
             >
               <h2 className={styles.heading} id={`${panelId}-${discipline.id}`}>
                 <Icon name={discipline.icon} size={20} />
-                {discipline.label}
+                <Link
+                  href={`/projects${blogSearch({ type: discipline.id, page: 1 })}`}
+                  onClick={() => setProjectsOpen(false)}
+                >
+                  {discipline.label}
+                </Link>
               </h2>
               <ul className={styles.list}>
-                {projectTypes.map((type) => (
-                  <li key={type}>
+                {discipline.types.map((type) => (
+                  <li key={type.id}>
                     <Link
                       className={styles.link}
-                      href="/projects"
+                      href={`/projects${blogSearch({ type: type.id, page: 1 })}`}
                       onClick={() => setProjectsOpen(false)}
                     >
-                      {type}
+                      {type.label}
                       <Icon name="chevron-right" size={14} />
                     </Link>
                   </li>

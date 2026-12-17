@@ -1,6 +1,8 @@
 import { queryOptions } from "@tanstack/react-query";
 import {
+  articleCollections,
   blogSearch,
+  type ArticleCollection,
   type BlogArticle,
   type BlogFilters,
   type BlogList,
@@ -30,20 +32,31 @@ const cacheOptions = {
     (!(error instanceof BlogRequestError) || error.status >= 500),
 };
 
-export function blogListOptions(filters: BlogFilters) {
+export function blogListOptions(
+  filters: BlogFilters,
+  collection: ArticleCollection = "articles",
+) {
+  const { publicPath } = articleCollections[collection];
   return queryOptions({
     ...cacheOptions,
-    queryKey: ["blog", "list", filters.type, filters.page],
+    queryKey: [publicPath.slice(1), "list", filters.type, filters.page],
     queryFn: ({ signal }) =>
-      readBlog<BlogList>(`/api/blog${blogSearch(filters)}`, signal),
+      readBlog<BlogList>(`/api${publicPath}${blogSearch(filters)}`, signal),
   });
 }
 
-export function blogArticleOptions(slug: string) {
+export function blogArticleOptions(
+  slug: string,
+  collection: ArticleCollection = "articles",
+) {
+  const { publicPath } = articleCollections[collection];
   return queryOptions({
     ...cacheOptions,
-    queryKey: ["blog", "article", slug],
+    queryKey: [publicPath.slice(1), "article", slug],
     queryFn: ({ signal }) =>
-      readBlog<BlogArticle>(`/api/blog/${encodeURIComponent(slug)}`, signal),
+      readBlog<BlogArticle>(
+        `/api${publicPath}/${encodeURIComponent(slug)}`,
+        signal,
+      ),
   });
 }

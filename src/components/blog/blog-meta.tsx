@@ -1,5 +1,8 @@
-import { articleTypes } from "@/lib/articles/model";
-import type { BlogSummary } from "@/lib/blog/model";
+import {
+  articleCollections,
+  type ArticleCollection,
+  type BlogSummary,
+} from "@/lib/blog/model";
 import styles from "./blog.module.css";
 
 const dateFormat = new Intl.DateTimeFormat("vi-VN", {
@@ -7,10 +10,16 @@ const dateFormat = new Intl.DateTimeFormat("vi-VN", {
   timeZone: "Asia/Ho_Chi_Minh",
 });
 
-export function BlogMeta({ article }: { article: BlogSummary }) {
+export function BlogMeta({
+  article,
+  collection,
+}: {
+  article: BlogSummary;
+  collection: ArticleCollection;
+}) {
   return (
     <div className={styles.meta}>
-      <span>{articleTypes[article.type]}</span>
+      <span>{articleCollections[collection].labels[article.type]}</span>
       <time dateTime={article.publishedAt}>
         {dateFormat.format(new Date(article.publishedAt))}
       </time>

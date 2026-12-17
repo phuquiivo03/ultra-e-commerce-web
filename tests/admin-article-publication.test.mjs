@@ -8,6 +8,7 @@ const version = "2026-12-15T05:10:00+00:00";
 const nextVersion = "2026-12-15T05:11:00+00:00";
 const model = loadServer("src/lib/articles/model.ts");
 const blog = loadServer("src/lib/blog/model.ts", {
+  "@/data/projects": loadServer("src/data/projects.ts"),
   "@/lib/articles/model": model,
 });
 const content = loadServer("src/lib/articles/content.ts", {
@@ -47,8 +48,8 @@ function articlePublication(rowOverrides = {}, options = {}) {
   const paths = [];
   let dbCalls = 0;
 
-  const { PATCH } = loadServer(
-    "src/app/api/admin/articles/publication/route.ts",
+  const { changeArticlePublication } = loadServer(
+    "src/lib/admin/article-publication.ts",
     {
       "next/cache": {
         revalidateTag: (...args) => tags.push(args),
@@ -66,7 +67,7 @@ function articlePublication(rowOverrides = {}, options = {}) {
       "@/lib/supabase/server": {
         createPrivilegedSupabase: () => ({
           from(table) {
-            assert.equal(table, "articles");
+            assert.equal(table, options.collection ?? "articles");
             dbCalls++;
             const filters = {};
             let fields = [];
@@ -119,7 +120,7 @@ function articlePublication(rowOverrides = {}, options = {}) {
       return dbCalls;
     },
     update: (body = {}, origin = "http://localhost") =>
-      PATCH(
+      changeArticlePublication(
         new Request("http://localhost/api/admin/articles/publication", {
           method: "PATCH",
           headers: { "content-type": "application/json", origin },
@@ -130,6 +131,7 @@ function articlePublication(rowOverrides = {}, options = {}) {
             ...body,
           }),
         }),
+        options.collection,
       ),
   };
 }
@@ -202,4 +204,12 @@ test("publication rejects unauthorized, empty and stale updates while withdrawal
   });
   assert.equal((await legacy.update({ is_published: false })).status, 200);
   assert.equal(legacy.row.is_published, false);
+});
+
+test("project publication only expires the projects cache and admin pages", async () => {
+  const h = articlePublication({}, { collection: "projects" });
+  assert.equal((await h.update()).status, 200);
+  assert.equal(h.row.is_published, true);
+  assert.deepEqual(h.tags, [["public-projects", { expire: 0 }]]);
+  assert.deepEqual(h.paths, ["/admin/projects", `/admin/projects/${id}/edit`]);
 });

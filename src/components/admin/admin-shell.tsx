@@ -41,6 +41,7 @@ export function AdminShell({ children, name, email, canReadOrders = false, sourc
   if (allowedNavigation?.includes("/admin/vouchers")) items.push({ href: "/admin/vouchers", label: "Voucher", icon: "credit-card" });
   if (allowedNavigation?.includes("/admin/sourcing")) items.push({ href: "/admin/sourcing", label: "Yêu cầu tìm linh kiện", icon: "cpu" });
   if (allowedNavigation?.includes("/admin/articles")) items.push({ href: "/admin/articles", label: "Bài viết", icon: "book-open" });
+  if (allowedNavigation?.includes("/admin/articles")) items.push({ href: "/admin/projects", label: "Đề tài", icon: "book-open" });
   const current = items.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
   const prefetchOnIntent = (href: string) => {
     if (prefetchTimer.current !== null) window.clearTimeout(prefetchTimer.current);

@@ -1,49 +1,12 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import {
-  dehydrate,
-  HydrationBoundary,
-  QueryClient,
-} from "@tanstack/react-query";
-import { BlogArticle } from "@/components/blog/blog-article";
-import { blogArticlePath } from "@/lib/blog/model";
-import { blogArticleOptions } from "@/lib/blog/query-options";
-import { getBlogArticle } from "@/lib/blog/queries";
+  BlogArticlePage,
+  blogArticleMetadata,
+} from "@/components/blog/blog-article-page";
 
-type ArticlePageProps = { params: Promise<{ slug: string }> };
-
-export async function generateMetadata({
-  params,
-}: ArticlePageProps): Promise<Metadata> {
-  const article = await getBlogArticle((await params).slug);
-  if (!article) notFound();
-  const url = blogArticlePath(article.slug);
-  const title = `${article.title} | VOLT Store`;
-  const description =
-    article.excerpt ?? `Đọc ${article.title} trên VOLT Store.`;
-  return {
-    title,
-    description,
-    alternates: { canonical: url },
-    openGraph: {
-      type: "article",
-      title,
-      description,
-      url,
-      publishedTime: article.publishedAt,
-      images: article.coverUrl ? [article.coverUrl] : undefined,
-    },
-  };
+export function generateMetadata({ params }: PageProps<"/blog/[slug]">) {
+  return blogArticleMetadata({ params, collection: "articles" });
 }
 
-export default async function ArticlePage({ params }: ArticlePageProps) {
-  const article = await getBlogArticle((await params).slug);
-  if (!article) notFound();
-  const queryClient = new QueryClient();
-  queryClient.setQueryData(blogArticleOptions(article.slug).queryKey, article);
-  return (
-    <HydrationBoundary state={dehydrate(queryClient)}>
-      <BlogArticle slug={article.slug} />
-    </HydrationBoundary>
-  );
+export default function Page({ params }: PageProps<"/blog/[slug]">) {
+  return <BlogArticlePage params={params} collection="articles" />;
 }
