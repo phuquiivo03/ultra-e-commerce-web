@@ -51,6 +51,13 @@
 .article-writing-surface:focus-within {
   border-color: #9ca3af;
 }
+.article-writing-controls {
+  position: sticky;
+  top: var(--admin-header-height);
+  z-index: 1;
+  border-radius: 5px 5px 0 0;
+  background: var(--background);
+}
 .article-toolbar {
   display: flex;
   flex-wrap: wrap;

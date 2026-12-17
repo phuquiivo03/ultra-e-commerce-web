@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
+import type { Step } from "@tiptap/pm/transform";
 import StarterKit from "@tiptap/starter-kit";
 import {
   BackgroundColor,
@@ -117,7 +118,25 @@ export function ArticleEditor({
     submitting.current = true;
     setPending("image");
     editor.setEditable(false);
+    const previewUrl = URL.createObjectURL(source);
+    let rollback: Step[] = [];
     try {
+      const inserted = editor
+        .chain()
+        .insertContentAt(position, {
+          type: ArticleImage.name,
+          attrs: { src: previewUrl },
+        })
+        .command(({ tr }) => {
+          rollback = tr.steps
+            .map((step, index) => step.invert(tr.docs[index]))
+            .reverse();
+          tr.setMeta("addToHistory", false).scrollIntoView();
+          return true;
+        })
+        .run();
+      if (!inserted) throw new Error("Không thể chèn ảnh tại vị trí đã chọn.");
+
       const response = await fetch("/api/admin/articles/images", {
         method: "POST",
         body,
@@ -128,8 +147,13 @@ export function ArticleEditor({
       if (!response.ok)
         throw new Error(result.error ?? "Không thể tải ảnh lên.");
       if (editor.isDestroyed) return;
+      const transaction = editor.state.tr.setMeta("addToHistory", false);
+      for (const step of rollback) transaction.step(step);
+      editor.view.dispatch(transaction);
+      rollback = [];
+
       editor.setEditable(true);
-      const inserted = editor
+      const uploaded = editor
         .chain()
         .focus()
         .insertContentAt(position, {
@@ -137,8 +161,13 @@ export function ArticleEditor({
           attrs: { src: result.url },
         })
         .run();
-      if (!inserted) throw new Error("Không thể chèn ảnh tại vị trí đã chọn.");
+      if (!uploaded) throw new Error("Không thể chèn ảnh tại vị trí đã chọn.");
     } catch (error) {
+      if (rollback.length && !editor.isDestroyed) {
+        const transaction = editor.state.tr.setMeta("addToHistory", false);
+        for (const step of rollback) transaction.step(step);
+        editor.view.dispatch(transaction);
+      }
       setImageError(
         error instanceof Error &&
           !(error instanceof SyntaxError) &&
@@ -147,6 +176,7 @@ export function ArticleEditor({
           : "Không thể tải ảnh lên. Vui lòng thử lại.",
       );
     } finally {
+      URL.revokeObjectURL(previewUrl);
       submitting.current = false;
       setPending(null);
       if (!editor.isDestroyed && !editor.isEditable) editor.setEditable(true);
@@ -343,22 +373,24 @@ export function ArticleEditor({
           >
             <h2 id="article-content-label">Nội dung {item}</h2>
             <div className="article-writing-surface">
-              {editor ? (
-                <ArticleToolbar editor={editor} onUploadImage={uploadImage} />
-              ) : null}
-              {pending === "image" ? (
-                <p className="article-image-feedback" role="status">
-                  Đang tải ảnh và chuyển sang WebP…
-                </p>
-              ) : null}
-              {imageError ? (
-                <p
-                  className="article-image-feedback article-error"
-                  role="alert"
-                >
-                  {imageError}
-                </p>
-              ) : null}
+              <div className="article-writing-controls">
+                {editor ? (
+                  <ArticleToolbar editor={editor} onUploadImage={uploadImage} />
+                ) : null}
+                {pending === "image" ? (
+                  <p className="article-image-feedback" role="status">
+                    Đang tải ảnh và chuyển sang WebP…
+                  </p>
+                ) : null}
+                {imageError ? (
+                  <p
+                    className="article-image-feedback article-error"
+                    role="alert"
+                  >
+                    {imageError}
+                  </p>
+                ) : null}
+              </div>
               <EditorContent editor={editor} />
             </div>
           </section>

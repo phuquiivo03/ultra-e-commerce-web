@@ -1,5 +1,6 @@
 .admin-shell {
   --admin-sidebar: 248px;
+  --admin-header-height: 74px;
   display: flex;
   min-height: 100dvh;
   background: var(--muted);
@@ -28,7 +29,7 @@
 .admin-collapse:hover { color: var(--foreground); }
 .admin-collapse__icon { transform: rotate(180deg); }
 .admin-workspace { width: calc(100% - var(--admin-sidebar)); min-width: 0; margin-left: var(--admin-sidebar); transition: width .18s ease, margin .18s ease; }
-.admin-header { position: sticky; z-index: 30; top: 0; display: flex; min-height: 74px; align-items: center; justify-content: space-between; gap: 20px; padding: 0 clamp(20px, 3vw, 44px); border-bottom: 1px solid var(--border); background: color-mix(in srgb, var(--background) 94%, transparent); backdrop-filter: blur(10px); }
+.admin-header { position: sticky; z-index: 30; top: 0; display: flex; min-height: var(--admin-header-height); align-items: center; justify-content: space-between; gap: 20px; padding: 0 clamp(20px, 3vw, 44px); border-bottom: 1px solid var(--border); background: color-mix(in srgb, var(--background) 94%, transparent); backdrop-filter: blur(10px); }
 .admin-breadcrumb { display: flex; align-items: center; gap: 8px; color: #6b7280; font-size: 12px; }
 .admin-breadcrumb strong { color: var(--foreground); }
 .admin-header__account { display: flex; align-items: center; gap: 10px; }
