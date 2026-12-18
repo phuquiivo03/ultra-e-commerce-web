@@ -241,9 +241,9 @@ export function ProductDetailExperience({
                 ? "Chọn cấu hình để xem tồn kho"
                 : current.stock === 0
                   ? "Hết hàng"
-                  : current.stock !== undefined && current.stock <= 5
+                  : current.stock !== undefined
                     ? `Còn ${current.stock} ${content.sellingUnit ?? "cái"}${product.demo ? " (mẫu)" : ""}`
-                    : "Còn hàng (dữ liệu mẫu)"}
+                    : `Còn hàng${product.demo ? " (dữ liệu mẫu)" : ""}`}
             </p>
           </div>
           {hasVariants ? (
