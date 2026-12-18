@@ -84,12 +84,28 @@ export async function runVietQrChecks(h) {
         {},
         { ...bank, accountName: "" },
         { ...bank, zaloUrl: "https://evil.example/zalo.me/test" },
+        { ...bank, zaloUrl: "https://zalo.me.evil.example/g/test" },
+        { ...bank, zaloUrl: "https://zalo.me/g/" },
+        { ...bank, zaloUrl: "https://zalo.me/g/test/extra" },
+        { ...bank, zaloUrl: "https://zalo.me/g/test?redirect=evil" },
+        { ...bank, zaloUrl: "//zalo.me/g/test" },
         { ...bank, extra: "secret" },
       ])
         await denied(
           () => create(input(), config),
           /PAYMENT_CONFIGURATION_REQUIRED/,
         );
+    },
+  );
+  await check(
+    "VietQR: Zalo group links survive order creation and payment snapshots",
+    async () => {
+      const groupBank = {
+        ...bank,
+        zaloUrl: "https://zalo.me/g/2ifzjzuwrf2ckcfbmpzp",
+      };
+      const order = await create(input(), groupBank);
+      assert.deepEqual((await read(order)).paymentBank, groupBank);
     },
   );
   await check(

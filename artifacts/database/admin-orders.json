@@ -1,6 +1,6 @@
 {
   "postgres": "17.12 (Homebrew)",
-  "passed": 74,
+  "passed": 78,
   "checks": [
     "anonymous, customers, inventory staff and service role cannot invoke admin reads",
     "reader can read orders but receives neither notes nor activity; no privileged table grants",
@@ -38,7 +38,8 @@
     "concurrency: two cancellations",
     "concurrency: customer cancellation versus confirmation",
     "concurrency: duplicate bank reference",
-    "VietQR: COD works without bank config; online/VNPay and missing config fail closed",
+    "VietQR: COD, online/VNPay and missing bank config are rejected",
+    "VietQR: Zalo group links survive order creation and payment snapshots",
     "VietQR: authoritative amount, immutable destination, unique reference and retry idempotency",
     "VietQR: ownership, secure guest proof and client REST grants protect payment details and reporting",
     "VietQR: transfer reports persist once without payment, stock, confirmation or success email changes",
@@ -75,7 +76,10 @@
     "Packing submit: permission checks and terminal-state guards remain enforced",
     "P1: simultaneous checklist operations are fenced",
     "P1: simultaneous packing submit operations are fenced",
-    "P1: simultaneous email claim operations are fenced"
+    "P1: simultaneous email claim operations are fenced",
+    "voucher permissions, public discovery, account assignments and revocation",
+    "voucher stacks after quantity price and product discount, triggers once and survives cancellation",
+    "voucher minimum, expiry, fixed cap and zero-total payment rules"
   ],
   "localOnly": true
 }

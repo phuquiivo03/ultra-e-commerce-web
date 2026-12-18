@@ -95,6 +95,16 @@ test("payment config exposes only availability, requires official Zalo and regis
   assert.deepEqual(config().checkoutPaymentConfiguration().paymentMethods, [
     "bank_transfer",
   ]);
+  const groupUrl = "https://zalo.me/g/2ifzjzuwrf2ckcfbmpzp";
+  const groupConfig = config({ ...environment, ZALO_SUPPORT_URL: groupUrl });
+  assert.deepEqual(groupConfig.checkoutPaymentConfiguration().paymentMethods, [
+    "bank_transfer",
+  ]);
+  assert.equal(groupConfig.paymentBankConfiguration().zaloUrl, groupUrl);
+  assert.equal(payment.validPaymentBank({ ...bank, zaloUrl: groupUrl }), true);
+  assert.doesNotThrow(() =>
+    payment.vietQrUrl({ ...bank, zaloUrl: groupUrl }, 27000, reference),
+  );
   for (const key of Object.keys(environment)) {
     const missing = config({ ...environment, [key]: "" });
     assert.equal(missing.paymentBankConfiguration(), null);
@@ -107,7 +117,15 @@ test("payment config exposes only availability, requires official Zalo and regis
     "https://zalo.me/test?redirect=evil",
     "https://zalo.me@evil.example/test",
     "javascript:alert(1)",
-  ])
+    "//zalo.me/g/test",
+    "https://zalo.me/g/",
+    "https://zalo.me/g/ab",
+    "https://zalo.me/g/test/extra",
+    "https://zalo.me/g/test?redirect=evil",
+    "https://zalo.me/g/test#fragment",
+    "https://zalo.me.evil.example/g/test",
+  ]) {
+    assert.equal(payment.validPaymentBank({ ...bank, zaloUrl: url }), false);
     assert.equal(
       config({
         ...environment,
@@ -115,6 +133,7 @@ test("payment config exposes only availability, requires official Zalo and regis
       }).paymentBankConfiguration(),
       null,
     );
+  }
   const safe = config({
     ...environment,
     SUPABASE_SERVICE_ROLE_KEY: "private-secret",

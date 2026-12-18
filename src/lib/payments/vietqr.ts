@@ -21,7 +21,7 @@ export function validPaymentBank(value: unknown): value is PaymentBank {
     typeof b.accountName === "string" &&
     /^[A-Z][A-Z0-9 ]{4,49}$/.test(b.accountName) &&
     typeof b.zaloUrl === "string" &&
-    /^https:\/\/zalo\.me\/[A-Za-z0-9_-]{3,100}$/.test(b.zaloUrl)
+    /^https:\/\/zalo\.me\/(?:g\/)?[A-Za-z0-9_-]{3,100}$/.test(b.zaloUrl)
   );
 }
 export function vietQrUrl(bank: PaymentBank, total: number, reference: string) {
