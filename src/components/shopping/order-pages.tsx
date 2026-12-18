@@ -12,6 +12,7 @@ import dynamic from "next/dynamic";
 import { useStorefront } from "@/components/storefront-interactions";
 import { Icon } from "@/components/ui/icon";
 import { currency } from "@/lib/format";
+import { formatDeliveryAddress } from "@/lib/delivery-address";
 import { orderStatusLabels as statusLabels } from "@/lib/orders";
 import { OrderItemImage } from "./order-item-image";
 import {
@@ -310,7 +311,7 @@ function OrderShippingCard({ order }: { order: OrderSummary }) {
         {order.address ? (
           <div>
             <dt>Địa chỉ giao hàng</dt>
-            <dd>{order.address}</dd>
+            <dd>{formatDeliveryAddress(order.address)}</dd>
           </div>
         ) : null}
         {order.shippingName ? (

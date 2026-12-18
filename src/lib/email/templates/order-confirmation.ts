@@ -1,4 +1,5 @@
 import { currency } from "@/lib/format";
+import { formatDeliveryAddress } from "@/lib/delivery-address";
 import type { EmailContent } from "../types";
 
 export type OrderConfirmationData = {
@@ -44,6 +45,7 @@ const orderDate = new Intl.DateTimeFormat("vi-VN", {
 export function orderConfirmationEmail(
   order: OrderConfirmationData,
 ): EmailContent {
+  const address = formatDeliveryAddress(order.address);
   const subject = `[VOLT Store] Đã tiếp nhận đơn hàng – ${order.code}`;
   const createdAt = orderDate.format(new Date(order.createdAt));
 
@@ -143,7 +145,7 @@ export function orderConfirmationEmail(
     "THÔNG TIN NHẬN HÀNG",
     `Người nhận: ${order.customerName}`,
     `Số điện thoại: ${order.phone}`,
-    `Địa chỉ: ${order.address}`,
+    `Địa chỉ: ${address}`,
     "",
     "THÔNG TIN THANH TOÁN",
     payment,
@@ -861,7 +863,7 @@ export function orderConfirmationEmail(
                       line-height:1.7;
                       word-break:break-word;
                     ">
-                      ${escapeHtml(order.address)}
+                      ${escapeHtml(address)}
                     </p>
                   </td>
                 </tr>

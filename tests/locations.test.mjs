@@ -7,6 +7,18 @@ const directory = new URL("../public/data/locations/", import.meta.url);
 const readJson = async (path) =>
   JSON.parse(await readFile(new URL(path, directory), "utf8"));
 const locations = loadLocalTypeScript("src/lib/locations.ts");
+const { formatDeliveryAddress } = loadLocalTypeScript("src/lib/delivery-address.ts");
+
+test("order addresses display province names for every shipping region alias", async () => {
+  for (const province of await readJson("provinces.json")) {
+    for (const region of [locations.provinceCityId(province), String(province.code).padStart(2, "0"), province.codename, province.name]) {
+      assert.equal(formatDeliveryAddress(`12 Đường số 4, Phường kiểm thử, ${region}`), `12 Đường số 4, Phường kiểm thử, ${province.name}`);
+      assert.equal(formatDeliveryAddress(`***, ${region}`), `***, ${province.name}`);
+    }
+  }
+  for (const address of ["", "12 Đường số 4", "12 Đường số 4, tỉnh chưa xác định", "12 Đường số 4, 999", "12 Lê Lợi, TP. Hồ Chí Minh"])
+    assert.equal(formatDeliveryAddress(address), address);
+});
 
 test("the complete two-level address directory has one ward file per province and unique codes", async () => {
   const provinces = await readJson("provinces.json");

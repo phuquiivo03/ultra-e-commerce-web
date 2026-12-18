@@ -349,6 +349,18 @@ test("order notification uses accepted recipient and RPC snapshots, with a stabl
   assert.equal(notification.logs.length, 0);
 });
 
+test("order notifications display province names in both HTML and text without exposing the street or ward", async () => {
+  for (const [city, name] of [["4", "Tỉnh Cao Bằng"], ["hcm", "Thành phố Hồ Chí Minh"], ["01", "Thành phố Hà Nội"]]) {
+    const notification = orderNotification();
+    await notification.sendOrderConfirmation(savedOrder, { ...acceptedRecipient, city });
+    for (const body of [notification.deliveries[0].html, notification.deliveries[0].text]) {
+      assert.ok(body.includes(`***, ${name}`));
+      assert.ok(!body.includes(acceptedRecipient.address));
+      assert.ok(!body.includes(acceptedRecipient.ward));
+    }
+  }
+});
+
 test("orders without email skip delivery", async () => {
   for (const email of [undefined, "", "   "]) {
     const notification = orderNotification();
