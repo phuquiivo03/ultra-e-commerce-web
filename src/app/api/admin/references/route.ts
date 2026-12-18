@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { invalidatePublicCatalog } from "@/lib/catalog/cache";
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { requirePermission } from "@/lib/auth/authorization";
@@ -27,6 +28,7 @@ export async function POST(request: Request) {
       const result = entityId ? await client.from("categories").update(values).eq("id", entityId).select("id").single() : await client.from("categories").insert(values).select("id").single();
       if (result.error) throw new RequestError(result.error.code === "23505" ? "Đường dẫn danh mục đã tồn tại." : "Không thể lưu danh mục.", 409);
       await client.from("admin_audit_logs").insert({ actor_id: context.user.id, action: entityId ? "category.updated" : "category.created", entity_type: "category", entity_id: result.data.id, before_data: auditPayload(before?.data), after_data: values });
+      invalidatePublicCatalog();
       revalidatePath("/admin/categories"); revalidatePath("/products", "layout"); return NextResponse.json({ id: result.data.id }, { headers: privateHeaders });
     }
     if (action === "brand-save") {
@@ -36,6 +38,7 @@ export async function POST(request: Request) {
       const result = entityId ? await client.from("brands").update(values).eq("id", entityId).select("id").single() : await client.from("brands").insert(values).select("id").single();
       if (result.error) throw new RequestError(result.error.code === "23505" ? "Đường dẫn thương hiệu đã tồn tại." : "Không thể lưu thương hiệu.", 409);
       await client.from("admin_audit_logs").insert({ actor_id: context.user.id, action: entityId ? "brand.updated" : "brand.created", entity_type: "brand", entity_id: result.data.id, before_data: auditPayload(before?.data), after_data: values });
+      invalidatePublicCatalog();
       revalidatePath("/admin/brands"); revalidatePath("/products", "layout"); return NextResponse.json({ id: result.data.id }, { headers: privateHeaders });
     }
     if (action === "spec-save") {
@@ -45,6 +48,7 @@ export async function POST(request: Request) {
       const before = entityId ? await client.from("spec_definitions").select("*").eq("id", entityId).maybeSingle() : null; const result = entityId ? await client.from("spec_definitions").update(values).eq("id", entityId).select("id").single() : await client.from("spec_definitions").insert(values).select("id").single();
       if (result.error) throw new RequestError(result.error.code === "23505" ? "Mã thông số đã tồn tại trong danh mục." : "Không thể lưu định nghĩa.", 409);
       await client.from("admin_audit_logs").insert({ actor_id: context.user.id, action: entityId ? "spec_definition.updated" : "spec_definition.created", entity_type: "spec_definition", entity_id: result.data.id, before_data: auditPayload(before?.data), after_data: values });
+      invalidatePublicCatalog();
       revalidatePath("/admin/spec-definitions"); return NextResponse.json({ id: result.data.id }, { headers: privateHeaders });
     }
     throw new RequestError("Thao tác không được hỗ trợ.");

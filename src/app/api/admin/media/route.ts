@@ -1,3 +1,4 @@
+import { invalidatePublicCatalog } from "@/lib/catalog/cache";
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { requirePermission } from "@/lib/auth/authorization";
@@ -45,6 +46,7 @@ export async function DELETE(request: Request) {
     }
 
     await client.from("admin_audit_logs").insert({ actor_id: user.id, action: "product.image_deleted", entity_type: "product", entity_id: productId, before_data: result.data });
+    invalidatePublicCatalog();
     revalidatePath(`/admin/products/${productId}/edit`);
     revalidatePath(`/admin/products/${productId}/preview`);
     revalidatePath("/admin/products");
@@ -103,12 +105,14 @@ export async function POST(request: Request) {
       const result = await client.from("product_documents").insert({ product_id: productId, title, document_type: documentType, url, file_size: file?.size ?? null, sort_order: 0 }).select("id,title,document_type,url,description,version").single();
       if (result.error) throw new RequestError("Không thể liên kết tài liệu với sản phẩm.", 409);
       await client.from("admin_audit_logs").insert({ actor_id: user.id, action: "product.document_added", entity_type: "product", entity_id: productId, after_data: { document_id: result.data.id, url } });
+      invalidatePublicCatalog();
       revalidatePath(`/admin/products/${productId}/edit`); return NextResponse.json({ document: result.data }, { headers: privateHeaders });
     }
     const current = await client.from("product_images").select("sort_order").eq("product_id", productId).order("sort_order", { ascending: false }).limit(1).maybeSingle();
     const result = await client.from("product_images").insert({ product_id: productId, url, sort_order: Number(current.data?.sort_order ?? -1) + 1, alt_text: "", image_type: "photo" }).select("id,url,alt_text,sort_order").single();
     if (result.error) throw new RequestError("Không thể liên kết ảnh với sản phẩm.", 409);
     await client.from("admin_audit_logs").insert({ actor_id: user.id, action: "product.image_added", entity_type: "product", entity_id: productId, after_data: { image_id: result.data.id, url } });
+    invalidatePublicCatalog();
     revalidatePath(`/admin/products/${productId}/edit`);
     return NextResponse.json({ image: result.data }, { headers: privateHeaders });
   } catch (error) {

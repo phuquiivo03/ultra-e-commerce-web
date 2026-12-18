@@ -24,7 +24,7 @@ const security = loadServer("src/lib/server/security.ts", {
 function harness(options = {}) {
   const images = [{ id: imageId, product_id: productId, url: storageUrl(path), alt_text: "", sort_order: 0 }, ...(options.extraImages ?? [])];
   if (options.url) images[0].url = options.url;
-  const calls = { permissions: [], removed: [], audit: [], revalidated: [], database: 0 };
+  const calls = { permissions: [], removed: [], audit: [], revalidated: [], expired: [], database: 0 };
   const client = {
     from(table) {
       if (table === "admin_audit_logs") return { insert: async (row) => { calls.audit.push(row); return { error: null }; } };
@@ -62,6 +62,7 @@ function harness(options = {}) {
   };
   const { DELETE } = loadServer("src/app/api/admin/media/route.ts", {
     "next/server": { NextResponse: { json: Response.json } },
+    "@/lib/catalog/cache": { invalidatePublicCatalog: () => calls.expired.push("public-catalog") },
     "next/cache": { revalidatePath: (...args) => calls.revalidated.push(args) },
     "@/lib/auth/authorization": {
       requirePermission: async (permission) => {
@@ -90,6 +91,7 @@ test("deleting an uploaded image persists removal, cleans Storage, audits and in
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { id: imageId });
   assert.equal(h.images.length, 0);
+  assert.deepEqual(h.calls.expired, ["public-catalog"]);
   assert.deepEqual(h.calls.permissions, ["media.manage"]);
   assert.deepEqual(h.calls.removed, [path]);
   assert.equal(h.calls.audit[0].action, "product.image_deleted");
@@ -127,6 +129,7 @@ test("a failed database deletion leaves the image and stored file intact", async
   assert.equal((await h.remove()).status, 409);
   assert.equal(h.images.length, 1);
   assert.equal(h.calls.removed.length, 0);
+  assert.deepEqual(h.calls.expired, []);
   assert.equal(h.calls.audit.length, 0);
 });
 

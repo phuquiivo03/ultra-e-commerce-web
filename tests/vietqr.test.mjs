@@ -45,6 +45,7 @@ test("checkout reports a missing RPC as temporarily unavailable without exposing
   let paymentMethod = "bank_transfer";
   let rpcCalls = 0;
   const { POST } = loadServer("src/app/api/checkout/route.ts", {
+    "@/lib/catalog/cache": { invalidatePublicCatalog() {} },
     "next/server": {
       NextResponse: { json: Response.json },
       after: (callback) => scheduled.push(callback),
@@ -307,6 +308,7 @@ test("new checkout rejects all disabled online payment initialization server-sid
   let method = "vnpay",
     calls = 0;
   const { POST } = loadServer("src/app/api/checkout/route.ts", {
+    "@/lib/catalog/cache": { invalidatePublicCatalog() {} },
     "next/server": { after: () => {}, NextResponse: { json: Response.json } },
     "@/lib/server/payment-config": config(),
     "@/lib/supabase/server": { deploymentEnvironment: () => "production" },

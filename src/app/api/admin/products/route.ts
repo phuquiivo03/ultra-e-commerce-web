@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { invalidatePublicCatalog } from "@/lib/catalog/cache";
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { requirePermission } from "@/lib/auth/authorization";
@@ -144,6 +145,7 @@ export async function POST(request: Request) {
         throw new RequestError(result.error.message?.includes("PRODUCT_IDENTITY") ? "Tên, SKU và đường dẫn là bắt buộc." : "Không thể lưu sản phẩm.", 400);
       }
       const savedProduct = await privileged.from("products").select("updated_at").eq("id", result.data).maybeSingle();
+      invalidatePublicCatalog();
       revalidatePath("/admin/products"); revalidatePath(`/admin/products/${result.data}/edit`);
       revalidatePath("/");
       revalidatePath("/products", "layout");
@@ -157,6 +159,7 @@ export async function POST(request: Request) {
       const result = await client.from("products").update({ status: "hidden" }).eq("id", id);
       if (result.error) throw new RequestError("Không thể ẩn sản phẩm.", 409);
       await audit(client, user.id, "product.hidden", "product", id, before.data, { status: "hidden" });
+      invalidatePublicCatalog();
       revalidatePath("/admin/products"); revalidatePath("/products", "layout");
       return NextResponse.json({ ok: true }, { headers: privateHeaders });
     }
@@ -182,6 +185,7 @@ export async function POST(request: Request) {
         await privileged.from("product_documents").insert(documents.data.map((document: any) => ({ ...document, product_id: result.data, variant_id: null })));
       }
       await audit(privileged, context.user.id, "product.duplicated", "product", result.data, { source_id: id }, { status: "draft" });
+      invalidatePublicCatalog();
       revalidatePath("/admin/products");
       return NextResponse.json({ id: result.data }, { headers: privateHeaders });
     }
@@ -199,6 +203,7 @@ export async function POST(request: Request) {
           const result = await (context.client as any).rpc("publish_product", { p_product_id: id });
           results.push(result.error ? { id, ok: false, message: "Chưa đủ điều kiện xuất bản" } : { id, ok: true });
         }
+        invalidatePublicCatalog();
         revalidatePath("/admin/products"); revalidatePath("/products", "layout");
         return NextResponse.json({ results }, { headers: privateHeaders });
       }
@@ -206,6 +211,7 @@ export async function POST(request: Request) {
       const result = await client.from("products").update({ status }).in("id", ids);
       if (result.error) throw new RequestError("Không thể cập nhật hàng loạt.", 409);
       await client.from("admin_audit_logs").insert(ids.map((id) => ({ actor_id: context.user.id, action: "product.hidden", entity_type: "product", entity_id: id, after_data: { status } })));
+      invalidatePublicCatalog();
       revalidatePath("/admin/products"); revalidatePath("/products", "layout");
       return NextResponse.json({ results: ids.map((id) => ({ id, ok: true })) }, { headers: privateHeaders });
     }

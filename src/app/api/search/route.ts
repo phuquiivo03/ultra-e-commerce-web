@@ -1,8 +1,5 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
-import type { Database } from "@/lib/supabase/database.types";
-import { publicSupabaseEnv } from "@/lib/supabase/env";
-import { getCatalogByIds } from "@/lib/catalog/queries";
+import { getCatalogByIds, searchPublicCatalog } from "@/lib/catalog/queries";
 export async function GET(request: Request) {
   const q = new URL(request.url).searchParams.get("q")?.trim() ?? "";
   const headers = { "Cache-Control": "no-store" };
@@ -12,19 +9,14 @@ export async function GET(request: Request) {
       { status: 400, headers },
     );
   try {
-    const { url, key } = publicSupabaseEnv(),
-      client = createClient<Database>(url, key, {
-        auth: { persistSession: false, autoRefreshToken: false },
-      });
-    const result = await client.rpc("catalog_search", {
+    const result = await searchPublicCatalog({
       p_query: q,
       p_page_size: 5,
       p_page: 1,
       p_sort: "relevance",
     });
-    if (result.error) throw Error();
     const products = await getCatalogByIds(
-      (result.data as { ids: string[] }).ids,
+      result.ids,
     );
     return NextResponse.json(
       {

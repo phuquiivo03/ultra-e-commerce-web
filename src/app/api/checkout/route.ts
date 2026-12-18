@@ -1,3 +1,4 @@
+import { invalidatePublicCatalog } from "@/lib/catalog/cache";
 import { after, NextResponse } from "next/server";
 import type { Json } from "@/lib/supabase/database.types";
 import {
@@ -57,6 +58,7 @@ export async function POST(request: Request) {
         );
       throw rpcError(error.message, error.code);
     }
+    invalidatePublicCatalog();
     if (
       data &&
       typeof data === "object" &&

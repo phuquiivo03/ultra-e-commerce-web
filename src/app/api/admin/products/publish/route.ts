@@ -1,3 +1,4 @@
+import { invalidatePublicCatalog } from "@/lib/catalog/cache";
 import { NextResponse } from "next/server";
 import { requireAdminAccess, requirePermission } from "@/lib/auth/authorization";
 import { createPrivilegedSupabase } from "@/lib/supabase/server";
@@ -33,6 +34,7 @@ export async function POST(request: Request) {
         "Chưa thỏa điều kiện xuất bản. Kiểm tra danh mục, phiên bản mặc định, thông số và bằng chứng nguồn hàng.",
         409,
       );
+    invalidatePublicCatalog();
     const privileged = createPrivilegedSupabase();
     await privileged.from("admin_audit_logs").insert({
       actor_id: user.id,

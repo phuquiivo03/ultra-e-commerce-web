@@ -403,6 +403,7 @@ test("checkout schedules email only after successful order creation and returns 
       }
     }
     const { POST } = loadServerModule("src/app/api/checkout/route.ts", {
+    "@/lib/catalog/cache": { invalidatePublicCatalog() {} },
       "next/server": {
         after: (callback) => scheduled.push(callback),
         NextResponse: { json: Response.json },

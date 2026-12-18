@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { cachePublicCatalog } from "./cache";
 import { createPublicSupabase } from "@/lib/supabase/server";
 import type { Json } from "@/lib/supabase/database.types";
 import { categoryDto, catalogDto, detailDto, type CatalogRow } from "./dto";
@@ -19,28 +20,30 @@ function databaseError(error: { message: string } | null) {
       cause: error,
     });
 }
-export const getCategories = cache(async () => {
-  const { data, error } = await createPublicSupabase()
-    .from("categories")
-    .select("id,slug,name,description,parent_id,ui_metadata")
-    .order("sort_order")
-    .order("id");
-  databaseError(error);
-  const categories = (data ?? []).map((row) => categoryDto(row, data ?? []));
-  if (categories.some((c) => c.id === "all")) return categories;
-  // The all-products UI is an aggregate, even when a real catalog has no synthetic root row.
-  return [
-    {
-      id: "all",
-      slug: "",
-      name: "Tất cả linh kiện",
-      eyebrow: "LINH KIỆN & ROBOTICS",
-      description: "Tìm linh kiện phù hợp cho dự án của bạn.",
-      icon: "box" as const,
-    },
-    ...categories.map((c) => ({ ...c, parentId: c.parentId ?? "all" })),
-  ];
-});
+export const getCategories = cache(
+  cachePublicCatalog(async () => {
+    const { data, error } = await createPublicSupabase()
+      .from("categories")
+      .select("id,slug,name,description,parent_id,ui_metadata")
+      .order("sort_order")
+      .order("id");
+    databaseError(error);
+    const categories = (data ?? []).map((row) => categoryDto(row, data ?? []));
+    if (categories.some((c) => c.id === "all")) return categories;
+    // The all-products UI is an aggregate, even when a real catalog has no synthetic root row.
+    return [
+      {
+        id: "all",
+        slug: "",
+        name: "Tất cả linh kiện",
+        eyebrow: "LINH KIỆN & ROBOTICS",
+        description: "Tìm linh kiện phù hợp cho dự án của bạn.",
+        icon: "box" as const,
+      },
+      ...categories.map((c) => ({ ...c, parentId: c.parentId ?? "all" })),
+    ];
+  }, "catalog-categories-v1"),
+);
 export function categoryAncestors(
   category: CatalogCategory,
   categories: CatalogCategory[],
@@ -89,7 +92,7 @@ const search = async (category: string | null, state: CatalogState) => {
   const ranges = priceRanges
     .filter((r) => state.filters.selected.price?.includes(r.value))
     .map((r) => ({ min: r.min, max: Number.isFinite(r.max) ? r.max : null }));
-  const { data, error } = await createPublicSupabase().rpc("catalog_search", {
+  return searchPublicCatalog({
     p_category: category ?? undefined,
     p_filters: { ...state.filters, selected, ranges } as Json,
     p_query: state.query,
@@ -97,9 +100,25 @@ const search = async (category: string | null, state: CatalogState) => {
     p_page: Math.min(state.page, 1000),
     p_page_size: 12,
   });
-  databaseError(error);
-  return data as unknown as CatalogResponse;
 };
+
+type SearchArgs = NonNullable<
+  import("@/lib/supabase/database.types").Database["public"]["Functions"]["catalog_search"]["Args"]
+>;
+
+// Keep PostgreSQL's variant-aware filters and fuzzy ranking identical.
+export const searchPublicCatalog = cachePublicCatalog(
+  async (args: SearchArgs) => {
+    const { data, error } = await createPublicSupabase().rpc(
+      "catalog_search",
+      args,
+    );
+    databaseError(error);
+    return data as unknown as CatalogResponse;
+  },
+  "catalog-search-v1",
+);
+
 // Homepage shelves only need the ranked first page, not filter definitions.
 export async function loadHomeShelves(
   featured: CatalogCategory | undefined,
@@ -133,13 +152,13 @@ export async function loadHomeShelves(
     sensorProducts: inRankOrder(sensorIds),
   };
 }
-async function getCatalogFilterSpecs() {
+const getCatalogFilterSpecs = cachePublicCatalog(async () => {
   const { data, error } = await createPublicSupabase()
     .from("spec_definitions")
     .select("key,label,is_filterable,category_id,unit");
   databaseError(error);
   return data ?? [];
-}
+}, "catalog-filter-specs-v1");
 export async function loadCatalog(
   category: CatalogCategory,
   params: URLSearchParams,
@@ -215,114 +234,127 @@ export async function loadCatalog(
     } satisfies ServerCatalog,
   };
 }
-export async function getCatalogByIds(ids: string[]) {
-  if (!ids.length) return [];
-  if (ids.length > 100) throw new Error("Catalog batch too large");
+// Small pages keep rich product content below the Data Cache entry size limit.
+const getPublicCatalogPage = cachePublicCatalog(async (page: number) => {
   const { data, error } = await createPublicSupabase()
     .from("products")
     .select(catalogSelect)
-    .in("id", ids);
+    .order("id")
+    .range(page * 5, page * 5 + 4);
   databaseError(error);
-  const rows = data as unknown as CatalogRow[];
+  return data as unknown as CatalogRow[];
+}, "catalog-products-v1");
+
+export const getPublicCatalog = cache(async () => {
+  const rows: CatalogRow[] = [];
+  for (let page = 0; ; page++) {
+    const batch = await getPublicCatalogPage(page);
+    rows.push(...batch);
+    if (batch.length < 5) return rows;
+  }
+});
+
+export async function getCatalogByIds(ids: string[]) {
+  if (!ids.length) return [];
+  if (ids.length > 100) throw new Error("Catalog batch too large");
+  const rows = await getPublicCatalog();
   const map = new Map(rows.map((row) => [row.id, catalogDto(row)]));
   return ids.flatMap((id) => (map.get(id) ? [map.get(id)!] : []));
 }
-export const getDetail = cache(async (slug: string) => {
-  const client = createPublicSupabase();
-  const { data, error } = await client
-    .from("products")
-    .select(catalogSelect)
-    .eq("slug", slug)
-    .maybeSingle();
-  databaseError(error);
-  if (!data) return null;
-  const row = data as unknown as CatalogRow;
-  const [tiers, documents, definitions, reviews, relations] = await Promise.all(
-    [
-      client
-        .from("price_tiers")
-        .select("variant_id,min_qty,price")
-        .in(
-          "variant_id",
-          row.variants.map((v) => v.id),
-        ),
-      client
-        .from("product_documents")
-        .select("id,variant_id,title,description,document_type,url,version")
-        .eq("product_id", row.id)
-        .order("sort_order"),
-      client
-        .from("spec_definitions")
-        .select("key,label,group_name,unit,is_highlighted,category_id"),
-      client
-        .from("reviews")
-        .select("id,rating,comment,created_at")
-        .eq("product_id", row.id)
-        .order("created_at", { ascending: false })
-        .limit(20),
-      client
-        .from("product_relationships")
-        .select(
-          "related_product_id,relationship_type,variant_id,related_variant_id",
-        )
-        .eq("product_id", row.id)
-        .order("sort_order")
-        .limit(24),
-    ],
-  );
-  for (const r of [tiers, documents, definitions, reviews, relations])
-    databaseError(r.error);
-  const categories = await getCategories();
-  const cat = categories.find((c) => c.id === row.category?.slug);
-  const hierarchy = cat
-    ? [cat, ...categoryAncestors(cat, categories).reverse()]
-    : [];
-  // Category DTOs already carry the database IDs. Keep nearest-category precedence.
-  const order = new Map(
-    hierarchy.flatMap((category, index) =>
-      category.databaseId ? [[category.databaseId, index] as const] : [],
-    ),
-  );
-  const seen = new Set<string>();
-  const inherited = (definitions.data ?? [])
-    .filter((d) => order.has(d.category_id))
-    .sort(
-      (a, b) =>
-        (order.get(a.category_id) ?? 0) - (order.get(b.category_id) ?? 0),
-    )
-    .filter((d) => {
-      if (seen.has(d.key)) return false;
-      seen.add(d.key);
-      return true;
+export const getDetail = cache(
+  cachePublicCatalog(async (slug: string) => {
+    const client = createPublicSupabase();
+    const row = (await getPublicCatalog()).find(
+      (product) => product.slug === slug,
+    );
+    if (!row) return null;
+    const [tiers, documents, definitions, reviews, relations] =
+      await Promise.all([
+        client
+          .from("price_tiers")
+          .select("variant_id,min_qty,price")
+          .in(
+            "variant_id",
+            row.variants.map((v) => v.id),
+          ),
+        client
+          .from("product_documents")
+          .select("id,variant_id,title,description,document_type,url,version")
+          .eq("product_id", row.id)
+          .order("sort_order"),
+        client
+          .from("spec_definitions")
+          .select("key,label,group_name,unit,is_highlighted,category_id"),
+        client
+          .from("reviews")
+          .select("id,rating,comment,created_at")
+          .eq("product_id", row.id)
+          .order("created_at", { ascending: false })
+          .limit(20),
+        client
+          .from("product_relationships")
+          .select(
+            "related_product_id,relationship_type,variant_id,related_variant_id",
+          )
+          .eq("product_id", row.id)
+          .order("sort_order")
+          .limit(24),
+      ]);
+    for (const r of [tiers, documents, definitions, reviews, relations])
+      databaseError(r.error);
+    const categories = await getCategories();
+    const cat = categories.find((c) => c.id === row.category?.slug);
+    const hierarchy = cat
+      ? [cat, ...categoryAncestors(cat, categories).reverse()]
+      : [];
+    // Category DTOs already carry the database IDs. Keep nearest-category precedence.
+    const order = new Map(
+      hierarchy.flatMap((category, index) =>
+        category.databaseId ? [[category.databaseId, index] as const] : [],
+      ),
+    );
+    const seen = new Set<string>();
+    const inherited = (definitions.data ?? [])
+      .filter((d) => order.has(d.category_id))
+      .sort(
+        (a, b) =>
+          (order.get(a.category_id) ?? 0) - (order.get(b.category_id) ?? 0),
+      )
+      .filter((d) => {
+        if (seen.has(d.key)) return false;
+        seen.add(d.key);
+        return true;
+      });
+    const detail = detailDto(row, {
+      tiers: tiers.data ?? [],
+      documents: documents.data ?? [],
+      definitions: inherited,
+      reviews: reviews.data ?? [],
     });
-  const detail = detailDto(row, {
-    tiers: tiers.data ?? [],
-    documents: documents.data ?? [],
-    definitions: inherited,
-    reviews: reviews.data ?? [],
-  });
-  const related = await getCatalogByIds([
-    ...new Set(relations.data?.map((r) => r.related_product_id) ?? []),
-  ]);
-  const applicable = (variantId: string | null) => [
-    ...new Set(
-      (relations.data ?? [])
-        .filter(
-          (r) =>
-            (r.relationship_type === "compatible_accessory" ||
-              r.relationship_type === "frequently_bought_together") &&
-            (r.variant_id === null || r.variant_id === variantId),
-        )
-        .flatMap(
-          (r) => related.find((p) => p.id === r.related_product_id)?.slug ?? [],
-        ),
-    ),
-  ];
-  detail.compatibleSlugs = applicable(null);
-  for (const variantId of Object.keys(detail.variantContent ?? {}))
-    detail.variantContent![variantId].compatibleSlugs = applicable(variantId);
-  return { product: detail, related, category: cat, categories };
-});
+    const related = await getCatalogByIds([
+      ...new Set(relations.data?.map((r) => r.related_product_id) ?? []),
+    ]);
+    const applicable = (variantId: string | null) => [
+      ...new Set(
+        (relations.data ?? [])
+          .filter(
+            (r) =>
+              (r.relationship_type === "compatible_accessory" ||
+                r.relationship_type === "frequently_bought_together") &&
+              (r.variant_id === null || r.variant_id === variantId),
+          )
+          .flatMap(
+            (r) =>
+              related.find((p) => p.id === r.related_product_id)?.slug ?? [],
+          ),
+      ),
+    ];
+    detail.compatibleSlugs = applicable(null);
+    for (const variantId of Object.keys(detail.variantContent ?? {}))
+      detail.variantContent![variantId].compatibleSlugs = applicable(variantId);
+    return { product: detail, related, category: cat, categories };
+  }, "catalog-detail-v1"),
+);
 export async function resolveVariants(ids: string[]) {
   const client = createPublicSupabase();
   if (ids.length > 100 || ids.some((id) => !/^[-a-f0-9]{36}$/i.test(id)))
@@ -332,9 +364,14 @@ export async function resolveVariants(ids: string[]) {
     .select("id,product_id")
     .in("id", ids);
   databaseError(error);
-  const products = await getCatalogByIds([
-    ...new Set(data?.map((v) => v.product_id) ?? []),
-  ]);
+  const productResult = await client
+    .from("products")
+    .select(catalogSelect)
+    .in("id", [...new Set(data?.map((v) => v.product_id) ?? [])]);
+  databaseError(productResult.error);
+  const products = (productResult.data as unknown as CatalogRow[]).map(
+    catalogDto,
+  );
   const tiers = await client
     .from("price_tiers")
     .select("variant_id,min_qty,price")
@@ -368,7 +405,11 @@ export async function resolveVariants(ids: string[]) {
         pricingTiers: (tiers.data ?? [])
           .filter((t) => t.variant_id === v.id)
           .sort((a, b) => a.min_qty - b.min_qty)
-          .map((t) => ({ minimum: t.min_qty, price: discountedPrice(t.price, p.discountPercent), originalPrice: p.discountPercent ? t.price : undefined })),
+          .map((t) => ({
+            minimum: t.min_qty,
+            price: discountedPrice(t.price, p.discountPercent),
+            originalPrice: p.discountPercent ? t.price : undefined,
+          })),
         requiresVariantSelection: false,
       },
     ];
