@@ -26,6 +26,9 @@ const context = await browser.newContext({
   viewport: { width: 1440, height: 1000 },
   reducedMotion: "reduce",
 });
+await context.addInitScript(() => {
+  sessionStorage.setItem("volt.grand-opening.dismissed.v1", "1");
+});
 const page = await context.newPage();
 page.setDefaultTimeout(12000);
 const checks = [],
@@ -119,6 +122,19 @@ try {
       );
       await checkout();
       assert.equal(await page.getByText(/Thanh toán khi nhận hàng/).count(), 0);
+      const note = page.getByLabel("Ghi chú đơn hàng");
+      const testAll = "Test toàn bộ linh kiện";
+      const testSpecific = "Test theo yêu cầu (vui lòng note các linh kiện cần test)";
+      const fullNote = "a".repeat(500);
+      await note.fill(fullNote);
+      await page.getByRole("radio", { name: testAll }).click();
+      assert.equal(await note.inputValue(), fullNote);
+      assert.match(await page.locator("#checkout-note-error").textContent(), /500 ký tự/);
+      await note.fill("Gọi trước khi giao");
+      await page.getByRole("radio", { name: testAll }).check();
+      assert.equal(await note.inputValue(), `${testAll}\nGọi trước khi giao`);
+      await page.getByRole("radio", { name: testSpecific }).check();
+      assert.equal(await note.inputValue(), `${testSpecific}\nGọi trước khi giao`);
       await fillCheckout();
       await page.getByRole("button", { name: "Đặt hàng và xem QR mẫu", exact: true }).click();
       await page.waitForURL("**/checkout/payment/**");

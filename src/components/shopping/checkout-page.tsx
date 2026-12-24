@@ -34,6 +34,12 @@ import { ProductIllustration } from "@/components/product-illustration";
 import { PaymentInstructions } from "./payment-instructions";
 
 type Errors = Partial<Record<keyof CheckoutFields, string>>;
+const componentTestOptions = [
+  "Test toàn bộ linh kiện",
+  "Test theo yêu cầu (vui lòng note các linh kiện cần test)",
+];
+const noteMaxLength = 500;
+
 const initial: CheckoutFields = {
   name: "",
   phone: "",
@@ -233,6 +239,29 @@ export function CheckoutPageClient({
         )?.id ?? "",
       );
   }
+  const noteLines = fields.note.split("\n");
+  const componentTestLine = noteLines.findIndex((line) =>
+    componentTestOptions.some((option) => line.startsWith(option)),
+  );
+  const componentTest = componentTestOptions.find((option) =>
+    noteLines[componentTestLine]?.startsWith(option),
+  );
+  function changeComponentTest(option: string) {
+    const note = componentTest
+      ? noteLines.with(
+          componentTestLine,
+          option + noteLines[componentTestLine].slice(componentTest.length),
+        ).join("\n")
+      : [option, fields.note].filter(Boolean).join("\n");
+    if (note.length > noteMaxLength) {
+      setErrors((current) => ({
+        ...current,
+        note: "Hãy rút ngắn ghi chú để thêm yêu cầu test (tối đa 500 ký tự).",
+      }));
+      return;
+    }
+    change("note", note);
+  }
   const field = (
     name: Exclude<keyof CheckoutFields, "invoice" | "city" | "ward" | "note">,
     label: string,
@@ -430,6 +459,26 @@ export function CheckoutPageClient({
                 "text",
                 "street-address",
               )}
+              <fieldset className="checkout-options checkout-field--full">
+                <legend>
+                  Yêu cầu test linh kiện, khi test sẽ phải bóc kiện, mất seal
+                </legend>
+                {componentTestOptions.map((option) => (
+                  <label
+                    className={`checkout-option${componentTest === option ? " is-selected" : ""}`}
+                    key={option}
+                  >
+                    <input
+                      type="radio"
+                      name="component-test"
+                      value={option}
+                      checked={componentTest === option}
+                      onChange={() => changeComponentTest(option)}
+                    />
+                    <span>{option}</span>
+                  </label>
+                ))}
+              </fieldset>
               <div className="checkout-field checkout-field--full">
                 <label htmlFor="checkout-note">
                   Ghi chú đơn hàng (không bắt buộc)
@@ -439,9 +488,15 @@ export function CheckoutPageClient({
                   name="note"
                   value={fields.note}
                   onChange={(event) => change("note", event.target.value)}
-                  maxLength={500}
+                  maxLength={noteMaxLength}
                   rows={2}
+                  aria-describedby={errors.note ? "checkout-note-error" : undefined}
                 />
+                {errors.note ? (
+                  <p className="field-error" id="checkout-note-error" role="alert">
+                    {errors.note}
+                  </p>
+                ) : null}
               </div>
             </div>
             <p className="shopping-muted" id="address-demo">
