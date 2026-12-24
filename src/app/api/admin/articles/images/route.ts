@@ -1,4 +1,5 @@
 import { requireArticleAccess } from "@/lib/admin/article-access";
+import { requirePermission } from "@/lib/auth/authorization";
 import { readArticleForm } from "@/lib/admin/article-form";
 import { articleCoverMaxBytes, articleCoverTypes } from "@/lib/admin/articles";
 import {
@@ -19,7 +20,12 @@ export const runtime = "nodejs";
 export async function POST(request: Request) {
   try {
     checkOrigin(request, { requireJson: false });
-    await requireArticleAccess();
+    const { searchParams } = new URL(request.url);
+    if (searchParams.get("scope") === "product") {
+      await requirePermission(searchParams.has("productId") ? "products.update" : "products.create");
+    } else {
+      await requireArticleAccess();
+    }
     const form = await readArticleForm(
       request,
       articleCoverMaxBytes + 16 * 1024,

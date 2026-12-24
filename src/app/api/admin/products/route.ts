@@ -7,6 +7,9 @@ import { createPrivilegedSupabase } from "@/lib/supabase/server";
 import { checkOrigin, privateHeaders, publicError, readJson, RequestError } from "@/lib/server/security";
 import { slugify } from "@/lib/admin/types";
 import { getAdminProducts, getAdminReferences } from "@/lib/admin/queries";
+import { articleContentMaxBytes } from "@/lib/admin/articles";
+import { hasArticleContent, sanitizeArticleHtml } from "@/lib/articles/content";
+import { object } from "@/lib/catalog/dto";
 import { parseProductTags } from "@/lib/product-tags";
 import { parseDiscountPercent } from "@/lib/product-discount";
 
@@ -55,7 +58,7 @@ function cleanProduct(value: any) {
     data_verified: Boolean(value.data_verified),
     genuineness_evidence: cleanText(value.genuineness_evidence, 2000),
     is_featured: Boolean(value.is_featured), is_new: Boolean(value.is_new), is_bestseller: Boolean(value.is_bestseller),
-    catalog_content: value.catalog_content && typeof value.catalog_content === "object" ? value.catalog_content : {},
+    catalog_content: object(value.catalog_content),
     status: ["active", "draft", "hidden"].includes(value.status) ? value.status : "draft",
   };
 }
@@ -120,8 +123,19 @@ export async function POST(request: Request) {
       if (product.data_verified) await requirePermission("products.publish");
       const variants = cleanVariants(body.variants ?? []);
       const privileged = createPrivilegedSupabase();
-      const old = id ? await privileged.from("products").select("updated_at,discount_percent").eq("id", id).maybeSingle() : null;
+      const old = id ? await privileged.from("products").select("updated_at,discount_percent,catalog_content").eq("id", id).maybeSingle() : null;
       if (old?.error) throw new RequestError("Không thể kiểm tra phiên bản sản phẩm.", 409);
+      delete product.catalog_content.descriptionHtml;
+      product.catalog_content = { ...object(old?.data?.catalog_content), ...product.catalog_content };
+      if (body.product && typeof body.product === "object" && "description_html" in body.product) {
+        const source = body.product.description_html;
+        if (typeof source !== "string" || Buffer.byteLength(source) > articleContentMaxBytes) {
+          throw new RequestError("Nội dung mô tả không hợp lệ hoặc vượt giới hạn dung lượng.");
+        }
+        const html = sanitizeArticleHtml(source);
+        if (hasArticleContent(html)) product.catalog_content.descriptionHtml = html;
+        else delete product.catalog_content.descriptionHtml;
+      }
       const expected = typeof body.expectedUpdatedAt === "string" ? body.expectedUpdatedAt : old?.data?.updated_at ?? null;
       if (product.discount_percent !== undefined && product.discount_percent !== (old?.data?.discount_percent ?? 0)) {
         await requirePermission("products.pricing.manage");

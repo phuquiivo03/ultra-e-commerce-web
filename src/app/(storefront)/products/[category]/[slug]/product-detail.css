@@ -559,7 +559,7 @@
 .pdp-section > ul {
   padding-left: 20px;
 }
-.pdp-section h3 {
+.pdp-section > h3 {
   margin-top: 23px;
 }
 .pdp-feature-list,

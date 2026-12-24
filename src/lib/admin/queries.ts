@@ -2,6 +2,7 @@
 import "server-only";
 import { createPrivilegedSupabase } from "@/lib/supabase/server";
 import { requirePermission } from "@/lib/auth/authorization";
+import { sanitizeArticleHtml } from "@/lib/articles/content";
 import { productFromRow, type AdminReferenceData } from "./types";
 
 export const ADMIN_PAGE_SIZE = 20;
@@ -147,9 +148,12 @@ export async function getAdminStats(client = createPrivilegedSupabase()) {
 
 export async function getAdminProduct(id: string) {
   const { client } = await adminContext();
-  const result = await client.from("products").select(productSelect).eq("id", id).maybeSingle();
+  const result = await client.from("products").select(`${productSelect},catalog_content`).eq("id", id).maybeSingle();
   if (result.error) throw new Error("Không thể tải sản phẩm.");
-  return result.data ? productFromRow(result.data) : null;
+  if (!result.data) return null;
+  const product = productFromRow(result.data);
+  if (product.description_html) product.description_html = sanitizeArticleHtml(product.description_html);
+  return product;
 }
 
 export async function getAdminReferences(): Promise<AdminReferenceData> {

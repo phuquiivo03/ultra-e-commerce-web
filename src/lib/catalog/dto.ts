@@ -307,6 +307,7 @@ export function detailDto(row: CatalogRow, extra: DetailExtras): ProductDetail {
     sku: row.sku,
     demo: !row.data_verified,
     description: row.description?.split(/\n\n+/) ?? [],
+    descriptionHtml: typeof content.descriptionHtml === "string" ? content.descriptionHtml : undefined,
     images: imageDto(null),
     diagrams: imageDto(null).filter((i) => i.diagram),
     keySpecifications: groups(baseSpecs)

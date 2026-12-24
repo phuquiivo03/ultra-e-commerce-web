@@ -3,9 +3,10 @@ import Image from "next/image";
 import { CopyButton } from "./copy-button";
 import type { ProductDetail } from "@/data/product-detail/types";
 import { Icon } from "@/components/ui/icon";
+import { ArticleProse } from "@/components/blog/article-prose";
 
-export function ProductDescription({ product }: { product: ProductDetail }) {
-  return product.description.length ? (
+export function ProductDescription({ product, html }: { product: ProductDetail; html: string }) {
+  return (
     <section
       className="pdp-section"
       id="gioi-thieu"
@@ -13,7 +14,7 @@ export function ProductDescription({ product }: { product: ProductDetail }) {
     >
       <p className="eyebrow pdp-muted">HIỂU ĐÚNG LINH KIỆN</p>
       <h2 id="description-title">Giới thiệu sản phẩm</h2>
-      {product.description.map((paragraph) => (
+      {html ? <ArticleProse html={html} /> : product.description.map((paragraph) => (
         <p key={paragraph}>{paragraph}</p>
       ))}
       {product.descriptionBlocks?.map((block, index) => {
@@ -120,7 +121,7 @@ export function ProductDescription({ product }: { product: ProductDetail }) {
         </>
       ) : null}
     </section>
-  ) : null;
+  );
 }
 export function ProductSupportCard() {
   return (

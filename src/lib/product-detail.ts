@@ -76,9 +76,9 @@ export function availableOption(
     ) ?? false
   );
 }
-export function sectionLinks(product: ProductDetail, content: ProductContent) {
+export function sectionLinks(product: ProductDetail, content: ProductContent, hasDescription = product.description.length > 0) {
   return [
-    ...(product.description.length
+    ...(hasDescription
       ? [{ id: "gioi-thieu", label: "Tổng quan" }]
       : []),
     ...(content.specificationGroups.some((group) => group.rows.length)

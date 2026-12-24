@@ -55,6 +55,7 @@ export interface ProductDetail
   chipManufacturer?: string;
   boardManufacturer?: string;
   description: string[];
+  descriptionHtml?: string;
   descriptionBlocks?: DescriptionBlock[];
   features?: string[];
   applications?: string[];

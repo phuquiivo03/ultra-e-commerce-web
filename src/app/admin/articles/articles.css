@@ -43,6 +43,12 @@
 .article-writing > h2 {
   margin-bottom: 14px;
 }
+.product-description-editor {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
 .article-writing-surface {
   min-height: 370px;
   border: 1px solid var(--border);

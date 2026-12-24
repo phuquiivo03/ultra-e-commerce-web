@@ -78,7 +78,7 @@ export function ProductDetailExperience({
   const buyValid =
     hydrated && ready && !quantityError(current, Number(quantity));
   const price = unitPrice(current, Number(quantity));
-  const sections = sectionLinks(product, content);
+  const sections = sectionLinks(product, content, Boolean(description));
   const favorite = favorites.some((item) => sameFavoriteProduct(item, current));
   const accessories = (content.compatibleSlugs ?? []).flatMap((slug) => {
     const item = references.find((reference) =>

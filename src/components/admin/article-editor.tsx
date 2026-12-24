@@ -3,14 +3,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { EditorContent, useEditor } from "@tiptap/react";
-import type { Step } from "@tiptap/pm/transform";
-import StarterKit from "@tiptap/starter-kit";
-import {
-  BackgroundColor,
-  Color,
-  TextStyle,
-} from "@tiptap/extension-text-style";
 import { ArrowLeft, ArrowUpRight, ImagePlus, Save } from "lucide-react";
 import {
   articleContentMaxBytes,
@@ -20,25 +12,13 @@ import {
   articleSlugPattern,
   type ArticleDraft,
 } from "@/lib/admin/articles";
-import { isArticleLink } from "@/lib/articles/model";
 import {
   articleCollections,
   blogArticlePath,
   type ArticleCollection,
 } from "@/lib/blog/model";
 import { projectCategoryGroups } from "@/data/projects";
-import { ArticleImage } from "./article-image";
-import { ArticleToolbar } from "./article-toolbar";
-
-const extensions = [
-  StarterKit.configure({
-    link: { openOnClick: false, autolink: false, isAllowedUri: isArticleLink },
-  }),
-  TextStyle,
-  Color,
-  BackgroundColor,
-  ArticleImage,
-];
+import { RichTextEditor, useRichTextEditor } from "./rich-text-editor";
 
 export function ArticleEditor({
   initial,
@@ -64,31 +44,21 @@ export function ArticleEditor({
   );
   const [removeCover, setRemoveCover] = useState(false);
   const [coverError, setCoverError] = useState("");
-  const [imageError, setImageError] = useState("");
   const [message, setMessage] = useState<{ text: string; error?: boolean }>();
   const [publicationMessage, setPublicationMessage] = useState<{
     text: string;
     error?: boolean;
   }>();
   const [pending, setPending] = useState<
-    "save" | "publication" | "image" | null
+    "save" | "publication" | null
   >(null);
   const submitting = useRef(false);
   const coverInput = useRef<HTMLInputElement>(null);
-  const editor = useEditor({
-    extensions,
+  const content = useRichTextEditor({
     content: initial?.content_html ?? "",
-    immediatelyRender: false,
-    shouldRerenderOnTransaction: false,
-    editorProps: {
-      attributes: {
-        role: "textbox",
-        "aria-multiline": "true",
-        "aria-labelledby": "article-content-label",
-        class: "article-prose",
-      },
-    },
+    labelId: "article-content-label",
   });
+  const { editor, uploadingImage } = content;
 
   const preview = file?.preview;
   useEffect(
@@ -100,92 +70,9 @@ export function ArticleEditor({
   const cover = preview ?? (removeCover ? null : saved?.cover_url);
   const generatedSlug = articleSlug(title);
 
-  async function uploadImage(source: File) {
-    if (!editor || submitting.current) return;
-    setImageError("");
-    if (
-      !articleCoverTypes.includes(source.type) ||
-      !source.size ||
-      source.size > articleCoverMaxBytes
-    ) {
-      setImageError("Chọn ảnh JPEG, PNG hoặc WebP có dung lượng tối đa 4 MB.");
-      return;
-    }
-
-    const position = editor.state.selection.to;
-    const body = new FormData();
-    body.set("file", source);
-    submitting.current = true;
-    setPending("image");
-    editor.setEditable(false);
-    const previewUrl = URL.createObjectURL(source);
-    let rollback: Step[] = [];
-    try {
-      const inserted = editor
-        .chain()
-        .insertContentAt(position, {
-          type: ArticleImage.name,
-          attrs: { src: previewUrl },
-        })
-        .command(({ tr }) => {
-          rollback = tr.steps
-            .map((step, index) => step.invert(tr.docs[index]))
-            .reverse();
-          tr.setMeta("addToHistory", false).scrollIntoView();
-          return true;
-        })
-        .run();
-      if (!inserted) throw new Error("Không thể chèn ảnh tại vị trí đã chọn.");
-
-      const response = await fetch("/api/admin/articles/images", {
-        method: "POST",
-        body,
-      });
-      if (response.status === 413)
-        throw new Error("Ảnh nội dung vượt giới hạn 4 MB.");
-      const result = await response.json();
-      if (!response.ok)
-        throw new Error(result.error ?? "Không thể tải ảnh lên.");
-      if (editor.isDestroyed) return;
-      const transaction = editor.state.tr.setMeta("addToHistory", false);
-      for (const step of rollback) transaction.step(step);
-      editor.view.dispatch(transaction);
-      rollback = [];
-
-      editor.setEditable(true);
-      const uploaded = editor
-        .chain()
-        .focus()
-        .insertContentAt(position, {
-          type: ArticleImage.name,
-          attrs: { src: result.url },
-        })
-        .run();
-      if (!uploaded) throw new Error("Không thể chèn ảnh tại vị trí đã chọn.");
-    } catch (error) {
-      if (rollback.length && !editor.isDestroyed) {
-        const transaction = editor.state.tr.setMeta("addToHistory", false);
-        for (const step of rollback) transaction.step(step);
-        editor.view.dispatch(transaction);
-      }
-      setImageError(
-        error instanceof Error &&
-          !(error instanceof SyntaxError) &&
-          !(error instanceof TypeError)
-          ? error.message
-          : "Không thể tải ảnh lên. Vui lòng thử lại.",
-      );
-    } finally {
-      URL.revokeObjectURL(previewUrl);
-      submitting.current = false;
-      setPending(null);
-      if (!editor.isDestroyed && !editor.isEditable) editor.setEditable(true);
-    }
-  }
-
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!editor || submitting.current || coverError) return;
+    if (!editor || submitting.current || uploadingImage || coverError) return;
     const html = editor.getHTML();
     if (!editor.getText().trim() && !html.includes("<img ")) {
       setMessage({ text: `Hãy nhập nội dung ${item}.`, error: true });
@@ -257,7 +144,7 @@ export function ArticleEditor({
   }
 
   async function changePublication() {
-    if (!saved || submitting.current) return;
+    if (!saved || submitting.current || uploadingImage) return;
     const publish = !saved.is_published;
     submitting.current = true;
     setPending("publication");
@@ -313,7 +200,7 @@ export function ArticleEditor({
         <button
           className="admin-button"
           type="submit"
-          disabled={!editor || pending !== null || !!coverError}
+          disabled={!editor || pending !== null || uploadingImage || !!coverError}
         >
           <Save size={16} />{" "}
           {pending === "save"
@@ -335,7 +222,7 @@ export function ArticleEditor({
           {message.text}
         </p>
       ) : null}
-      <fieldset className="article-form-grid" disabled={pending !== null}>
+      <fieldset className="article-form-grid" disabled={pending !== null || uploadingImage}>
         <div className="article-main">
           <section
             className="admin-editor-section article-details"
@@ -372,27 +259,7 @@ export function ArticleEditor({
             aria-labelledby="article-content-label"
           >
             <h2 id="article-content-label">Nội dung {item}</h2>
-            <div className="article-writing-surface">
-              <div className="article-writing-controls">
-                {editor ? (
-                  <ArticleToolbar editor={editor} onUploadImage={uploadImage} />
-                ) : null}
-                {pending === "image" ? (
-                  <p className="article-image-feedback" role="status">
-                    Đang tải ảnh và chuyển sang WebP…
-                  </p>
-                ) : null}
-                {imageError ? (
-                  <p
-                    className="article-image-feedback article-error"
-                    role="alert"
-                  >
-                    {imageError}
-                  </p>
-                ) : null}
-              </div>
-              <EditorContent editor={editor} />
-            </div>
+            <RichTextEditor {...content} />
           </section>
         </div>
         <aside className="article-sidebar">

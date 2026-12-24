@@ -395,6 +395,10 @@
   overflow-wrap: anywhere;
 }
 
+:global(#gioi-thieu) > .prose {
+  margin-inline: 0;
+}
+
 .prose > :first-child {
   margin-top: 0;
 }

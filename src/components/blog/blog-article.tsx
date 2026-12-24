@@ -7,6 +7,7 @@ import { Breadcrumb } from "@/components/breadcrumb";
 import { blogArticleOptions, BlogRequestError } from "@/lib/blog/query-options";
 import { articleCollections, type ArticleCollection } from "@/lib/blog/model";
 import { BlogCover } from "./blog-cover";
+import { ArticleProse } from "./article-prose";
 import { BlogMeta } from "./blog-meta";
 import styles from "./blog.module.css";
 
@@ -46,12 +47,7 @@ export function BlogArticle({
               {article.coverUrl ? (
                 <BlogCover src={article.coverUrl} detail />
               ) : null}
-              {article.html ? (
-                <div
-                  className={styles.prose}
-                  dangerouslySetInnerHTML={{ __html: article.html }}
-                />
-              ) : null}
+              {article.html ? <ArticleProse html={article.html} /> : null}
             </article>
           </>
         ) : (

@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import sharp from "sharp";
+import sanitizeHtml from "sanitize-html";
+import { loadServer } from "./admin-orders/load-server.mjs";
 import { loadLocalTypeScript } from "./load-typescript.mjs";
 
 const { defaultVariant, normalizeDefaultVariant, syncPrimaryVariantSku, productFromRow } =
@@ -59,4 +61,56 @@ test("reloaded images keep the lowest remaining sort order as the main image", (
   const product = productFromRow({ product_images: images });
   assert.deepEqual(product.images.map(({ id }) => id), ["second", "third"]);
   assert.deepEqual(images.map(({ id }) => id), ["third", "second"]);
+});
+
+test("saving formatted descriptions preserves catalog content and supports clearing the description", async () => {
+  const id = "6f45786d-18fd-479c-a02f-45a071a01dd2";
+  const features = ["Cổng USB"];
+  const content = loadServer("src/lib/articles/content.ts", {
+    "./model": loadLocalTypeScript("src/lib/articles/model.ts"),
+    "sanitize-html": { default: sanitizeHtml },
+  });
+  const security = loadServer("src/lib/server/security.ts", {
+    "next/headers": {},
+    "@/lib/auth/authorization": {},
+    "@/lib/supabase/server": { deploymentEnvironment: () => "local" },
+    "./runtime-policy": loadLocalTypeScript("src/lib/server/runtime-policy.ts"),
+  });
+  let row = { updated_at: "version", catalog_content: { features } };
+  const query = { select: () => query, eq: () => query, maybeSingle: async () => ({ data: row }) };
+  const { POST } = loadServer("src/app/api/admin/products/route.ts", {
+    "next/server": { NextResponse: { json: Response.json } },
+    "next/cache": { revalidatePath() {} },
+    "@/lib/catalog/cache": { invalidatePublicCatalog() {} },
+    "@/lib/auth/authorization": {
+      requirePermission: async (permission) => {
+        assert.equal(permission, "products.update");
+        return { client: { rpc: async (_, input) => {
+          row = { ...row, ...input.p_product };
+          return { data: id };
+        } } };
+      },
+    },
+    "@/lib/supabase/server": { createPrivilegedSupabase: () => ({ from: () => query }) },
+    "@/lib/admin/queries": {},
+    "@/lib/server/security": security,
+    "@/lib/articles/content": content,
+    ...Object.fromEntries(["admin/types", "admin/articles", "catalog/dto", "product-tags", "product-discount"].map(
+      (name) => [`@/lib/${name}`, loadLocalTypeScript(`src/lib/${name}.ts`)],
+    )),
+  });
+  const save = (description, descriptionHtml) => POST(new Request("http://localhost/api/admin/products", {
+    method: "POST",
+    headers: { origin: "http://localhost", "content-type": "application/json" },
+    body: JSON.stringify({ id, product: { name: "Board", sku: "BOARD", description, description_html: descriptionHtml } }),
+  }));
+  const html = "<h2>USB</h2><p><strong>5 V</strong></p>";
+  assert.equal((await save("USB\n\n5 V", html + "<script>unexpected</script>")).status, 200);
+  assert.equal(row.description, "USB\n\n5 V");
+  assert.deepEqual(row.catalog_content, { features, descriptionHtml: html });
+  assert.equal(productFromRow(row).description_html, html);
+  assert.equal((await save(row.description)).status, 200);
+  assert.equal(row.catalog_content.descriptionHtml, html);
+  assert.equal((await save("", "<p></p>")).status, 200);
+  assert.deepEqual(row.catalog_content, { features });
 });

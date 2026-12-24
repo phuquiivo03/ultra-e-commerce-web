@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "nextjs-toploader/app";
 import { Icon } from "@/components/ui/icon";
 import { ProductBadge } from "@/components/product-badge";
@@ -11,6 +11,8 @@ import { defaultVariant, normalizeDefaultVariant, slugify, syncPrimaryVariantSku
 import { invalidateAdminCache } from "@/lib/admin/cache-events";
 import { discountedPrice, parseDiscountPercent } from "@/lib/product-discount";
 import { currency } from "@/lib/format";
+import { articleContentMaxBytes } from "@/lib/admin/articles";
+import { RichTextEditor, useRichTextEditor } from "./rich-text-editor";
 
 const sections = [
   ["basic", "Thông tin cơ bản"], ["media", "Hình ảnh sản phẩm"], ["pricing", "Giá bán và tồn kho"], ["variants", "Biến thể sản phẩm"], ["tiers", "Giá theo số lượng"], ["specs", "Thông số kỹ thuật"], ["description", "Mô tả sản phẩm"], ["documents", "Tài liệu kỹ thuật"], ["package", "Đóng gói và bảo hành"], ["related", "Sản phẩm liên quan"], ["seo", "SEO và hiển thị"],
@@ -34,7 +36,27 @@ export function ProductEditor({ initialProduct, references }: { initialProduct: 
   const [imageUrl, setImageUrl] = useState("");
   const [uploading, setUploading] = useState(false);
   const [deletingImageId, setDeletingImageId] = useState<string | null>(null);
-  const mediaBusy = uploading || deletingImageId !== null;
+  const descriptionChanged = useRef(false);
+  const plainDescription = initialProduct?.description;
+  const description = useRichTextEditor({
+    content: initialProduct?.description_html || (plainDescription ? {
+      type: "doc",
+      content: plainDescription.split(/\r?\n(?:\r?\n)+/).map((paragraph) => ({
+        type: "paragraph",
+        content: paragraph.split(/\r?\n/).flatMap((line, index) => [
+          ...(index ? [{ type: "hardBreak" }] : []),
+          ...(line ? [{ type: "text", text: line }] : []),
+        ]),
+      })),
+    } : ""),
+    labelId: "product-description-label",
+    imageEndpoint: `/api/admin/articles/images?scope=product${product.id ? `&productId=${product.id}` : ""}`,
+    onUpdate: () => {
+      descriptionChanged.current = true;
+      setDirty(true);
+    },
+  });
+  const mediaBusy = uploading || deletingImageId !== null || description.uploadingImage;
   const [imageUploadStatus, setImageUploadStatus] = useState("");
   const definitions = useMemo(() => references.specs.filter((definition) => definition.category_id === product.category_id), [references.specs, product.category_id]);
   const ready = useMemo(() => {
@@ -71,10 +93,19 @@ export function ProductEditor({ initialProduct, references }: { initialProduct: 
   };
   const save = async () => {
     if (pending || mediaBusy) return;
+    const editor = description.editor;
+    const html = descriptionChanged.current ? editor?.getHTML() : undefined;
+    if (html !== undefined && new TextEncoder().encode(html).byteLength > articleContentMaxBytes) {
+      showToast("Nội dung mô tả vượt giới hạn dung lượng.");
+      return;
+    }
+    editor?.setEditable(false, false);
     setPending(true); setNotice(null);
     try {
       const productToSave = {
         ...product,
+        description_html: html,
+        description: html !== undefined ? editor?.getText() : product.description,
         discount_percent: parseDiscountPercent(product.discount_percent),
         tags: parseProductTags(product.tags),
         package_contents: product.package_contents.map((item) => typeof item === "string" ? item.trim() : item).filter((item) => item !== ""),
@@ -84,11 +115,15 @@ export function ProductEditor({ initialProduct, references }: { initialProduct: 
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Không thể lưu sản phẩm.");
       invalidateAdminCache("products");
-      setProduct((current) => ({ ...current, id: data.id ?? current.id, updated_at: data.updatedAt ?? current.updated_at }));
+      setProduct((current) => ({ ...current, description: productToSave.description ?? null, id: data.id ?? current.id, updated_at: data.updatedAt ?? current.updated_at }));
+      descriptionChanged.current = false;
       setDirty(false); showToast("Đã lưu bản nháp.", "success");
       if (!product.id && data.id) router.replace(`/admin/products/${data.id}/edit`);
     } catch (error) { showToast(error instanceof Error ? error.message : "Không thể lưu sản phẩm."); }
-    finally { setPending(false); }
+    finally {
+      if (editor && !editor.isDestroyed) editor.setEditable(true, false);
+      setPending(false);
+    }
   };
   const publish = async () => {
     if (pending || mediaBusy) return;
@@ -239,7 +274,12 @@ export function ProductEditor({ initialProduct, references }: { initialProduct: 
         </div>)}
       </section>
       <section className="admin-editor-section" id="specs"><h2>Thông số kỹ thuật</h2><p className="admin-editor-section__intro">Các trường được sinh từ định nghĩa của danh mục. Giá trị chưa biết được để trống.</p>{product.category_id && definitions.length ? <div className="admin-form-grid">{definitions.map((definition) => { const value = product.specs[definition.key]; return <div className="admin-field" key={definition.id}><label htmlFor={`spec-${definition.key}`}>{definition.label}{definition.unit ? ` (${definition.unit})` : ""}{definition.is_required ? <em> *</em> : null}</label>{definition.data_type === "boolean" ? <select id={`spec-${definition.key}`} value={value === true ? "true" : value === false ? "false" : ""} onChange={(event) => updateProduct({ specs: { ...product.specs, [definition.key]: event.target.value === "" ? undefined : event.target.value === "true" } })}><option value="">Chưa xác định</option><option value="true">Có</option><option value="false">Không</option></select> : definition.data_type.includes("array") ? <input id={`spec-${definition.key}`} value={Array.isArray(value) ? value.join(", ") : ""} onChange={(event) => updateProduct({ specs: { ...product.specs, [definition.key]: event.target.value.split(",").map((item) => item.trim()).filter(Boolean) } })} placeholder="Phân tách bằng dấu phẩy" /> : <input id={`spec-${definition.key}`} type={definition.data_type === "number" ? "number" : "text"} value={value == null ? "" : String(value)} onChange={(event) => updateProduct({ specs: { ...product.specs, [definition.key]: definition.data_type === "number" ? (event.target.value === "" ? undefined : Number(event.target.value)) : event.target.value } })} />}</div>; })}</div> : <div className="admin-empty-state"><strong>{product.category_id ? "Danh mục chưa có định nghĩa thông số" : "Chọn danh mục để sinh biểu mẫu"}</strong><p>Định nghĩa được quản lý tại mục Thông số kỹ thuật.</p></div>}</section>
-      <section className="admin-editor-section" id="description"><h2>Mô tả sản phẩm</h2><p className="admin-editor-section__intro">Mô tả văn bản thuần an toàn, có thể trình bày theo đoạn và danh sách.</p><div className="admin-field"><label htmlFor="description">Nội dung mô tả</label><textarea id="description" value={product.description ?? ""} onChange={(event) => updateProduct({ description: event.target.value })} rows={9} placeholder="Mô tả ứng dụng, điểm nổi bật và lưu ý kỹ thuật…" /></div></section>
+      <section className="admin-editor-section article-writing" id="description" aria-labelledby="product-description-label">
+        <h2 id="product-description-label">Mô tả sản phẩm</h2>
+        <fieldset className="product-description-editor" disabled={pending || description.uploadingImage}>
+          <RichTextEditor {...description} />
+        </fieldset>
+      </section>
       <section className="admin-editor-section" id="documents"><h2>Tài liệu kỹ thuật</h2><p className="admin-editor-section__intro">Lưu datasheet tương thích với storefront và quản lý nhiều tài liệu theo loại.</p><div className="admin-field"><label htmlFor="datasheet">URL datasheet HTTPS</label><input id="datasheet" type="url" value={product.datasheet_url ?? ""} onChange={(event) => updateProduct({ datasheet_url: event.target.value })} placeholder="https://…" /></div><div className="admin-field" style={{ marginTop: 12 }}><label htmlFor="document-file">Tải PDF</label><input id="document-file" type="file" accept="application/pdf" disabled={pending || mediaBusy || !product.id} onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadDocument(file); event.currentTarget.value = ""; }} /><small>{product.id ? "PDF tối đa 25 MB." : "Lưu bản nháp trước khi tải tài liệu."}</small></div>{product.documents.length ? <ul className="admin-inline-list" style={{ marginTop: 14 }}>{product.documents.map((document) => <li key={document.id}><span><strong>{document.title}</strong><small>{document.document_type} · {document.url}</small></span></li>)}</ul> : <p className="admin-muted" style={{ marginTop: 12 }}>Chưa có tài liệu bổ sung. Có thể thêm PDF từ Storage sau khi sản phẩm đã lưu.</p>}</section>
       <section className="admin-editor-section" id="package"><h2>Đóng gói và bảo hành</h2><p className="admin-editor-section__intro">Mỗi dòng là một thành phần trong hộp hoặc một cảnh báo kỹ thuật ngắn.</p><div className="admin-form-grid"><div className="admin-field"><label htmlFor="package-contents">Thành phần đóng gói</label><textarea id="package-contents" value={product.package_contents.map((item) => typeof item === "string" ? item : JSON.stringify(item)).join("\n")} onChange={(event) => updateProduct({ package_contents: event.target.value.split("\n") })} /></div><div className="admin-field"><label htmlFor="warnings">Cảnh báo kỹ thuật</label><textarea id="warnings" value={product.technical_warnings.map((item) => String(item)).join("\n")} onChange={(event) => updateProduct({ technical_warnings: event.target.value.split("\n") })} /></div><div className="admin-field"><label htmlFor="warranty">Bảo hành (tháng)</label><input id="warranty" type="number" min="0" value={product.warranty_months} onChange={(event) => updateProduct({ warranty_months: Number(event.target.value) })} /></div></div></section>
       <section className="admin-editor-section" id="related"><h2>Sản phẩm liên quan</h2><p className="admin-editor-section__intro">Quan hệ tương thích và mua cùng sẽ được quản lý trong bước tiếp theo; không tự động suy đoán khả năng tương thích.</p><div className="admin-empty-state"><strong>Chưa có sản phẩm liên quan</strong><p>Có thể bổ sung sau khi sản phẩm đã được lưu.</p></div></section>

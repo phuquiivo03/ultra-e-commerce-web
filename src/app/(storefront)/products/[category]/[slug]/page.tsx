@@ -13,6 +13,7 @@ import { ProductReviews } from "@/components/product-detail/product-reviews";
 import { RecentlyViewedProducts } from "@/components/product-detail/recently-viewed-products";
 import { storefrontDetail } from "@/lib/catalog/source";
 import { categoryAncestors } from "@/lib/catalog/queries";
+import { sanitizeArticleHtml } from "@/lib/articles/content";
 import type { Product } from "@/data/storefront";
 import type { ProductDetail } from "@/data/product-detail/types";
 
@@ -63,8 +64,9 @@ function cardProduct(product: ProductDetail): Product {
 export default async function ProductDetailPage({ params }: Props) {
   const { slug, category: categoryId } = await params;
   const data = await storefrontDetail(slug);
-  const product = data?.product;
-  if (!product || product.categoryId !== categoryId) notFound();
+  if (!data?.product || data.product.categoryId !== categoryId) notFound();
+  const { descriptionHtml, ...product } = data.product;
+  const html = descriptionHtml ? sanitizeArticleHtml(descriptionHtml) : "";
   const category = data?.category;
   const parents = category
     ? [...categoryAncestors(category, data!.categories), category].map((c) => ({
@@ -95,7 +97,7 @@ export default async function ProductDetailPage({ params }: Props) {
         key={product.id}
         product={product}
         references={references}
-        description={<ProductDescription product={product} />}
+        description={html || product.description.length ? <ProductDescription product={product} html={html} /> : null}
         services={<ProductServiceStrip />}
         support={<ProductSupportCard />}
         afterTechnical={

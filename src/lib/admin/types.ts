@@ -35,6 +35,7 @@ export type AdminProduct = {
   short_spec: string | null;
   selling_unit: string;
   description: string | null;
+  description_html?: string;
   specs: Record<string, unknown>;
   package_contents: unknown[];
   technical_warnings: unknown[];
@@ -144,6 +145,9 @@ export function productFromRow(row: any): AdminProduct {
     short_spec: row.short_spec ?? null,
     selling_unit: row.selling_unit ?? "cái",
     description: row.description ?? null,
+    description_html: typeof row.catalog_content?.descriptionHtml === "string"
+      ? row.catalog_content.descriptionHtml
+      : undefined,
     specs: row.specs && typeof row.specs === "object" ? row.specs : {},
     package_contents: Array.isArray(row.package_contents) ? row.package_contents : [],
     technical_warnings: Array.isArray(row.technical_warnings) ? row.technical_warnings : [],
