@@ -14,14 +14,17 @@ const nextConfig: NextConfig = {
     };
   },
   images: {
-    remotePatterns: process.env.NEXT_PUBLIC_SUPABASE_URL
-      ? [
-          new URL(
-            "/storage/v1/object/public/product-images/**",
-            process.env.NEXT_PUBLIC_SUPABASE_URL,
-          ),
-        ]
-      : [],
+    remotePatterns: [
+      new URL("https://sumcrmxjwtsukqdsiaoy.supabase.co/storage/v1/object/public/**"),
+      ...(process.env.NEXT_PUBLIC_SUPABASE_URL
+        ? [
+            new URL(
+              "/storage/v1/object/public/product-images/**",
+              process.env.NEXT_PUBLIC_SUPABASE_URL,
+            ),
+          ]
+        : []),
+    ],
     dangerouslyAllowLocalIP: process.env.MACHMO_ENV === "local",
     maximumRedirects: 0,
   },

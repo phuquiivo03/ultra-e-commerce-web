@@ -1400,6 +1400,31 @@ summary:focus-visible {
   width: 18%;
   height: 20%;
 }
+
+.hero-panel--hologram {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+}
+
+.hero-panel__copy > h2 {
+  font-size: 40px;
+}
+
+/* background nằm dưới cùng */
+.hero-panel__background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* chữ và ảnh sản phẩm nằm trên background */
+.hero-panel--hologram .hero-panel__copy,
+.hero-panel--hologram .hero-sourcing-art {
+  position: relative;
+  z-index: 1;
+}
 .product-art--sensor .art-device__detail--one {
   top: 14%;
   left: 19%;

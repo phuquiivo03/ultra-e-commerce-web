@@ -23,49 +23,51 @@ export function HeroSection({
 
       <HomepageHeroCarousel
         slides={[
-          // {
-          //   id: "catalog",
-          //   label: "Linh kiện cho mọi dự án",
-          //   content: (
-          //     <div className="hero-panel">
-          //       <div className="hero-panel__copy">
-          //         <p className="hero-kicker">LINH KIỆN NHỎ. KHẢ NĂNG LỚN.</p>
-          //         <h1>
-          //           Muốn build cái lol gì,
-          //           <br />
-          //           thì bơi vào <em>đây.</em>
-          //         </h1>
-          //         <p className="hero-panel__description">
-          //           Linh kiện điện tử, thiết bị và công cụ Super Vip Pro F**king
-          //           Max, Ultra, Exclusive, Premium SSS Limited Edition cho mọi
-          //           dự án sáng tạo của bro.
-          //         </p>
-          //         <div className="hero-panel__actions">
-          //           <a className="button button--light" href="#san-pham-moi">
-          //             Mua linh kiện <Icon name="arrow-right" size={17} />
-          //           </a>
-          //         </div>
-          //       </div>
-
-          //       <div className="hero-visual" aria-hidden="true">
-          //         <div className="hero-visual__board">
-          //           <ProductIllustration
-          //             art={featuredProduct?.art ?? "controller"}
-          //             image={featuredProduct?.image ?? ""}
-          //             compact
-          //             priority
-          //           />
-          //         </div>
-          //         <div className="hero-visual__caption">
-          //           <strong>{featuredProduct?.specifications?.[0]}</strong>
-          //           <span>
-          //             {featuredProduct?.specifications?.slice(1).join(" · ")}
-          //           </span>
-          //         </div>
-          //       </div>
-          //     </div>
-          //   ),
-          // },
+          {
+            id: "hologram",
+            label: "Đồ decor hologram",
+            content: (
+              <div className="hero-panel hero-panel--hologram "
+              style={{
+                color: "#fff"
+              }}
+              >
+                <Image
+                  className="hero-panel__background"
+                  src={"https://sumcrmxjwtsukqdsiaoy.supabase.co/storage/v1/object/public/files/Background%20banner%20WebP.webp"} // ← link background
+                  alt=""
+                  fill
+                  priority
+                  sizes="100vw"
+                  style={{ objectFit: "cover", objectPosition: "center", transform: "scaleX(-1)" }}
+                />
+                <div className="hero-panel__copy">
+                  <Image
+                    src={"https://sumcrmxjwtsukqdsiaoy.supabase.co/storage/v1/object/public/files/tai.webp"} // ← link background
+                    alt=""
+                    priority
+                    width={400}
+                    height={320}
+                    style={{ width: 360, height: "auto" }}
+                  />
+                </div>
+                <div className="hero-sourcing-art"
+                style={{
+                  marginLeft: "-100px",
+                  marginTop: "-20px",
+                }}
+                >
+                  <Image
+                    style={{ width: 460, height: "auto" }}
+                    src={"https://sumcrmxjwtsukqdsiaoy.supabase.co/storage/v1/object/public/files/prod.webp"} // ← link ảnh sản phẩm
+                    width={1200}
+                    height={890}
+                    alt="Đồ decor hologram đế mecha RX-78-2"
+                  />
+                </div>
+              </div>
+            ),
+          },
           {
             id: "sourcing",
             label: "Tìm linh kiện theo yêu cầu",

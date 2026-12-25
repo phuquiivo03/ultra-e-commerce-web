@@ -12,6 +12,7 @@ try {
       reducedMotion: "no-preference",
     }),
     page = await ctx.newPage();
+  await ctx.addInitScript(() => sessionStorage.setItem("volt.grand-opening.dismissed.v1", "1"));
   await page.clock.install();
   await page.goto(base, { waitUntil: "domcontentloaded" });
   await expect(
@@ -28,6 +29,37 @@ try {
     "Bạn cần,",
   );
   checks.push("Hover pauses autoplay");
+  const carousel = page.locator(".home-hero-carousel"),
+    track = page.locator(".home-hero-track"),
+    desktopBox = await carousel.boundingBox();
+  const x = Math.round(desktopBox.x + desktopBox.width / 2),
+    y = Math.round(desktopBox.y + desktopBox.height / 2);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 120, y, { steps: 5 });
+  await expect(track).toHaveClass(/is-dragging/);
+  assert.equal(
+    await track.evaluate((el) => el.style.getPropertyValue("--hero-drag-offset")),
+    "120px",
+  );
+  await page.mouse.up();
+  await expect(page.locator(".home-hero-slide.is-active")).toContainText("Hologram decor,");
+  const cta = page.locator(".home-hero-slide.is-active a");
+  await cta.hover();
+  const link = await cta.boundingBox();
+  await page.mouse.move(link.x + link.width / 2, link.y + link.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(link.x + link.width / 2 - 120, link.y + link.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await expect(page.locator(".home-hero-slide.is-active")).toContainText("Bạn cần,");
+  await expect(page).toHaveURL(base + "/");
+  checks.push("Mouse dragging follows the pointer and does not activate the CTA");
+  const previous = page.getByRole("button", { name: "Trang chiếu trước" });
+  await previous.click();
+  await expect(page.locator(".home-hero-slide.is-active")).toContainText("Hologram decor,");
+  await previous.press("ArrowRight");
+  await expect(page.locator(".home-hero-slide.is-active")).toContainText("Bạn cần,");
+  checks.push("Slide controls and arrow keys change slides");
   await page.mouse.move(0, 0);
   await page.locator(".home-hero-slide.is-active a").focus();
   await page.clock.fastForward(16000);
@@ -55,6 +87,7 @@ try {
       reducedMotion: "reduce",
     }),
     p = await mobile.newPage();
+  await mobile.addInitScript(() => sessionStorage.setItem("volt.grand-opening.dismissed.v1", "1"));
   await p.goto(base, { waitUntil: "domcontentloaded" });
   await p.emulateMedia({ reducedMotion: "no-preference" });
   await expect(
@@ -66,7 +99,7 @@ try {
   ).toBeDisabled();
   const sizes = await p.evaluate(() => {
     const c = document.querySelector(".home-hero-carousel"),
-      s = c.children[1];
+      s = c.querySelectorAll(".home-hero-slide")[1];
     const total = c.offsetHeight;
     s.style.display = "none";
     const original = c.offsetHeight;
