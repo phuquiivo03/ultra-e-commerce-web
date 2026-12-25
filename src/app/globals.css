@@ -1215,7 +1215,7 @@ summary:focus-visible {
   flex: 0 0 auto;
   place-items: center;
   padding: 0;
-  border: 1px solid var(--border);
+  /* border: 1px solid var(--border); */
   border-radius: 5px;
   background: var(--background);
 }
