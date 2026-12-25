@@ -42,11 +42,14 @@ export async function POST(request: Request) {
       revalidatePath("/admin/brands"); revalidatePath("/products", "layout"); return NextResponse.json({ id: result.data.id }, { headers: privateHeaders });
     }
     if (action === "spec-save") {
-      const context = await requirePermission("specifications.manage"); const categoryId = id(body.category_id); const key = text(body.key, 80).toLowerCase().replace(/[^a-z0-9_]+/g, "_"); const label = text(body.label, 160); const dataType = ["text", "number", "boolean", "text_array", "number_array"].includes(text(body.data_type, 30)) ? text(body.data_type, 30) : "text";
-      if (!categoryId || !key || !label) throw new RequestError("Danh mục, mã và nhãn thông số là bắt buộc.");
+      const context = await requirePermission("specifications.manage");
+      const allCategories = body.category_id === "all";
+      const categoryId = allCategories ? null : id(body.category_id);
+      const key = text(body.key, 80).toLowerCase().replace(/[^a-z0-9_]+/g, "_"); const label = text(body.label, 160); const dataType = ["text", "number", "boolean", "text_array", "number_array"].includes(text(body.data_type, 30)) ? text(body.data_type, 30) : "text";
+      if ((!allCategories && !categoryId) || !key || !label) throw new RequestError("Danh mục, mã và nhãn thông số là bắt buộc.");
       const values = { category_id: categoryId, key, label, data_type: dataType, unit: text(body.unit, 30) || null, group_name: text(body.group_name, 80) || null, sort_order: Math.max(0, Math.floor(Number(body.sort_order) || 0)), is_filterable: body.is_filterable !== false, is_highlighted: Boolean(body.is_highlighted), is_required: Boolean(body.is_required), allowed_values: Array.isArray(body.allowed_values) ? body.allowed_values.slice(0, 100) : [] };
       const before = entityId ? await client.from("spec_definitions").select("*").eq("id", entityId).maybeSingle() : null; const result = entityId ? await client.from("spec_definitions").update(values).eq("id", entityId).select("id").single() : await client.from("spec_definitions").insert(values).select("id").single();
-      if (result.error) throw new RequestError(result.error.code === "23505" ? "Mã thông số đã tồn tại trong danh mục." : "Không thể lưu định nghĩa.", 409);
+      if (result.error) throw new RequestError(result.error.code === "23505" ? "Mã thông số đã tồn tại trong phạm vi đã chọn." : "Không thể lưu định nghĩa.", 409);
       await client.from("admin_audit_logs").insert({ actor_id: context.user.id, action: entityId ? "spec_definition.updated" : "spec_definition.created", entity_type: "spec_definition", entity_id: result.data.id, before_data: auditPayload(before?.data), after_data: values });
       invalidatePublicCatalog();
       revalidatePath("/admin/spec-definitions"); return NextResponse.json({ id: result.data.id }, { headers: privateHeaders });

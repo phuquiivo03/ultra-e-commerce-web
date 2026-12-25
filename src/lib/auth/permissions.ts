@@ -3,6 +3,7 @@ import { sourcingPermissions } from "@/lib/sourcing/model";
 export const permissions = [
   "admin.access",
   "products.read",
+  "products.export",
   "products.create",
   "products.update",
   "products.publish",

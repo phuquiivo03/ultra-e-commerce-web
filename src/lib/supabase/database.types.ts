@@ -735,14 +735,14 @@ isOneToOne: false
                   ]
                 },"spec_definitions": {
                   Row: {
-                    "allowed_values": NonNullable<Json>,"category_id": string,"data_type": string,"group_name": string | null,"id": string,"is_filterable": boolean,"is_highlighted": boolean,"is_required": boolean,"key": string,"label": string,"sort_order": number,"unit": string | null
+                    "allowed_values": NonNullable<Json>,"category_id": string | null,"data_type": string,"group_name": string | null,"id": string,"is_filterable": boolean,"is_highlighted": boolean,"is_required": boolean,"key": string,"label": string,"sort_order": number,"unit": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "allowed_values"?: NonNullable<Json>,"category_id": string,"data_type"?: string,"group_name"?: string | null,"id"?: string,"is_filterable"?: boolean,"is_highlighted"?: boolean,"is_required"?: boolean,"key": string,"label": string,"sort_order"?: number,"unit"?: string | null
+                    "allowed_values"?: NonNullable<Json>,"category_id"?: string | null,"data_type"?: string,"group_name"?: string | null,"id"?: string,"is_filterable"?: boolean,"is_highlighted"?: boolean,"is_required"?: boolean,"key": string,"label": string,"sort_order"?: number,"unit"?: string | null
                   }
                   Update: {
-                    "allowed_values"?: NonNullable<Json>,"category_id"?: string,"data_type"?: string,"group_name"?: string | null,"id"?: string,"is_filterable"?: boolean,"is_highlighted"?: boolean,"is_required"?: boolean,"key"?: string,"label"?: string,"sort_order"?: number,"unit"?: string | null
+                    "allowed_values"?: NonNullable<Json>,"category_id"?: string | null,"data_type"?: string,"group_name"?: string | null,"id"?: string,"is_filterable"?: boolean,"is_highlighted"?: boolean,"is_required"?: boolean,"key"?: string,"label"?: string,"sort_order"?: number,"unit"?: string | null
                   }
                   Relationships: [
                     {
@@ -828,6 +828,9 @@ isOneToOne: false
                            },
 "admin_order_p1":
 { Args: { "p_id": string,"p_offset"?: number }; Returns: Json
+                           },
+"admin_product_export":
+{ Args: never; Returns: Json
                            },
 "admin_save_product":
 { Args: { "p_expected_updated_at": string,"p_product": Json,"p_product_id": string,"p_variants": Json }; Returns: string

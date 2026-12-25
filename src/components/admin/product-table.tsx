@@ -7,6 +7,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@/components/ui/icon";
 import { money, type AdminProduct } from "@/lib/admin/types";
 import { adminQueryKeys } from "@/lib/admin/query-keys";
+import { ProductExportButton } from "./product-export-button";
 
 const labels = { active: "Đang bán", draft: "Bản nháp", hidden: "Đã ẩn" } as const;
 
@@ -19,7 +20,7 @@ function queryLink(current: URLSearchParams, key: string, value?: string) {
 
 type ProductListData = { products: AdminProduct[]; total: number; page: number; pageSize: number; stats: { total: number; active: number; draft: number; lowStock: number }; categories: Array<{ id: string; name: string }>; brands: Array<{ id: string; name: string }> };
 
-export function ProductTable({ query }: { query: string }) {
+export function ProductTable({ query, canExport }: { query: string; canExport: boolean }) {
   const [selected, setSelected] = useState<string[]>([]);
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -72,7 +73,7 @@ export function ProductTable({ query }: { query: string }) {
     finally { setPending(false); }
   };
   return <>
-    <div className="admin-page-heading"><div><span className="admin-eyebrow">VOLT Store · CATALOG</span><h1>Sản phẩm</h1><p>Quản lý thông tin linh kiện, cấu hình bán và trạng thái hiển thị trên cửa hàng.</p></div><div className="admin-heading-actions"><Link href="/admin/products/new" className="admin-button"><Icon name="plus" size={17} /> Thêm sản phẩm</Link></div></div>
+    <div className="admin-page-heading"><div><span className="admin-eyebrow">VOLT Store · CATALOG</span><h1>Sản phẩm</h1><p>Quản lý thông tin linh kiện, cấu hình bán và trạng thái hiển thị trên cửa hàng.</p></div><div className="admin-heading-actions">{canExport ? <ProductExportButton /> : null}<Link href="/admin/products/new" className="admin-button"><Icon name="plus" size={17} /> Thêm sản phẩm</Link></div></div>
     <div className="admin-stat-grid">
       <Link href={queryLink(searchParams, "status")} className={`admin-stat ${!searchParams.get("status") ? "is-selected" : ""}`}><span className="admin-stat__label">Tổng sản phẩm <Icon name="box" size={16} /></span><strong className="admin-stat__value">{stats.total}</strong><span className="admin-stat__hint">Tất cả trạng thái</span></Link>
       <Link href={queryLink(searchParams, "status", "active")} className={`admin-stat ${searchParams.get("status") === "active" ? "is-selected" : ""}`}><span className="admin-stat__label">Đang bán <Icon name="check" size={16} /></span><strong className="admin-stat__value">{stats.active}</strong><span className="admin-stat__hint">Đang hiển thị công khai</span></Link>

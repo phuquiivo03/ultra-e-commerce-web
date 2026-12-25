@@ -63,7 +63,7 @@ export type AdminReferenceData = {
   brands: Array<{ id: string; name: string; slug: string; website_url: string | null }>;
   specs: Array<{
     id: string;
-    category_id: string;
+    category_id: string | null;
     key: string;
     label: string;
     data_type: string;

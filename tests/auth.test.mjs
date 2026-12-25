@@ -11,7 +11,7 @@ const { permissions } = loadLocalTypeScript("src/lib/auth/permissions.ts");
 test("RBAC permission identifiers are unique and match the seeded capability set", () => {
   assert.equal(new Set(permissions).size, permissions.length);
   assert.deepEqual(permissions, [
-    "admin.access", "products.read", "products.create", "products.update",
+    "admin.access", "products.read", "products.export", "products.create", "products.update",
     "products.publish", "products.hide", "products.duplicate", "products.delete",
     "products.pricing.manage", "inventory.manage", "categories.manage", "brands.manage",
     "specifications.manage", "media.manage", "roles.manage", "vouchers.manage", "articles.manage",

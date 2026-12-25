@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(40);
+select extensions.plan(44);
 select extensions.ok(current_setting('server_version_num')::int>=150000,'PostgreSQL 15+');
 select extensions.ok((select bool_and(relrowsecurity) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r'),'RLS enabled on every public table');
 select extensions.ok(not has_table_privilege('anon','public.orders','INSERT'),'anon cannot insert orders');
@@ -56,6 +56,38 @@ do $$ declare changed int; begin
   perform set_config('test.profile_other_update_count',changed::text,true);
 end $$;
 select extensions.ok(current_setting('test.profile_other_update_count')='0','customer A cannot update customer B profile');
+reset role;
+select extensions.ok(
+  not has_function_privilege('anon','public.admin_product_export()','EXECUTE')
+  and not has_function_privilege('anon','private.admin_product_export()','EXECUTE'),
+  'anonymous users cannot execute the product export RPC'
+);
+insert into public.user_roles(user_id, role_id)
+select '00000000-0000-0000-0000-000000000051'::uuid, id from public.roles where name = 'product_manager'
+union all
+select '00000000-0000-0000-0000-000000000052', id from public.roles where name = 'admin';
+insert into public.categories(id, slug, name)
+values ('00000000-0000-0000-0000-000000000053', 'test-export-category', 'Danh mục xuất');
+insert into public.products(id, slug, sku, name, category_id, status, discount_percent) values
+  ('00000000-0000-0000-0000-000000000054', 'test-export-hidden', 'TEST-EXPORT-HIDDEN', 'Sản phẩm xuất', '00000000-0000-0000-0000-000000000053', 'hidden', 25),
+  ('00000000-0000-0000-0000-000000000055', 'test-export-draft', 'TEST-EXPORT-DRAFT', 'Bản nháp xuất', null, 'draft', 0);
+insert into public.product_variants(product_id, name, sku, price, stock, is_active) values
+  ('00000000-0000-0000-0000-000000000054', 'Kèm cáp', 'TEST-EXPORT-A', 100002, 7, true),
+  ('00000000-0000-0000-0000-000000000054', 'Không kèm cáp', 'TEST-EXPORT-B', 80000, 0, false);
+set local role authenticated;
+select extensions.throws_ok('select public.admin_product_export()', '42501', 'FORBIDDEN', 'product managers cannot export');
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000052',true);
+select extensions.is(
+  (select jsonb_agg(row_data order by row_data->>3)
+   from jsonb_array_elements(public.admin_product_export()) as exported(row_data)
+   where row_data->>0 = 'Sản phẩm xuất'),
+  '[["Sản phẩm xuất","Danh mục xuất","Kèm cáp","TEST-EXPORT-A",75002,7,"Hoạt động"],["Sản phẩm xuất","Danh mục xuất","Không kèm cáp","TEST-EXPORT-B",60000,0,"Đã tắt"]]'::jsonb,
+  'admins export hidden product variants with category, discounted price and exact stock'
+);
+select extensions.ok(
+  public.admin_product_export() @> '[["Bản nháp xuất",null,null,null,null,null,null]]'::jsonb,
+  'products without variants or category remain in the export'
+);
 reset role;
 select * from extensions.finish();
 rollback;

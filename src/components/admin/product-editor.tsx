@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/icon";
 import { ProductBadge } from "@/components/product-badge";
 import { normalizeProductTags, parseProductTags } from "@/lib/product-tags";
 import { defaultVariant, normalizeDefaultVariant, slugify, syncPrimaryVariantSku, type AdminProduct, type AdminReferenceData, type AdminVariant } from "@/lib/admin/types";
+import { effectiveSpecDefinitions } from "@/lib/spec-definitions";
 import { invalidateAdminCache } from "@/lib/admin/cache-events";
 import { discountedPrice, parseDiscountPercent } from "@/lib/product-discount";
 import { currency } from "@/lib/format";
@@ -58,7 +59,15 @@ export function ProductEditor({ initialProduct, references }: { initialProduct: 
   });
   const mediaBusy = uploading || deletingImageId !== null || description.uploadingImage;
   const [imageUploadStatus, setImageUploadStatus] = useState("");
-  const definitions = useMemo(() => references.specs.filter((definition) => definition.category_id === product.category_id), [references.specs, product.category_id]);
+  const definitions = useMemo(() => {
+    const categoryIds = new Set<string>();
+    let categoryId = product.category_id;
+    while (categoryId && !categoryIds.has(categoryId)) {
+      categoryIds.add(categoryId);
+      categoryId = references.categories.find((category) => category.id === categoryId)?.parent_id ?? null;
+    }
+    return effectiveSpecDefinitions(references.specs, [...categoryIds]);
+  }, [references.specs, references.categories, product.category_id]);
   const ready = useMemo(() => {
     const active = variants.filter((variant) => variant.is_active);
     return [

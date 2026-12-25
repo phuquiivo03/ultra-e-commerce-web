@@ -164,6 +164,46 @@ try {
     ],
   );
   await check(
+    "shared specifications support new categories and prefer inherited definitions",
+    async () => {
+      await query("savepoint shared_specs");
+      const other = randomUUID();
+      await query(
+        "insert into public.spec_definitions(category_id,key,label,data_type,is_required) values(null,'signal','Shared signal','number',true)",
+      );
+      await query(
+        "insert into public.categories(id,slug,name) values($1,$2,'Other category')",
+        [other, `test-${other}`],
+      );
+      await role("anon", null, async () => {
+        const result = await query(
+          "select label from public.spec_definitions where category_id is null and key='signal'",
+        );
+        assert.equal(result.rows[0].label, "Shared signal");
+      });
+      await query("select private.validate_specs($1,'{\"signal\":7}')", [other]);
+      await query("select private.validate_specs($1,'{\"signal\":\"A\"}')", [child]);
+      await query("select private.validate_specs($1,'{}')", [child]);
+      await expectError(
+        () => query("select private.validate_specs($1,'{}')", [other]),
+        /REQUIRED_SPEC_MISSING: signal/,
+      );
+      await expectError(
+        () => query("insert into public.spec_definitions(key,label) values('signal','Duplicate')"),
+        /spec_definitions_global_key_idx/,
+      );
+      const scoped = await query(
+        "update public.spec_definitions set category_id=$1 where category_id is null and key='signal' returning id",
+        [other],
+      );
+      const [{ id: definitionId }] = scoped.rows;
+      await query("update public.spec_definitions set category_id=null where id=$1", [definitionId]);
+      await query("select private.validate_specs($1,'{\"signal\":7}')", [other]);
+      await query("rollback to savepoint shared_specs");
+      await query("release savepoint shared_specs");
+    },
+  );
+  await check(
     "same-variant AND filters and active-variant exclusion",
     async () => {
       await role("anon", null, async () => {

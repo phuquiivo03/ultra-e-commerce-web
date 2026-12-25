@@ -11,6 +11,7 @@ import type {
 } from "@/data/catalog/types";
 import { parseCatalogSearch } from "@/lib/catalog";
 import { priceRanges } from "@/data/catalog/mock-filter-config";
+import { effectiveSpecDefinitions } from "@/lib/spec-definitions";
 import { discountedPrice } from "@/lib/product-discount";
 export const catalogSelect =
   "id,slug,sku,name,tags,discount_percent,mpn,category_id,specs,short_spec,description,is_genuine,data_verified,catalog_content,selling_unit,package_contents,technical_warnings,created_at,sold_count,datasheet_url,brand:brands!products_brand_id_fkey(id,name),category:categories!products_category_id_fkey(id,slug,name,ui_metadata),variants:product_variants!product_variants_product_id_fkey(id,name,sku,price,compare_at_price,stock,is_default,is_active,min_order_qty,quantity_step,attributes,specs,mpn,catalog_content),images:product_images!product_images_product_id_fkey(id,url,alt_text,variant_id,image_type,sort_order)" as const;
@@ -170,6 +171,11 @@ export async function loadCatalog(
     // All-products exposes brand/origin/price only; specs cannot affect it.
     category.id === "all" ? [] : getCatalogFilterSpecs(),
   ]);
+  const effectiveSpecs = effectiveSpecDefinitions(
+    specs,
+    [category, ...categoryAncestors(category, categories).reverse()]
+      .flatMap((item) => item.databaseId ? [item.databaseId] : []),
+  );
   const definitions: FilterDefinition[] = [
     {
       key: "price",
@@ -181,7 +187,8 @@ export async function loadCatalog(
         ([key]) =>
           ["brand", "origin"].includes(key) ||
           (category.id !== "all" &&
-            specs.some((s) => s.key === key && s.is_filterable)),
+            (effectiveSpecs.find((s) => s.key === key)?.is_filterable ??
+              specs.some((s) => s.key === key && s.is_filterable))),
       )
       .map(([key, values]) => ({
         key,
@@ -190,7 +197,8 @@ export async function loadCatalog(
             ? "Thương hiệu"
             : key === "origin"
               ? "Nguồn gốc sản phẩm"
-              : (specs.find((s) => s.key === key)?.label ?? key),
+              : (effectiveSpecs.find((s) => s.key === key)?.label ??
+                specs.find((s) => s.key === key)?.label ?? key),
         options: Object.keys(values)
           .sort((a, b) => a.localeCompare(b, "vi", { numeric: true }))
           .map((value) => ({
@@ -307,24 +315,10 @@ export const getDetail = cache(
     const hierarchy = cat
       ? [cat, ...categoryAncestors(cat, categories).reverse()]
       : [];
-    // Category DTOs already carry the database IDs. Keep nearest-category precedence.
-    const order = new Map(
-      hierarchy.flatMap((category, index) =>
-        category.databaseId ? [[category.databaseId, index] as const] : [],
-      ),
+    const inherited = effectiveSpecDefinitions(
+      definitions.data ?? [],
+      hierarchy.flatMap((category) => category.databaseId ? [category.databaseId] : []),
     );
-    const seen = new Set<string>();
-    const inherited = (definitions.data ?? [])
-      .filter((d) => order.has(d.category_id))
-      .sort(
-        (a, b) =>
-          (order.get(a.category_id) ?? 0) - (order.get(b.category_id) ?? 0),
-      )
-      .filter((d) => {
-        if (seen.has(d.key)) return false;
-        seen.add(d.key);
-        return true;
-      });
     const detail = detailDto(row, {
       tiers: tiers.data ?? [],
       documents: documents.data ?? [],
