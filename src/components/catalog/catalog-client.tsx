@@ -171,6 +171,12 @@ export function CatalogClient({
   }
 
   function changePage(page: number) {
+    if (page === pagination.page) return;
+    if (server) {
+      // Query-based listings can switch between the cached and rewritten routes.
+      window.location.assign(href({ page }));
+      return;
+    }
     update({ page });
     resultsRef.current?.scrollIntoView({
       block: "start",
