@@ -156,6 +156,18 @@ export async function POST(request: Request) {
         if (result.error.code === "40001") throw new RequestError(result.error.message?.includes("INVENTORY_CONFLICT") ? "Tồn kho vừa thay đổi bởi một thao tác khác. Hãy tải lại trước khi lưu." : "Sản phẩm đã được cập nhật bởi người khác. Hãy tải lại bản mới trước khi lưu.", 409);
         if (result.error.code === "23505") throw new RequestError("SKU hoặc đường dẫn đã tồn tại.", 409);
         if (result.error.code === "42501") throw new RequestError("Bạn không có quyền thực hiện thao tác này.", 403);
+        const message = result.error.message ?? "";
+        if (message.includes("PUBLISH_ACTIVE_CATEGORY_REQUIRED"))
+          throw new RequestError("Sản phẩm đang bán cần thuộc danh mục đang hiển thị.");
+        if (result.error.code === "23503" && message.includes("products_category_id_fkey"))
+          throw new RequestError("Danh mục đã chọn không còn tồn tại. Hãy tải lại trang và chọn danh mục khác.");
+        const specError = /^(REQUIRED_SPEC_MISSING|UNKNOWN_SPEC_KEY|SPEC_TYPE_MISMATCH|SPEC_ARRAY_REQUIRED|SPEC_ARRAY_ELEMENT_TYPE): (.+)$/.exec(message);
+        if (specError) {
+          const [, reason, key] = specError;
+          throw new RequestError(reason === "REQUIRED_SPEC_MISSING"
+            ? `Hãy nhập thông số bắt buộc của danh mục: ${key}.`
+            : `Thông số ${key} không phù hợp với danh mục đã chọn.`);
+        }
         throw new RequestError(result.error.message?.includes("PRODUCT_IDENTITY") ? "Tên, SKU và đường dẫn là bắt buộc." : "Không thể lưu sản phẩm.", 400);
       }
       const savedProduct = await privileged.from("products").select("updated_at").eq("id", result.data).maybeSingle();
@@ -170,12 +182,12 @@ export async function POST(request: Request) {
       const id = uuid(body.id); if (!id) throw new RequestError("Sản phẩm không hợp lệ.");
       const { user } = await requirePermission("products.hide"); const client = createPrivilegedSupabase();
       const before = await client.from("products").select("status").eq("id", id).maybeSingle();
-      const result = await client.from("products").update({ status: "hidden" }).eq("id", id);
+      const result = await client.from("products").update({ status: "hidden" }).eq("id", id).select("updated_at").maybeSingle();
       if (result.error) throw new RequestError("Không thể ẩn sản phẩm.", 409);
       await audit(client, user.id, "product.hidden", "product", id, before.data, { status: "hidden" });
       invalidatePublicCatalog();
       revalidatePath("/admin/products"); revalidatePath("/products", "layout");
-      return NextResponse.json({ ok: true }, { headers: privateHeaders });
+      return NextResponse.json({ ok: true, updatedAt: result.data?.updated_at ?? null }, { headers: privateHeaders });
     }
 
     if (action === "duplicate") {

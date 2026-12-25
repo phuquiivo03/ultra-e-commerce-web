@@ -9,5 +9,5 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
   const { id } = await params;
   const [product, references] = await Promise.all([getAdminProduct(id), getAdminReferences()]);
   if (!product) notFound();
-  return <ProductEditor initialProduct={product} references={references} />;
+  return <ProductEditor key={product.updated_at} initialProduct={product} references={references} />;
 }

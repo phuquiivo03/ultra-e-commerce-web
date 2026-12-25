@@ -3,13 +3,13 @@
 import { toast } from "react-toastify";
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "nextjs-toploader/app";
 import { Icon } from "@/components/ui/icon";
 import { ProductBadge } from "@/components/product-badge";
 import { normalizeProductTags, parseProductTags } from "@/lib/product-tags";
 import { defaultVariant, normalizeDefaultVariant, slugify, syncPrimaryVariantSku, type AdminProduct, type AdminReferenceData, type AdminVariant } from "@/lib/admin/types";
-import { effectiveSpecDefinitions } from "@/lib/spec-definitions";
+import { compatibleSpecs, effectiveSpecDefinitions } from "@/lib/spec-definitions";
 import { invalidateAdminCache } from "@/lib/admin/cache-events";
 import { discountedPrice, parseDiscountPercent } from "@/lib/product-discount";
 import { currency } from "@/lib/format";
@@ -28,10 +28,13 @@ function emptyProduct(): AdminProduct {
 export function ProductEditor({ initialProduct, references }: { initialProduct: AdminProduct | null; references: AdminReferenceData }) {
   const router = useRouter();
   const [product, setProduct] = useState<AdminProduct>(() => initialProduct ?? emptyProduct());
+  const [savedCategoryId, setSavedCategoryId] = useState(product.category_id);
   const [tagInput, setTagInput] = useState(() => initialProduct?.tags?.join(", ") ?? "");
   const [variants, setVariants] = useState<AdminVariant[]>(() => normalizeDefaultVariant(initialProduct?.variants.length ? initialProduct.variants.map((variant) => ({ ...variant, expected_stock: variant.stock })) : [defaultVariant()]));
   const [activeSection, setActiveSection] = useState("basic");
-  const [pending, setPending] = useState(false);
+  const [mutating, setPending] = useState(false);
+  const [refreshing, startRefresh] = useTransition();
+  const pending = mutating || refreshing;
   const [dirty, setDirty] = useState(false);
   const [imageUrl, setImageUrl] = useState("");
   const [uploading, setUploading] = useState(false);
@@ -58,15 +61,34 @@ export function ProductEditor({ initialProduct, references }: { initialProduct: 
   });
   const mediaBusy = uploading || deletingImageId !== null || description.uploadingImage;
   const [imageUploadStatus, setImageUploadStatus] = useState("");
-  const definitions = useMemo(() => {
-    const categoryIds = new Set<string>();
-    let categoryId = product.category_id;
-    while (categoryId && !categoryIds.has(categoryId)) {
-      categoryIds.add(categoryId);
-      categoryId = references.categories.find((category) => category.id === categoryId)?.parent_id ?? null;
-    }
-    return effectiveSpecDefinitions(references.specs, [...categoryIds]);
-  }, [references.specs, references.categories, product.category_id]);
+  const { categoryOptions, currentCategory, definitions } = useMemo(() => {
+    const categoriesById = new Map(references.categories.map((category) => [category.id, category]));
+    const categoryPath = (id: string | null) => {
+      const path = new Map<string, AdminReferenceData["categories"][number]>();
+      let category = id ? categoriesById.get(id) : undefined;
+      while (category && !path.has(category.id)) {
+        path.set(category.id, category);
+        category = category.parent_id ? categoriesById.get(category.parent_id) : undefined;
+      }
+      return [...path.values()];
+    };
+    return {
+      categoryOptions: references.categories.filter((category) =>
+        category.is_active && (product.status !== "active" || categoryPath(category.id).every((ancestor) => ancestor.is_active))),
+      currentCategory: product.category_id ? categoriesById.get(product.category_id) : undefined,
+      definitions: effectiveSpecDefinitions(references.specs, categoryPath(product.category_id).map(({ id }) => id)),
+    };
+  }, [references.categories, references.specs, product.category_id, product.status]);
+  const categoryChanged = product.category_id !== savedCategoryId;
+  const specTypes = new Map(definitions.map(({ key, data_type }) => [key, data_type]));
+  const specsForSave = categoryChanged ? compatibleSpecs(product.specs, specTypes) : product.specs;
+  const variantsForSave = categoryChanged
+    ? variants.map((variant) => ({ ...variant, specs: compatibleSpecs(variant.specs, specTypes) }))
+    : variants;
+  const hasIncompatibleSpecs = categoryChanged && (
+    Object.keys(product.specs).length !== Object.keys(specsForSave).length ||
+    variants.some((variant, index) => Object.keys(variant.specs).length !== Object.keys(variantsForSave[index].specs).length)
+  );
   const ready = useMemo(() => {
     const active = variants.filter((variant) => variant.is_active);
     return [
@@ -78,9 +100,9 @@ export function ProductEditor({ initialProduct, references }: { initialProduct: 
       ["Ảnh sản phẩm", product.images.length > 0, "media"],
       ["Biến thể hợp lệ", active.length > 0 && active.every((variant) => variant.sku.trim() && variant.price >= 0), "variants"],
       ["Biến thể mặc định", active.filter((variant) => variant.is_default).length === 1, "variants"],
-      ...definitions.filter((definition) => definition.is_required).map((definition) => [definition.label, product.specs[definition.key] !== undefined && product.specs[definition.key] !== "", "specs"] as [string, boolean, string]),
+      ...definitions.filter((definition) => definition.is_required).map((definition) => [definition.label, specsForSave[definition.key] != null && specsForSave[definition.key] !== "", "specs"] as [string, boolean, string]),
     ] as Array<[string, boolean, string]>;
-  }, [definitions, product, variants]);
+  }, [definitions, product, specsForSave, variants]);
   const complete = ready.filter(([, value]) => value).length;
   useEffect(() => { const onBeforeUnload = (event: BeforeUnloadEvent) => { if (dirty) { event.preventDefault(); event.returnValue = ""; } }; window.addEventListener("beforeunload", onBeforeUnload); return () => window.removeEventListener("beforeunload", onBeforeUnload); }, [dirty]);
   const showToast = (message: string, tone: "error" | "success" = "error") =>
@@ -113,6 +135,7 @@ export function ProductEditor({ initialProduct, references }: { initialProduct: 
     try {
       const productToSave = {
         ...product,
+        specs: specsForSave,
         description_html: html,
         description: html !== undefined ? editor?.getText() : product.description,
         discount_percent: parseDiscountPercent(product.discount_percent),
@@ -120,13 +143,17 @@ export function ProductEditor({ initialProduct, references }: { initialProduct: 
         package_contents: product.package_contents.map((item) => typeof item === "string" ? item.trim() : item).filter((item) => item !== ""),
         technical_warnings: product.technical_warnings.map((item) => String(item).trim()).filter(Boolean),
       };
-      const response = await fetch("/api/admin/products", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "save", id: product.id || undefined, expectedUpdatedAt: product.updated_at || undefined, product: productToSave, variants }) });
+      const response = await fetch("/api/admin/products", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "save", id: product.id || undefined, expectedUpdatedAt: product.updated_at || undefined, product: productToSave, variants: variantsForSave }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Không thể lưu sản phẩm.");
       invalidateAdminCache("products");
-      setProduct((current) => ({ ...current, description: productToSave.description ?? null, id: data.id ?? current.id, updated_at: data.updatedAt ?? current.updated_at }));
+      setProduct((current) => ({ ...current, specs: categoryChanged ? compatibleSpecs(current.specs, specTypes) : current.specs, description: productToSave.description ?? null, id: data.id ?? current.id, updated_at: data.updatedAt ?? current.updated_at }));
+      if (categoryChanged) {
+        setVariants((current) => current.map((variant) => ({ ...variant, specs: compatibleSpecs(variant.specs, specTypes) })));
+        setSavedCategoryId(product.category_id);
+      }
       descriptionChanged.current = false;
-      setDirty(false); showToast("Đã lưu bản nháp.", "success");
+      setDirty(false); showToast(product.id ? "Đã lưu thay đổi." : "Đã lưu bản nháp.", "success");
       if (!product.id && data.id) router.replace(`/admin/products/${data.id}/edit`);
     } catch (error) { showToast(error instanceof Error ? error.message : "Không thể lưu sản phẩm."); }
     finally {
@@ -136,10 +163,10 @@ export function ProductEditor({ initialProduct, references }: { initialProduct: 
   };
   const publish = async () => {
     if (pending || mediaBusy) return;
-    if (!product.id) { showToast("Hãy lưu sản phẩm trước khi xuất bản."); return; }
+    if (!product.id || dirty) { showToast("Hãy lưu sản phẩm trước khi xuất bản."); return; }
     if (ready.some(([, value]) => !value)) { showToast("Sản phẩm còn thiếu thông tin bắt buộc trong checklist."); return; }
     setPending(true);
-    try { const response = await fetch("/api/admin/products/publish", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ productId: product.id }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error ?? "Chưa thể xuất bản sản phẩm."); invalidateAdminCache("products"); setProduct((current) => ({ ...current, status: "active" })); showToast("Đã xuất bản sản phẩm.", "success"); setDirty(false); } catch (error) { showToast(error instanceof Error ? error.message : "Chưa thể xuất bản sản phẩm."); } finally { setPending(false); }
+    try { const response = await fetch("/api/admin/products/publish", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ productId: product.id }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error ?? "Chưa thể xuất bản sản phẩm."); invalidateAdminCache("products"); startRefresh(() => router.refresh()); showToast("Đã xuất bản sản phẩm.", "success"); } catch (error) { showToast(error instanceof Error ? error.message : "Chưa thể xuất bản sản phẩm."); } finally { setPending(false); }
   };
   const deleteImage = async (imageId: string) => {
     if (!product.id || pending || mediaBusy) return;
@@ -162,7 +189,7 @@ export function ProductEditor({ initialProduct, references }: { initialProduct: 
       setDeletingImageId(null);
     }
   };
-  const hide = async () => { if (!product.id || !window.confirm("Ẩn sản phẩm khỏi cửa hàng?")) return; setPending(true); try { const response = await fetch("/api/admin/products", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "hide", id: product.id }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error ?? "Không thể ẩn sản phẩm."); invalidateAdminCache("products"); setProduct((current) => ({ ...current, status: "hidden" })); showToast("Đã ẩn sản phẩm.", "success"); } catch (error) { showToast(error instanceof Error ? error.message : "Không thể ẩn sản phẩm."); } finally { setPending(false); } };
+  const hide = async () => { if (!product.id || !window.confirm("Ẩn sản phẩm khỏi cửa hàng?")) return; setPending(true); try { const response = await fetch("/api/admin/products", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "hide", id: product.id }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error ?? "Không thể ẩn sản phẩm."); invalidateAdminCache("products"); setProduct((current) => ({ ...current, status: "hidden", updated_at: data.updatedAt ?? current.updated_at })); showToast("Đã ẩn sản phẩm.", "success"); } catch (error) { showToast(error instanceof Error ? error.message : "Không thể ẩn sản phẩm."); } finally { setPending(false); } };
   const uploadImage = async (file: File) => { if (!product.id) { showToast("Hãy lưu sản phẩm trước khi tải ảnh lên."); return; } if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 10 * 1024 * 1024) { showToast("Ảnh phải là JPEG, PNG hoặc WebP và nhỏ hơn 10 MB."); return; } setUploading(true); setImageUploadStatus("Đang chuyển ảnh sang WebP và lưu vào sản phẩm…"); try { const body = new FormData(); body.set("productId", product.id); body.set("file", file); const response = await fetch("/api/admin/media", { method: "POST", body }); const data = await response.json(); if (!response.ok) throw new Error(data.error ?? "Không thể tải ảnh."); setProduct((current) => ({ ...current, images: [...current.images, data.image] })); invalidateAdminCache("products"); setDirty(true); showToast("Đã chuyển ảnh sang WebP và liên kết vào sản phẩm.", "success"); } catch (error) { showToast(error instanceof Error ? error.message : "Không thể tải ảnh."); } finally { setUploading(false); setImageUploadStatus(""); } };
   const uploadDocument = async (file: File) => { if (!product.id) { showToast("Hãy lưu sản phẩm trước khi tải tài liệu lên."); return; } if (file.type !== "application/pdf" || file.size > 25 * 1024 * 1024) { showToast("Tài liệu phải là PDF và nhỏ hơn 25 MB."); return; } setUploading(true); try { const body = new FormData(); body.set("productId", product.id); body.set("kind", "document"); body.set("title", file.name.replace(/\.pdf$/i, "")); body.set("documentType", "datasheet"); body.set("file", file); const response = await fetch("/api/admin/media", { method: "POST", body }); const data = await response.json(); if (!response.ok) throw new Error(data.error ?? "Không thể tải tài liệu."); setProduct((current) => ({ ...current, documents: [...current.documents, data.document] })); showToast("Đã tải tài liệu kỹ thuật.", "success"); } catch (error) { showToast(error instanceof Error ? error.message : "Không thể tải tài liệu."); } finally { setUploading(false); } };
   const addImageUrl = async () => { if (!product.id || !/^https:\/\//i.test(imageUrl)) { showToast("Nhập URL HTTPS hợp lệ sau khi đã lưu sản phẩm."); return; } setUploading(true); try { const response = await fetch("/api/admin/media", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ productId: product.id, url: imageUrl }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error ?? "Không thể thêm ảnh."); setProduct((current) => ({ ...current, images: [...current.images, data.image] })); setImageUrl(""); showToast("Đã thêm ảnh vào sản phẩm.", "success"); } catch (error) { showToast(error instanceof Error ? error.message : "Không thể thêm ảnh."); } finally { setUploading(false); } };
@@ -170,7 +197,15 @@ export function ProductEditor({ initialProduct, references }: { initialProduct: 
     <div className="admin-editor-header"><div className="admin-editor-header__state"><Link href="/admin/products" className="admin-action-link" aria-label="Quay lại danh sách"><Icon name="chevron-right" size={17} className="admin-collapse__icon" /></Link><span>{product.id ? "Chỉnh sửa sản phẩm" : "Sản phẩm mới"}</span>{dirty ? <strong>· Chưa lưu</strong> : null}</div><div className="admin-heading-actions"><Link href={product.id ? `/admin/products/${product.id}/preview` : "#"} className="admin-button admin-button--quiet">Xem trước</Link><button type="button" className="admin-button admin-button--quiet" disabled={pending || mediaBusy} onClick={save}>{pending ? "Đang lưu…" : product.id ? "Lưu thay đổi" : "Lưu bản nháp"}</button>{product.status === "active" ? <button type="button" className="admin-button admin-button--quiet" disabled={pending || mediaBusy} onClick={hide}>Ẩn sản phẩm</button> : <button type="button" className="admin-button" disabled={pending || mediaBusy} onClick={publish}>Xuất bản</button>}</div></div>
     <div className="admin-page-heading"><div><span className="admin-eyebrow">{product.id ? `SKU ${product.sku || "chưa đặt"}` : "TẠO CATALOG"}</span><h1>{product.name || "Thêm sản phẩm"}</h1><p>Nhập dữ liệu kỹ thuật theo từng phần. Bạn có thể lưu bản nháp khi chưa hoàn thiện.</p></div></div>
     <div className="admin-editor-layout"><nav className="admin-editor-nav" aria-label="Các phần sản phẩm">{sections.map(([id, label]) => <a key={id} href={`#${id}`} className={activeSection === id ? "is-active" : ""} onClick={() => setActiveSection(id)}>{label}</a>)}</nav><div className="admin-editor-content">
-      <section className="admin-editor-section" id="basic"><h2>Thông tin cơ bản</h2><p className="admin-editor-section__intro">Thông tin định danh giúp đội vận hành và khách hàng nhận biết đúng linh kiện.</p><div className="admin-form-grid"><div className="admin-field admin-field--full"><label htmlFor="product-name">Tên sản phẩm <em>*</em></label><input id="product-name" value={product.name} onChange={(event) => updateProduct({ name: event.target.value, slug: product.slug || slugify(event.target.value) })} /></div><div className="admin-field"><label htmlFor="product-sku">SKU sản phẩm <em>*</em></label><input id="product-sku" value={product.sku} onChange={(event) => updateProduct({ sku: event.target.value })} placeholder="Ví dụ: MM-ESP32-001" /></div><div className="admin-field"><label htmlFor="product-mpn">Manufacturer Part Number</label><input id="product-mpn" value={product.mpn ?? ""} onChange={(event) => updateProduct({ mpn: event.target.value })} /></div><div className="admin-field"><label htmlFor="product-category">Danh mục <em>*</em></label><select id="product-category" value={product.category_id ?? ""} onChange={(event) => updateProduct({ category_id: event.target.value || null, category_name: references.categories.find((category) => category.id === event.target.value)?.name ?? null })}><option value="">Chọn danh mục</option>{references.categories.filter((category) => category.is_active).map((category) => <option value={category.id} key={category.id}>{category.name}</option>)}</select></div><div className="admin-field"><label htmlFor="product-brand">Thương hiệu</label><select id="product-brand" value={product.brand_id ?? ""} onChange={(event) => updateProduct({ brand_id: event.target.value || null, brand_name: references.brands.find((brand) => brand.id === event.target.value)?.name ?? null })}><option value="">Chưa chọn</option>{references.brands.map((brand) => <option value={brand.id} key={brand.id}>{brand.name}</option>)}</select></div><div className="admin-field"><label htmlFor="product-unit">Đơn vị bán</label><select id="product-unit" value={product.selling_unit ?? "cái"} onChange={(event) => updateProduct({ selling_unit: event.target.value } as Partial<AdminProduct>)}><option>cái</option><option>bộ</option><option>gói</option><option>mét</option><option>cuộn</option><option>hộp</option></select></div><div className="admin-field"><label htmlFor="product-slug">Đường dẫn (slug) <em>*</em></label><input id="product-slug" value={product.slug} onChange={(event) => updateProduct({ slug: slugify(event.target.value) })} /></div><div className="admin-field"><label htmlFor="product-short-spec">Thông số ngắn</label><input id="product-short-spec" value={product.short_spec ?? ""} onChange={(event) => updateProduct({ short_spec: event.target.value })} placeholder="Ví dụ: 3.3V · Wi-Fi · 30 chân" /></div>
+      <section className="admin-editor-section" id="basic"><h2>Thông tin cơ bản</h2><p className="admin-editor-section__intro">Thông tin định danh giúp đội vận hành và khách hàng nhận biết đúng linh kiện.</p><div className="admin-form-grid"><div className="admin-field admin-field--full"><label htmlFor="product-name">Tên sản phẩm <em>*</em></label><input id="product-name" value={product.name} onChange={(event) => updateProduct({ name: event.target.value, slug: product.slug || slugify(event.target.value) })} /></div><div className="admin-field"><label htmlFor="product-sku">SKU sản phẩm <em>*</em></label><input id="product-sku" value={product.sku} onChange={(event) => updateProduct({ sku: event.target.value })} placeholder="Ví dụ: MM-ESP32-001" /></div><div className="admin-field"><label htmlFor="product-mpn">Manufacturer Part Number</label><input id="product-mpn" value={product.mpn ?? ""} onChange={(event) => updateProduct({ mpn: event.target.value })} /></div><div className="admin-field">
+        <label htmlFor="product-category">Danh mục <em>*</em></label>
+        <select id="product-category" value={product.category_id ?? ""} disabled={pending} aria-describedby={hasIncompatibleSpecs ? "product-category-specs" : undefined} onChange={(event) => updateProduct({ category_id: event.target.value || null, category_name: categoryOptions.find((category) => category.id === event.target.value)?.name ?? null })}>
+          <option value="" disabled={product.status === "active"}>Chọn danh mục</option>
+          {currentCategory && !categoryOptions.includes(currentCategory) ? <option value={currentCategory.id} disabled>{currentCategory.name} (đang ẩn)</option> : null}
+          {categoryOptions.map((category) => <option value={category.id} key={category.id}>{category.name}</option>)}
+        </select>
+        {hasIncompatibleSpecs ? <small id="product-category-specs" role="status">Thông số sản phẩm và biến thể không phù hợp với danh mục mới sẽ được bỏ khi lưu.</small> : null}
+      </div><div className="admin-field"><label htmlFor="product-brand">Thương hiệu</label><select id="product-brand" value={product.brand_id ?? ""} onChange={(event) => updateProduct({ brand_id: event.target.value || null, brand_name: references.brands.find((brand) => brand.id === event.target.value)?.name ?? null })}><option value="">Chưa chọn</option>{references.brands.map((brand) => <option value={brand.id} key={brand.id}>{brand.name}</option>)}</select></div><div className="admin-field"><label htmlFor="product-unit">Đơn vị bán</label><select id="product-unit" value={product.selling_unit ?? "cái"} onChange={(event) => updateProduct({ selling_unit: event.target.value } as Partial<AdminProduct>)}><option>cái</option><option>bộ</option><option>gói</option><option>mét</option><option>cuộn</option><option>hộp</option></select></div><div className="admin-field"><label htmlFor="product-slug">Đường dẫn (slug) <em>*</em></label><input id="product-slug" value={product.slug} onChange={(event) => updateProduct({ slug: slugify(event.target.value) })} /></div><div className="admin-field"><label htmlFor="product-short-spec">Thông số ngắn</label><input id="product-short-spec" value={product.short_spec ?? ""} onChange={(event) => updateProduct({ short_spec: event.target.value })} placeholder="Ví dụ: 3.3V · Wi-Fi · 30 chân" /></div>
         <div className="admin-field admin-field--full">
           <label htmlFor="product-tags">Tag sản phẩm</label>
           <input
@@ -280,7 +315,7 @@ export function ProductEditor({ initialProduct, references }: { initialProduct: 
           }}>+ Thêm bậc giá</button>
         </div>)}
       </section>
-      <section className="admin-editor-section" id="specs"><h2>Thông số kỹ thuật</h2><p className="admin-editor-section__intro">Các trường được sinh từ định nghĩa của danh mục. Giá trị chưa biết được để trống.</p>{product.category_id && definitions.length ? <div className="admin-form-grid">{definitions.map((definition) => { const value = product.specs[definition.key]; return <div className="admin-field" key={definition.id}><label htmlFor={`spec-${definition.key}`}>{definition.label}{definition.unit ? ` (${definition.unit})` : ""}{definition.is_required ? <em> *</em> : null}</label>{definition.data_type === "boolean" ? <select id={`spec-${definition.key}`} value={value === true ? "true" : value === false ? "false" : ""} onChange={(event) => updateProduct({ specs: { ...product.specs, [definition.key]: event.target.value === "" ? undefined : event.target.value === "true" } })}><option value="">Chưa xác định</option><option value="true">Có</option><option value="false">Không</option></select> : definition.data_type.includes("array") ? <input id={`spec-${definition.key}`} value={Array.isArray(value) ? value.join(", ") : ""} onChange={(event) => updateProduct({ specs: { ...product.specs, [definition.key]: event.target.value.split(",").map((item) => item.trim()).filter(Boolean) } })} placeholder="Phân tách bằng dấu phẩy" /> : <input id={`spec-${definition.key}`} type={definition.data_type === "number" ? "number" : "text"} value={value == null ? "" : String(value)} onChange={(event) => updateProduct({ specs: { ...product.specs, [definition.key]: definition.data_type === "number" ? (event.target.value === "" ? undefined : Number(event.target.value)) : event.target.value } })} />}</div>; })}</div> : <div className="admin-empty-state"><strong>{product.category_id ? "Danh mục chưa có định nghĩa thông số" : "Chọn danh mục để sinh biểu mẫu"}</strong><p>Định nghĩa được quản lý tại mục Thông số kỹ thuật.</p></div>}</section>
+      <section className="admin-editor-section" id="specs"><h2>Thông số kỹ thuật</h2><p className="admin-editor-section__intro">Các trường được sinh từ định nghĩa của danh mục. Giá trị chưa biết được để trống.</p>{product.category_id && definitions.length ? <div className="admin-form-grid">{definitions.map((definition) => { const value = specsForSave[definition.key]; return <div className="admin-field" key={definition.id}><label htmlFor={`spec-${definition.key}`}>{definition.label}{definition.unit ? ` (${definition.unit})` : ""}{definition.is_required ? <em> *</em> : null}</label>{definition.data_type === "boolean" ? <select id={`spec-${definition.key}`} value={value === true ? "true" : value === false ? "false" : ""} onChange={(event) => updateProduct({ specs: { ...product.specs, [definition.key]: event.target.value === "" ? undefined : event.target.value === "true" } })}><option value="">Chưa xác định</option><option value="true">Có</option><option value="false">Không</option></select> : definition.data_type.includes("array") ? <input id={`spec-${definition.key}`} value={Array.isArray(value) ? value.join(", ") : ""} onChange={(event) => updateProduct({ specs: { ...product.specs, [definition.key]: event.target.value.split(",").map((item) => item.trim()).filter(Boolean) } })} placeholder="Phân tách bằng dấu phẩy" /> : <input id={`spec-${definition.key}`} type={definition.data_type === "number" ? "number" : "text"} value={value == null ? "" : String(value)} onChange={(event) => updateProduct({ specs: { ...product.specs, [definition.key]: definition.data_type === "number" ? (event.target.value === "" ? undefined : Number(event.target.value)) : event.target.value } })} />}</div>; })}</div> : <div className="admin-empty-state"><strong>{product.category_id ? "Danh mục chưa có định nghĩa thông số" : "Chọn danh mục để sinh biểu mẫu"}</strong><p>Định nghĩa được quản lý tại mục Thông số kỹ thuật.</p></div>}</section>
       <section className="admin-editor-section article-writing" id="description" aria-labelledby="product-description-label">
         <h2 id="product-description-label">Mô tả sản phẩm</h2>
         <fieldset className="product-description-editor" disabled={pending || description.uploadingImage}>

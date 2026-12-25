@@ -9,6 +9,25 @@ const { defaultVariant, normalizeDefaultVariant, syncPrimaryVariantSku, productF
   loadLocalTypeScript("src/lib/admin/types.ts");
 const { convertImageToWebp } =
   loadLocalTypeScript("src/lib/admin/media-processing.ts");
+const { compatibleSpecs, effectiveSpecDefinitions } =
+  loadLocalTypeScript("src/lib/spec-definitions.ts");
+
+test("a category move keeps shared specs and excludes old keys and incompatible values", () => {
+  const definitions = effectiveSpecDefinitions([
+    { key: "weight", data_type: "number", category_id: null },
+    { key: "enabled", data_type: "boolean", category_id: "parent" },
+    { key: "port", data_type: "text", category_id: "parent" },
+    { key: "port", data_type: "number", category_id: "destination" },
+    { key: "pins", data_type: "number_array", category_id: "destination" },
+    { key: "old_only", data_type: "text", category_id: "source" },
+  ], ["destination", "parent"]);
+  const types = new Map(definitions.map(({ key, data_type }) => [key, data_type]));
+  const productSpecs = { weight: 0, enabled: false, port: "USB", old_only: "value" };
+  assert.deepEqual(compatibleSpecs(productSpecs, types), { weight: 0, enabled: false });
+  assert.equal(productSpecs.old_only, "value");
+  assert.deepEqual(compatibleSpecs({ port: 2, pins: [1, 2], old_only: "variant" }, types), { port: 2, pins: [1, 2] });
+  assert.deepEqual(compatibleSpecs({ pins: [1, "2"] }, types), {});
+});
 
 test("the generated first variant stays the single default and inherits the product SKU", () => {
   const variants = normalizeDefaultVariant([defaultVariant()]);
@@ -63,8 +82,9 @@ test("reloaded images keep the lowest remaining sort order as the main image", (
   assert.deepEqual(images.map(({ id }) => id), ["third", "second"]);
 });
 
-test("saving formatted descriptions preserves catalog content and supports clearing the description", async () => {
+test("product saves forward category changes, preserve formatted descriptions and report category validation errors", async () => {
   const id = "6f45786d-18fd-479c-a02f-45a071a01dd2";
+  const categoryId = "1969654a-d2ba-472f-8290-1a31ab82cf22";
   const features = ["Cổng USB"];
   const content = loadServer("src/lib/articles/content.ts", {
     "./model": loadLocalTypeScript("src/lib/articles/model.ts"),
@@ -72,11 +92,12 @@ test("saving formatted descriptions preserves catalog content and supports clear
   });
   const security = loadServer("src/lib/server/security.ts", {
     "next/headers": {},
-    "@/lib/auth/authorization": {},
+    "@/lib/auth/authorization": { AuthorizationError: class extends Error {} },
     "@/lib/supabase/server": { deploymentEnvironment: () => "local" },
     "./runtime-policy": loadLocalTypeScript("src/lib/server/runtime-policy.ts"),
   });
   let row = { updated_at: "version", catalog_content: { features } };
+  let saveError;
   const query = { select: () => query, eq: () => query, maybeSingle: async () => ({ data: row }) };
   const { POST } = loadServer("src/app/api/admin/products/route.ts", {
     "next/server": { NextResponse: { json: Response.json } },
@@ -86,6 +107,7 @@ test("saving formatted descriptions preserves catalog content and supports clear
       requirePermission: async (permission) => {
         assert.equal(permission, "products.update");
         return { client: { rpc: async (_, input) => {
+          if (saveError) return { error: saveError };
           row = { ...row, ...input.p_product };
           return { data: id };
         } } };
@@ -102,10 +124,11 @@ test("saving formatted descriptions preserves catalog content and supports clear
   const save = (description, descriptionHtml) => POST(new Request("http://localhost/api/admin/products", {
     method: "POST",
     headers: { origin: "http://localhost", "content-type": "application/json" },
-    body: JSON.stringify({ id, product: { name: "Board", sku: "BOARD", description, description_html: descriptionHtml } }),
+    body: JSON.stringify({ id, product: { name: "Board", sku: "BOARD", category_id: categoryId, description, description_html: descriptionHtml } }),
   }));
   const html = "<h2>USB</h2><p><strong>5 V</strong></p>";
   assert.equal((await save("USB\n\n5 V", html + "<script>unexpected</script>")).status, 200);
+  assert.equal(row.category_id, categoryId);
   assert.equal(row.description, "USB\n\n5 V");
   assert.deepEqual(row.catalog_content, { features, descriptionHtml: html });
   assert.equal(productFromRow(row).description_html, html);
@@ -113,4 +136,13 @@ test("saving formatted descriptions preserves catalog content and supports clear
   assert.equal(row.catalog_content.descriptionHtml, html);
   assert.equal((await save("", "<p></p>")).status, 200);
   assert.deepEqual(row.catalog_content, { features });
+
+  saveError = { code: "23514", message: "REQUIRED_SPEC_MISSING: voltage" };
+  const missingSpec = await save("");
+  assert.equal(missingSpec.status, 400);
+  assert.match((await missingSpec.json()).error, /thông số bắt buộc.*voltage/i);
+  saveError = { code: "P0001", message: "PUBLISH_ACTIVE_CATEGORY_REQUIRED" };
+  const hiddenCategory = await save("");
+  assert.equal(hiddenCategory.status, 400);
+  assert.match((await hiddenCategory.json()).error, /danh mục đang hiển thị/i);
 });
