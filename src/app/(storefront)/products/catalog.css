@@ -77,15 +77,20 @@
   background: var(--muted);
 }
 .catalog-subcategories {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  display: flex;
   gap: 10px;
   margin-top: 16px;
+  overflow-x: auto;
+  padding: 3px 2px 8px;
+  margin-inline: -2px;
+  scroll-snap-type: x proximity;
 }
 .catalog-subcategories > button {
   display: flex;
+  flex: 1 0 190px;
   min-width: 0;
   min-height: 76px;
+  scroll-snap-align: start;
   align-items: center;
   gap: 12px;
   padding: 12px 16px;
@@ -148,6 +153,7 @@
   background: var(--muted);
 }
 .catalog-layout {
+  margin-top: 24px;
   display: grid;
   grid-template-columns: 248px minmax(0, 1fr);
   align-items: start;
@@ -931,16 +937,8 @@
   .catalog-toolbar .catalog-sort {
     flex: 0 1 auto;
   }
-  .catalog-subcategories {
-    display: flex;
-    overflow-x: auto;
-    padding: 3px 2px 8px;
-    margin-inline: -2px;
-    scroll-snap-type: x proximity;
-  }
   .catalog-subcategories > button {
-    flex: 0 0 190px;
-    scroll-snap-align: start;
+    flex-grow: 0;
   }
   .catalog-filter-option,
   .catalog-filter-group summary {

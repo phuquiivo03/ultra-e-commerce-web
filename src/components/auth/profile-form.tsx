@@ -58,6 +58,7 @@ export function ProfileForm({ initialValues, onboarding = false, next = "/" }: {
         setMessage(data.message); setErrors(data.errors ?? {}); setLogin(data.login ?? "");
         return;
       }
+      window.dispatchEvent(new Event("profile:updated"));
       setValues(result.data); setSuccess(true);
       setMessage(onboarding ? "Đã hoàn tất hồ sơ. Đang đưa bạn trở lại…" : "Đã lưu thông tin tài khoản.");
       if (onboarding) router.replace(data.next);

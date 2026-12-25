@@ -15,6 +15,7 @@ import {
   useMutation,
   useQuery,
 } from "@tanstack/react-query";
+import { toast, ToastContainer } from "react-toastify";
 import type { Product } from "@/data/storefront";
 import { Icon } from "@/components/ui/icon";
 import { addCartItems, quantityError, type CartItem } from "@/lib/pricing";
@@ -49,6 +50,7 @@ export type ShoppingPanelState =
   | null;
 type StorefrontState = {
   fixture: boolean;
+  zaloUrl: string | null;
   orderProofs: Record<string, string>;
   saveAccessProof: (code: string, proof: string) => void;
   completeOrder: (
@@ -86,9 +88,11 @@ export function useStorefront() {
 export function StorefrontInteractions({
   children,
   fixture = false,
+  zaloUrl,
 }: {
   children: ReactNode;
   fixture?: boolean;
+  zaloUrl: string | null;
 }) {
   const [orderProofs, setOrderProofs] = useState<Record<string, string>>({});
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -98,13 +102,11 @@ export function StorefrontInteractions({
     useState<CheckoutSession | null>(null);
   const [orders, setOrders] = useState<MockOrder[]>([]);
   const ordersRef = useRef<MockOrder[]>([]);
-  const [toast, setToast] = useState("");
-  const [undoItems, setUndoItems] = useState<CartItem[]>([]);
   const [queryClient] = useState(
     () =>
       new QueryClient({
         queryCache: new QueryCache({
-          onError: (error) => setToast(error.message),
+          onError: (error) => toast.error(error.message),
         }),
       }),
   );
@@ -172,7 +174,7 @@ export function StorefrontInteractions({
               : remaining;
           },
         );
-        setToast(error.message);
+        toast.error(error.message);
       },
       onSettled: () => {
         if (
@@ -307,7 +309,7 @@ export function StorefrontInteractions({
         setReady(true);
       } catch (error) {
         if (active)
-          setToast(
+          toast.error(
             error instanceof Error
               ? error.message
               : "Không thể khôi phục giỏ hàng. Hãy tải lại trang.",
@@ -335,21 +337,13 @@ export function StorefrontInteractions({
       window.removeEventListener("storage", onStorage);
     };
   }, [fixture]);
-  useEffect(() => {
-    if (!toast) return;
-    const timer = window.setTimeout(() => {
-      setToast("");
-      setUndoItems([]);
-    }, 6000);
-    return () => window.clearTimeout(timer);
-  }, [toast]);
   const commitCart = (next: CartItem[]) => {
     cartRef.current = next;
     setCart(next);
     try {
       localStorage.setItem(CART_KEY, serializeCart(next));
     } catch {
-      setToast(
+      toast.warn(
         "Không thể lưu giỏ hàng trên trình duyệt. Giỏ vẫn được giữ trong phiên này.",
       );
     }
@@ -361,12 +355,12 @@ export function StorefrontInteractions({
         sessionStorage.setItem(CHECKOUT_KEY, serializeCheckout(session));
       else sessionStorage.removeItem(CHECKOUT_KEY);
     } catch {
-      setToast(
+      toast.warn(
         "Lựa chọn thanh toán chỉ được giữ trong phiên này do bộ nhớ không khả dụng.",
       );
     }
   };
-  const addItems = (items: CartItem[]) => {
+  const addItems = (items: CartItem[], message?: string) => {
     if (!ready) return false;
     registerShoppingProducts(items.map((i) => i.product));
     const canonical = items.map((item) => ({
@@ -377,13 +371,13 @@ export function StorefrontInteractions({
     }));
     const result = addCartItems(cartRef.current, canonical);
     if (!result.ok) {
-      setToast(result.error);
+      toast.error(result.error);
       return false;
     }
     commitCart(result.cart);
-    setUndoItems([]);
-    setToast(
-      `Đã thêm ${items.reduce((sum, item) => sum + item.quantity, 0)} sản phẩm vào giỏ hàng.`,
+    toast.success(
+      message ?? `Đã thêm ${items.reduce((sum, item) => sum + item.quantity, 0)} sản phẩm vào giỏ hàng.`,
+      { role: "status" },
     );
     return true;
   };
@@ -396,7 +390,7 @@ export function StorefrontInteractions({
     );
     const error = selectionError(items);
     if (error) {
-      setToast(error);
+      toast.error(error);
       return false;
     }
     saveSession({ source: "cart", items, id: crypto.randomUUID() });
@@ -407,7 +401,7 @@ export function StorefrontInteractions({
   const buyNow = (product: Product, quantity: number) => {
     const error = quantityError(product, quantity);
     if (error) {
-      setToast(error);
+      toast.error(error);
       return false;
     }
     const reference = { ...product, id: product.variantId ?? product.id };
@@ -427,8 +421,28 @@ export function StorefrontInteractions({
     commitCart(
       cartRef.current.filter((item) => !ids.includes(item.product.id)),
     );
-    setUndoItems(undo ? removed : []);
-    setToast(`Đã xóa ${removed.length} loại sản phẩm khỏi giỏ.`);
+    const message = `Đã xóa ${removed.length} loại sản phẩm khỏi giỏ.`;
+    toast.success(
+      undo && removed.length
+        ? ({ closeToast }) => (
+            <div>
+              {message}{" "}
+              <button
+                type="button"
+                className="toast-undo"
+                onClick={(event) => {
+                  event.currentTarget.disabled = true;
+                  closeToast();
+                  addItems(removed, "Đã khôi phục sản phẩm vào giỏ.");
+                }}
+              >
+                Hoàn tác
+              </button>
+            </div>
+          )
+        : message,
+      { role: "status" },
+    );
   };
   const updateOrder = (order: MockOrder) => {
     const next = [
@@ -441,7 +455,7 @@ export function StorefrontInteractions({
       void import("@/lib/mock-shopping-service").then(
         ({ persistMockOrders }) => {
           if (!persistMockOrders(next))
-            setToast("Đơn mẫu chỉ được giữ trong phiên này.");
+            toast.warn("Đơn mẫu chỉ được giữ trong phiên này.");
         },
       );
   };
@@ -450,6 +464,7 @@ export function StorefrontInteractions({
       <StorefrontContext
         value={{
           fixture,
+          zaloUrl,
           orderProofs,
           saveAccessProof: (code, proof) =>
             setOrderProofs((current) => ({ ...current, [code]: proof })),
@@ -499,10 +514,7 @@ export function StorefrontInteractions({
             if (!existing) commitCart(completeCart(cartRef.current, session));
             saveSession(null);
           },
-          notify: (message) => {
-            setUndoItems([]);
-            setToast(message);
-          },
+          notify: (message) => toast(message, { role: "status" }),
           favorites,
           requestAddToCart: (product) => {
             if (product.availability === "out-of-stock" || product.stock === 0)
@@ -543,36 +555,20 @@ export function StorefrontInteractions({
         ) : panel ? (
           <ShoppingPanel panel={panel} onClose={() => setPanel(null)} />
         ) : null}
-        {toast ? (
-          <div className="storefront-toast" role="status">
-            <Icon name="check" size={18} />
-            <span>{toast}</span>
-            {undoItems.length ? (
-              <button
-                type="button"
-                className="toast-undo"
-                onClick={() => {
-                  const items = undoItems;
-                  if (addItems(items))
-                    setToast("Đã khôi phục sản phẩm vào giỏ.");
-                }}
-              >
-                Hoàn tác
-              </button>
-            ) : null}
+        <ToastContainer
+          position="bottom-right"
+          autoClose={6000}
+          closeButton={({ closeToast }) => (
             <button
-              className="icon-button"
-              aria-label="Đóng thông báo"
-              onClick={() => {
-                setToast("");
-                setUndoItems([]);
-              }}
+              className="Toastify__close-button"
               type="button"
+              aria-label="Đóng thông báo"
+              onClick={closeToast}
             >
               <Icon name="close" size={16} />
             </button>
-          </div>
-        ) : null}
+          )}
+        />
       </StorefrontContext>
     </QueryClientProvider>
   );

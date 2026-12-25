@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "react-toastify";
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -19,7 +20,6 @@ const sections = [
   ["basic", "Thông tin cơ bản"], ["media", "Hình ảnh sản phẩm"], ["pricing", "Giá bán và tồn kho"], ["variants", "Biến thể sản phẩm"], ["tiers", "Giá theo số lượng"], ["specs", "Thông số kỹ thuật"], ["description", "Mô tả sản phẩm"], ["documents", "Tài liệu kỹ thuật"], ["package", "Đóng gói và bảo hành"], ["related", "Sản phẩm liên quan"], ["seo", "SEO và hiển thị"],
 ] as const;
 
-type EditorToast = { message: string; tone: "error" | "success" };
 
 function emptyProduct(): AdminProduct {
   return { id: "", name: "", tags: [], discount_percent: 0, sku: "", mpn: null, slug: "", category_id: null, category_name: null, brand_id: null, brand_name: null, short_spec: null, selling_unit: "cái", description: null, specs: {}, package_contents: [], technical_warnings: [], datasheet_url: null, warranty_months: 0, is_genuine: null, data_verified: false, genuineness_evidence: null, is_featured: false, is_new: false, is_bestseller: false, status: "draft", price_from: null, price_to: null, in_stock: false, updated_at: "", created_at: "", images: [], documents: [], variants: [defaultVariant()] };
@@ -32,7 +32,6 @@ export function ProductEditor({ initialProduct, references }: { initialProduct: 
   const [variants, setVariants] = useState<AdminVariant[]>(() => normalizeDefaultVariant(initialProduct?.variants.length ? initialProduct.variants.map((variant) => ({ ...variant, expected_stock: variant.stock })) : [defaultVariant()]));
   const [activeSection, setActiveSection] = useState("basic");
   const [pending, setPending] = useState(false);
-  const [notice, setNotice] = useState<EditorToast | null>(null);
   const [dirty, setDirty] = useState(false);
   const [imageUrl, setImageUrl] = useState("");
   const [uploading, setUploading] = useState(false);
@@ -84,7 +83,8 @@ export function ProductEditor({ initialProduct, references }: { initialProduct: 
   }, [definitions, product, variants]);
   const complete = ready.filter(([, value]) => value).length;
   useEffect(() => { const onBeforeUnload = (event: BeforeUnloadEvent) => { if (dirty) { event.preventDefault(); event.returnValue = ""; } }; window.addEventListener("beforeunload", onBeforeUnload); return () => window.removeEventListener("beforeunload", onBeforeUnload); }, [dirty]);
-  const showToast = (message: string, tone: EditorToast["tone"] = "error") => setNotice({ message, tone });
+  const showToast = (message: string, tone: "error" | "success" = "error") =>
+    toast[tone](message, { role: tone === "error" ? "alert" : "status" });
   const updateProduct = (patch: Partial<AdminProduct>) => {
     if (patch.sku !== undefined) {
       const nextSku = patch.sku;
@@ -109,7 +109,7 @@ export function ProductEditor({ initialProduct, references }: { initialProduct: 
       return;
     }
     editor?.setEditable(false, false);
-    setPending(true); setNotice(null);
+    setPending(true);
     try {
       const productToSave = {
         ...product,
@@ -138,14 +138,13 @@ export function ProductEditor({ initialProduct, references }: { initialProduct: 
     if (pending || mediaBusy) return;
     if (!product.id) { showToast("Hãy lưu sản phẩm trước khi xuất bản."); return; }
     if (ready.some(([, value]) => !value)) { showToast("Sản phẩm còn thiếu thông tin bắt buộc trong checklist."); return; }
-    setPending(true); setNotice(null);
+    setPending(true);
     try { const response = await fetch("/api/admin/products/publish", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ productId: product.id }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error ?? "Chưa thể xuất bản sản phẩm."); invalidateAdminCache("products"); setProduct((current) => ({ ...current, status: "active" })); showToast("Đã xuất bản sản phẩm.", "success"); setDirty(false); } catch (error) { showToast(error instanceof Error ? error.message : "Chưa thể xuất bản sản phẩm."); } finally { setPending(false); }
   };
   const deleteImage = async (imageId: string) => {
     if (!product.id || pending || mediaBusy) return;
     if (!window.confirm("Xoá ảnh này khỏi sản phẩm? Thao tác này có hiệu lực ngay.")) return;
     setDeletingImageId(imageId);
-    setNotice(null);
     try {
       const response = await fetch("/api/admin/media", {
         method: "DELETE",
@@ -163,12 +162,11 @@ export function ProductEditor({ initialProduct, references }: { initialProduct: 
       setDeletingImageId(null);
     }
   };
-  const hide = async () => { if (!product.id || !window.confirm("Ẩn sản phẩm khỏi cửa hàng?")) return; setPending(true); setNotice(null); try { const response = await fetch("/api/admin/products", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "hide", id: product.id }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error ?? "Không thể ẩn sản phẩm."); invalidateAdminCache("products"); setProduct((current) => ({ ...current, status: "hidden" })); showToast("Đã ẩn sản phẩm.", "success"); } catch (error) { showToast(error instanceof Error ? error.message : "Không thể ẩn sản phẩm."); } finally { setPending(false); } };
-  const uploadImage = async (file: File) => { if (!product.id) { showToast("Hãy lưu sản phẩm trước khi tải ảnh lên."); return; } if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 10 * 1024 * 1024) { showToast("Ảnh phải là JPEG, PNG hoặc WebP và nhỏ hơn 10 MB."); return; } setUploading(true); setImageUploadStatus("Đang chuyển ảnh sang WebP và lưu vào sản phẩm…"); setNotice(null); try { const body = new FormData(); body.set("productId", product.id); body.set("file", file); const response = await fetch("/api/admin/media", { method: "POST", body }); const data = await response.json(); if (!response.ok) throw new Error(data.error ?? "Không thể tải ảnh."); setProduct((current) => ({ ...current, images: [...current.images, data.image] })); invalidateAdminCache("products"); setDirty(true); showToast("Đã chuyển ảnh sang WebP và liên kết vào sản phẩm.", "success"); } catch (error) { showToast(error instanceof Error ? error.message : "Không thể tải ảnh."); } finally { setUploading(false); setImageUploadStatus(""); } };
-  const uploadDocument = async (file: File) => { if (!product.id) { showToast("Hãy lưu sản phẩm trước khi tải tài liệu lên."); return; } if (file.type !== "application/pdf" || file.size > 25 * 1024 * 1024) { showToast("Tài liệu phải là PDF và nhỏ hơn 25 MB."); return; } setUploading(true); setNotice(null); try { const body = new FormData(); body.set("productId", product.id); body.set("kind", "document"); body.set("title", file.name.replace(/\.pdf$/i, "")); body.set("documentType", "datasheet"); body.set("file", file); const response = await fetch("/api/admin/media", { method: "POST", body }); const data = await response.json(); if (!response.ok) throw new Error(data.error ?? "Không thể tải tài liệu."); setProduct((current) => ({ ...current, documents: [...current.documents, data.document] })); showToast("Đã tải tài liệu kỹ thuật.", "success"); } catch (error) { showToast(error instanceof Error ? error.message : "Không thể tải tài liệu."); } finally { setUploading(false); } };
-  const addImageUrl = async () => { if (!product.id || !/^https:\/\//i.test(imageUrl)) { showToast("Nhập URL HTTPS hợp lệ sau khi đã lưu sản phẩm."); return; } setUploading(true); setNotice(null); try { const response = await fetch("/api/admin/media", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ productId: product.id, url: imageUrl }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error ?? "Không thể thêm ảnh."); setProduct((current) => ({ ...current, images: [...current.images, data.image] })); setImageUrl(""); showToast("Đã thêm ảnh vào sản phẩm.", "success"); } catch (error) { showToast(error instanceof Error ? error.message : "Không thể thêm ảnh."); } finally { setUploading(false); } };
+  const hide = async () => { if (!product.id || !window.confirm("Ẩn sản phẩm khỏi cửa hàng?")) return; setPending(true); try { const response = await fetch("/api/admin/products", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "hide", id: product.id }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error ?? "Không thể ẩn sản phẩm."); invalidateAdminCache("products"); setProduct((current) => ({ ...current, status: "hidden" })); showToast("Đã ẩn sản phẩm.", "success"); } catch (error) { showToast(error instanceof Error ? error.message : "Không thể ẩn sản phẩm."); } finally { setPending(false); } };
+  const uploadImage = async (file: File) => { if (!product.id) { showToast("Hãy lưu sản phẩm trước khi tải ảnh lên."); return; } if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 10 * 1024 * 1024) { showToast("Ảnh phải là JPEG, PNG hoặc WebP và nhỏ hơn 10 MB."); return; } setUploading(true); setImageUploadStatus("Đang chuyển ảnh sang WebP và lưu vào sản phẩm…"); try { const body = new FormData(); body.set("productId", product.id); body.set("file", file); const response = await fetch("/api/admin/media", { method: "POST", body }); const data = await response.json(); if (!response.ok) throw new Error(data.error ?? "Không thể tải ảnh."); setProduct((current) => ({ ...current, images: [...current.images, data.image] })); invalidateAdminCache("products"); setDirty(true); showToast("Đã chuyển ảnh sang WebP và liên kết vào sản phẩm.", "success"); } catch (error) { showToast(error instanceof Error ? error.message : "Không thể tải ảnh."); } finally { setUploading(false); setImageUploadStatus(""); } };
+  const uploadDocument = async (file: File) => { if (!product.id) { showToast("Hãy lưu sản phẩm trước khi tải tài liệu lên."); return; } if (file.type !== "application/pdf" || file.size > 25 * 1024 * 1024) { showToast("Tài liệu phải là PDF và nhỏ hơn 25 MB."); return; } setUploading(true); try { const body = new FormData(); body.set("productId", product.id); body.set("kind", "document"); body.set("title", file.name.replace(/\.pdf$/i, "")); body.set("documentType", "datasheet"); body.set("file", file); const response = await fetch("/api/admin/media", { method: "POST", body }); const data = await response.json(); if (!response.ok) throw new Error(data.error ?? "Không thể tải tài liệu."); setProduct((current) => ({ ...current, documents: [...current.documents, data.document] })); showToast("Đã tải tài liệu kỹ thuật.", "success"); } catch (error) { showToast(error instanceof Error ? error.message : "Không thể tải tài liệu."); } finally { setUploading(false); } };
+  const addImageUrl = async () => { if (!product.id || !/^https:\/\//i.test(imageUrl)) { showToast("Nhập URL HTTPS hợp lệ sau khi đã lưu sản phẩm."); return; } setUploading(true); try { const response = await fetch("/api/admin/media", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ productId: product.id, url: imageUrl }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error ?? "Không thể thêm ảnh."); setProduct((current) => ({ ...current, images: [...current.images, data.image] })); setImageUrl(""); showToast("Đã thêm ảnh vào sản phẩm.", "success"); } catch (error) { showToast(error instanceof Error ? error.message : "Không thể thêm ảnh."); } finally { setUploading(false); } };
   return <>
-    {notice ? <div className={`admin-toast admin-toast--${notice.tone}`} role={notice.tone === "error" ? "alert" : "status"} aria-live={notice.tone === "error" ? "assertive" : "polite"} aria-atomic="true"><Icon name={notice.tone === "success" ? "check" : "shield-check"} size={19} /><span>{notice.message}</span><button type="button" aria-label="Đóng thông báo" onClick={() => setNotice(null)}><Icon name="close" size={17} /></button></div> : null}
     <div className="admin-editor-header"><div className="admin-editor-header__state"><Link href="/admin/products" className="admin-action-link" aria-label="Quay lại danh sách"><Icon name="chevron-right" size={17} className="admin-collapse__icon" /></Link><span>{product.id ? "Chỉnh sửa sản phẩm" : "Sản phẩm mới"}</span>{dirty ? <strong>· Chưa lưu</strong> : null}</div><div className="admin-heading-actions"><Link href={product.id ? `/admin/products/${product.id}/preview` : "#"} className="admin-button admin-button--quiet">Xem trước</Link><button type="button" className="admin-button admin-button--quiet" disabled={pending || mediaBusy} onClick={save}>{pending ? "Đang lưu…" : product.id ? "Lưu thay đổi" : "Lưu bản nháp"}</button>{product.status === "active" ? <button type="button" className="admin-button admin-button--quiet" disabled={pending || mediaBusy} onClick={hide}>Ẩn sản phẩm</button> : <button type="button" className="admin-button" disabled={pending || mediaBusy} onClick={publish}>Xuất bản</button>}</div></div>
     <div className="admin-page-heading"><div><span className="admin-eyebrow">{product.id ? `SKU ${product.sku || "chưa đặt"}` : "TẠO CATALOG"}</span><h1>{product.name || "Thêm sản phẩm"}</h1><p>Nhập dữ liệu kỹ thuật theo từng phần. Bạn có thể lưu bản nháp khi chưa hoàn thiện.</p></div></div>
     <div className="admin-editor-layout"><nav className="admin-editor-nav" aria-label="Các phần sản phẩm">{sections.map(([id, label]) => <a key={id} href={`#${id}`} className={activeSection === id ? "is-active" : ""} onClick={() => setActiveSection(id)}>{label}</a>)}</nav><div className="admin-editor-content">

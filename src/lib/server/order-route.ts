@@ -1,4 +1,4 @@
-import { invalidatePublicCatalog } from "@/lib/catalog/cache";
+import { invalidateCatalogInventory } from "@/lib/catalog/cache";
 import "server-only";
 import { NextResponse } from "next/server";
 import {
@@ -42,7 +42,7 @@ export async function orderRoute(request: Request, cancel = false, report = fals
         "Không tìm thấy đơn hàng hoặc bạn không có quyền truy cập.",
         404,
       );
-    if (cancel) invalidatePublicCatalog();
+    if (cancel) invalidateCatalogInventory();
     if (!cancel)
       return NextResponse.json({ order: data }, { headers: privateHeaders });
 

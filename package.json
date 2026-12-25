@@ -71,6 +71,7 @@
     "nextjs-toploader": "3.9.17",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "react-toastify": "^10.0.5",
     "resend": "6.41.0",
     "sanitize-html": "2.18.2",
     "server-only": "0.0.1",

@@ -1,3 +1,4 @@
+import { ShopZaloSupportLink } from "@/components/zalo-support-link";
 import Link from "next/link";
 import Image from "next/image";
 import { CopyButton } from "./copy-button";
@@ -132,38 +133,39 @@ export function ProductSupportCard() {
       <p>
         Cùng kiểm tra điện áp, giao tiếp và chọn cấu hình cho dự án của bạn.
       </p>
-      <a href="tel:02866704455" className="button button--primary">
+      <ShopZaloSupportLink className="button button--primary">
         Hỏi kỹ thuật <Icon name="arrow-up-right" size={17} />
-      </a>
+      </ShopZaloSupportLink>
       <small>Thông tin liên hệ từ cửa hàng</small>
     </section>
   );
 }
 export function ProductServiceStrip() {
   return (
-    <div className="pdp-services" aria-label="Thông tin mua sắm">
-      <Link href="/products">
-        <Icon name="search" />
-        <span>
-          <strong>Tìm đúng linh kiện</strong>
-          <small>Tra theo mã & thông số</small>
-        </span>
-      </Link>
-      <a href="tel:02866704455">
-        <Icon name="headphones" />
-        <span>
-          <strong>Hỗ trợ kỹ thuật</strong>
-          <small>Tư vấn cấu hình cho dự án</small>
-        </span>
-      </a>
-      <Link href="/#goc-maker">
-        <Icon name="book-open" />
-        <span>
-          <strong>Góc kiến thức</strong>
-          <small>Cùng học, cùng chế tạo</small>
-        </span>
-      </Link>
-    </div>
+    <></>
+    // <div className="pdp-services" aria-label="Thông tin mua sắm">
+    //   <Link href="/products">
+    //     <Icon name="search" />
+    //     <span>
+    //       <strong>Tìm đúng linh kiện</strong>
+    //       <small>Tra theo mã & thông số</small>
+    //     </span>
+    //   </Link>
+    //   <ShopZaloSupportLink>
+    //     <Icon name="headphones" />
+    //     <span>
+    //       <strong>Hỗ trợ kỹ thuật</strong>
+    //       <small>Tư vấn cấu hình cho dự án</small>
+    //     </span>
+    //   </ShopZaloSupportLink>
+    //   <Link href="/#goc-maker">
+    //     <Icon name="book-open" />
+    //     <span>
+    //       <strong>Góc kiến thức</strong>
+    //       <small>Cùng học, cùng chế tạo</small>
+    //     </span>
+    //   </Link>
+    // </div>
   );
 }
 export function ProductQuestions({ product }: { product: ProductDetail }) {

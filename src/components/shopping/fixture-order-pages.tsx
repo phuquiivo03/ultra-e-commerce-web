@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { ShopZaloSupportLink } from "@/components/zalo-support-link";
 import Link from "next/link";
 import { useRouter } from "nextjs-toploader/app";
 import { useStorefront } from "@/components/storefront-interactions";
@@ -573,11 +574,9 @@ export function TrackOrderPage({ id }: { id?: string }) {
                   Tiếp tục thanh toán
                 </Link>
               ) : null}
-              <p>
-                <a className="text-link" href="tel:02866704455">
-                  <Icon name="headphones" size={16} /> Hỗ trợ: 0868686868
-                </a>
-              </p>
+              <ShopZaloSupportLink className="text-link">
+                <Icon name="headphones" size={16} /> Hỗ trợ qua Zalo
+              </ShopZaloSupportLink>
             </section>
             <details className="shopping-simulation">
               <summary>Công cụ mô phỏng trạng thái đơn hàng</summary>

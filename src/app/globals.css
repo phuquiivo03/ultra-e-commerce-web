@@ -864,6 +864,16 @@ summary:focus-visible {
   color: var(--on-primary);
   background: var(--primary-hover);
 }
+.button--light-blue {
+  color: var(--primary);
+  background: linear-gradient(to bottom, #f0f2f5, var(--light-blue));
+}
+
+.button--light-blue:hover {
+  background: linear-gradient(to bottom, var(--light-blue), var(--light-blue));
+  
+}
+
 .button--light {
   color: var(--on-light);
   background: var(--background);

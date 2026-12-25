@@ -123,10 +123,12 @@ export function CatalogClient({
   category,
   products,
   server,
+  initialSearch,
 }: {
   category: CatalogCategory;
   products: CatalogProduct[];
   server?: ServerCatalog;
+  initialSearch: string;
 }) {
   const {
     state,
@@ -136,7 +138,7 @@ export function CatalogClient({
     pagination,
     update,
     href,
-  } = useCatalogState(category, products, server);
+  } = useCatalogState(category, products, server, initialSearch);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [compared, setCompared] = useState<CatalogProduct[]>([]);
   const [comparisonOpen, setComparisonOpen] = useState(false);
@@ -223,7 +225,7 @@ export function CatalogClient({
           ))}
         </nav>
       ) : null}
-      <div className="catalog-demo-row">
+      {/* <div className="catalog-demo-row">
         <p>
           {server
             ? products.some((p) => !p.dataVerified)
@@ -232,7 +234,7 @@ export function CatalogClient({
             : "Dữ liệu mẫu · Giá và tồn kho dùng để minh họa trải nghiệm."}
         </p>
         <CatalogShoppingActions />
-      </div>
+      </div> */}
       <div className="catalog-layout">
         <div className="catalog-desktop-filters">
           <DesktopProductFilters

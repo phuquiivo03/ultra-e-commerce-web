@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useSyncExternalStore } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useRouter } from "nextjs-toploader/app";
 import {
   filterCatalogProducts,
@@ -37,13 +37,13 @@ function readSearch() {
 export function useCatalogState(
   category: CatalogCategory,
   products: CatalogProduct[],
-  server?: ServerCatalog,
+  server: ServerCatalog | undefined,
+  initialSearch: string,
 ) {
   const router = useRouter();
-  const params = useSearchParams();
   const pathname = usePathname();
   const search = useSyncExternalStore(subscribeToLocation, readSearch, () =>
-    params.toString(),
+    initialSearch,
   );
   const baseProducts = useMemo(
     () => (server ? products : productsInCategory(products, category.id)),

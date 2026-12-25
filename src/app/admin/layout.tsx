@@ -5,6 +5,8 @@ import { AdminShell } from "@/components/admin/admin-shell";
 import { AdminQueryProvider } from "@/components/admin/admin-query-provider";
 import "./admin.css";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Quản trị | VOLT Store",
   robots: { index: false, follow: false },

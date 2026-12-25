@@ -3,6 +3,16 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   experimental: { authInterrupts: true },
+  async rewrites() {
+    const has = [{ type: "header" as const, key: "x-storefront-filter", value: "1" }];
+    return {
+      beforeFiles: [
+        { source: "/", destination: "/storefront-filter", has },
+        { source: "/products", destination: "/storefront-filter/products", has },
+        { source: "/products/:category", destination: "/storefront-filter/products/:category", has },
+      ],
+    };
+  },
   images: {
     remotePatterns: process.env.NEXT_PUBLIC_SUPABASE_URL
       ? [

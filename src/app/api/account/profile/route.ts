@@ -1,10 +1,22 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { getCustomer, customerDisplay } from "@/lib/auth/server";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { checkOrigin, readJson, privateHeaders, RequestError } from "@/lib/server/security";
 import { validateDeliveryProfile, type ProfileSaveResponse } from "@/lib/auth/profile";
 import { loginPath, safeReturnPath } from "@/lib/auth/navigation";
 import { resolveDeliveryLocation } from "@/lib/server/delivery-location";
+
+export async function GET() {
+  try {
+    const customer = await getCustomer();
+    const display = customer ? customerDisplay(customer) : null;
+    return NextResponse.json({
+      customer: display && { name: display.name, avatar: display.avatar },
+    }, { headers: privateHeaders });
+  } catch {
+    return NextResponse.json({ customer: null }, { status: 503, headers: privateHeaders });
+  }
+}
 
 export async function POST(request: Request) {
   const respond = (body: ProfileSaveResponse, status = 200) => NextResponse.json(body, { status, headers: privateHeaders });
@@ -39,7 +51,6 @@ export async function POST(request: Request) {
     const { error: updateError } = await client.from("profiles").update(profile)
       .eq("id", user.id).select("id").single();
     if (updateError) throw updateError;
-    revalidatePath("/", "layout");
     return respond({ ok: true, next: body.onboarding === true ? next : "/account/profile" });
   } catch (error) {
     return respond({ ok: false, message: error instanceof RequestError ? error.message : "Chưa thể lưu hồ sơ. Thông tin đã nhập vẫn được giữ; vui lòng thử lại." }, error instanceof RequestError ? error.status : 503);

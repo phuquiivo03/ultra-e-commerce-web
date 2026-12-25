@@ -1,4 +1,4 @@
-import { invalidatePublicCatalog } from "@/lib/catalog/cache";
+import { invalidateCatalogInventory } from "@/lib/catalog/cache";
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import type { Json } from "@/lib/supabase/database.types";
@@ -271,13 +271,12 @@ export async function POST(request: Request) {
         error.code === "P0002" ? 404 : 409,
       );
     }
-    invalidatePublicCatalog();
     revalidatePath("/admin/orders");
     revalidatePath(`/admin/orders/${body.id}`);
     revalidatePath("/account/orders");
     revalidatePath("/orders/[orderId]", "page");
     if (body.action === "cancel") {
-      revalidatePath("/products", "layout");
+      invalidateCatalogInventory();
       revalidatePath("/admin/products");
     }
     return NextResponse.json(data, { headers: privateHeaders });

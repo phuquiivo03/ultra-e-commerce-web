@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { invalidatePublicCatalog } from "@/lib/catalog/cache";
+import { invalidateCatalogCategories, invalidatePublicCatalog } from "@/lib/catalog/cache";
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { requirePermission } from "@/lib/auth/authorization";
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
       const result = entityId ? await client.from("categories").update(values).eq("id", entityId).select("id").single() : await client.from("categories").insert(values).select("id").single();
       if (result.error) throw new RequestError(result.error.code === "23505" ? "Đường dẫn danh mục đã tồn tại." : "Không thể lưu danh mục.", 409);
       await client.from("admin_audit_logs").insert({ actor_id: context.user.id, action: entityId ? "category.updated" : "category.created", entity_type: "category", entity_id: result.data.id, before_data: auditPayload(before?.data), after_data: values });
-      invalidatePublicCatalog();
+      invalidateCatalogCategories();
       revalidatePath("/admin/categories"); revalidatePath("/products", "layout"); return NextResponse.json({ id: result.data.id }, { headers: privateHeaders });
     }
     if (action === "brand-save") {

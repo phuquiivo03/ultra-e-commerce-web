@@ -4,28 +4,26 @@ import { HeaderActions } from "@/components/storefront-interactions";
 import { CategoryNavigation } from "@/components/category-navigation";
 import "@/components/sourcing/search.css";
 import { HeaderSearch } from "@/components/sourcing/search";
-import Link from "next/link";
 import { storefrontCategories } from "@/lib/catalog/source";
 import { categoryTree } from "@/lib/catalog/queries";
 import { PrimaryNavigation } from "@/components/primary-navigation";
-import { getCustomer, customerDisplay } from "@/lib/auth/server";
-import { AccountMenu, LoginLink } from "@/components/auth/account-menu";
+import { fixtureMode } from "@/lib/supabase/env";
+import { AccountMenu, HeaderAccount, HeaderAccountLinks } from "@/components/auth/account-menu";
 import { Brand } from "@/components/brand";
 import { shopZaloUrl } from "@/lib/server/support-contact";
 
 export async function SiteHeader() {
-  const [categories, customer] = await Promise.all([storefrontCategories(), getCustomer()]);
+  const categories = await storefrontCategories();
   const zalo = shopZaloUrl();
   return (
-    <>
+    <HeaderAccount fixture={fixtureMode()}>
       <header className="site-header" id="top">
         <div className="utility-bar">
           <div className="container utility-bar__inner">
             <div className=""></div>
             <div className="utility-bar__links">
               <a href="#footer">Trợ giúp</a>
-              <Link href={customer ? "/account/orders" : "/track-order"}>{customer ? "Đơn hàng của tôi" : "Theo dõi đơn hàng"}</Link>
-              {customer ? <Link href="/account/profile">Tài khoản của tôi</Link> : <LoginLink>Đăng nhập</LoginLink>}
+              <HeaderAccountLinks />
             </div>
           </div>
         </div>
@@ -49,7 +47,7 @@ export async function SiteHeader() {
             <span className="masthead__contact" aria-hidden="true" />
           )}
 
-          <HeaderActions account={<AccountMenu customer={customer ? customerDisplay(customer) : null} />} />
+          <HeaderActions account={<AccountMenu />} />
         </div>
 
         <div className="main-navigation">
@@ -60,6 +58,6 @@ export async function SiteHeader() {
         </div>
       </header>
       <div className="site-header-spacer" aria-hidden="true" />
-    </>
+    </HeaderAccount>
   );
 }

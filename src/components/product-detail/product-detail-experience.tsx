@@ -20,6 +20,7 @@ import { ProductGallery, TechnicalDiagrams } from "./product-gallery";
 import { ProductSectionNavigation } from "./product-section-navigation";
 import { FrequentlyBoughtTogether } from "./frequently-bought-together";
 import { CopyButton } from "./copy-button";
+import { ProductCardFavorite } from "../product-card-controls";
 
 export function ProductDetailExperience({
   product,
@@ -145,7 +146,7 @@ export function ProductDetailExperience({
     <>
       <button
         type="button"
-        className="button button--primary"
+        className="button button--light-blue"
         disabled={!valid}
         onClick={() =>
           addItems([{ product: current, quantity: Number(quantity) }])
@@ -179,15 +180,8 @@ export function ProductDetailExperience({
               <p className="eyebrow pdp-brand">{product.brand}</p>
               <h1>{product.name}</h1>
             </div>
-            <button
-              type="button"
-              className="icon-button pdp-favorite"
-              aria-label={favorite ? "Bỏ yêu thích" : "Thêm vào yêu thích"}
-              aria-pressed={favorite}
-              onClick={() => toggleFavorite(current)}
-            >
-              <Icon name="heart" size={21} />
-            </button>
+            <ProductCardFavorite product={product} />
+
           </div>
           {product.chipManufacturer ? (
             <p className="pdp-manufacturer">

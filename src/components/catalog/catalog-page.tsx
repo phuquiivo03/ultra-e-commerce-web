@@ -38,6 +38,7 @@ export async function CatalogPage({
         category={category}
         products={products}
         server={server}
+        initialSearch={params.toString()}
       />
       <CollectionBanner
         id="catalog-support-title"

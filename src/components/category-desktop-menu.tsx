@@ -1,5 +1,6 @@
 "use client";
 
+import { ShopZaloSupportLink } from "@/components/zalo-support-link";
 import Link from "next/link";
 import {
   useEffect,
@@ -323,13 +324,13 @@ export function DesktopCategoryMenu({
           </div>
         </div>
       ) : null}
-      <a className="category-menu__support" href="tel:02866704455">
+      <ShopZaloSupportLink className="category-menu__support">
         <Icon name="headphones" size={18} />
         <span>
           Cần chọn linh kiện?<strong>Hỏi hỗ trợ kỹ thuật</strong>
         </span>
         <Icon name="arrow-up-right" size={16} />
-      </a>
+      </ShopZaloSupportLink>
     </nav>
   );
 }

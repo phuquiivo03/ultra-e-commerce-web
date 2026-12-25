@@ -12,7 +12,7 @@ const links = [
   { label: "Trang chủ", href: "/" },
   { label: "Sản phẩm", href: "/products" },
   { label: "Tìm linh kiện", href: "/sourcing?source=navigation" },
-  { label: "Đề tài theo đồ án", href: "/projects" },
+  // { label: "Đề tài theo đồ án", href: "/projects" },
   { label: "Bài viết", href: "/blog" },
 ];
 
@@ -122,10 +122,10 @@ function PrimaryNavigationContent({ pathname }: { pathname: string }) {
               </Link>
             ),
           )}
-          <Link className="main-navigation__sale" href="/#san-pham-moi">
+          {/* <Link className="main-navigation__sale" href="/#san-pham-moi">
             <Icon name="sparkles" size={15} />
             Ưu đãi
-          </Link>
+          </Link> */}
         </div>
         <Link
           aria-current={

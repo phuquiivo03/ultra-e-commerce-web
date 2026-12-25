@@ -11,6 +11,7 @@ import {
 } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { encode } from "uqr";
+import { useStorefront } from "@/components/storefront-interactions";
 
 function isMobileDevice() {
   // iPadOS can report a desktop Safari user agent.
@@ -18,6 +19,21 @@ function isMobileDevice() {
     /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
     (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
   );
+}
+
+export function ShopZaloSupportLink({
+  className,
+  children,
+}: {
+  className?: string;
+  children: ReactNode;
+}) {
+  const { zaloUrl } = useStorefront();
+  return zaloUrl ? (
+    <ZaloSupportLink href={zaloUrl} className={className}>
+      {children}
+    </ZaloSupportLink>
+  ) : null;
 }
 
 export function ZaloSupportLink({

@@ -1,3 +1,4 @@
+import { ShopZaloSupportLink } from "@/components/zalo-support-link";
 import { Icon } from "@/components/ui/icon";
 
 const promises = [
@@ -9,9 +10,8 @@ const promises = [
   },
   {
     title: "Hỗ trợ kỹ thuật",
-    description: "028 6670 4455",
+    description: "Liên hệ qua Zalo",
     icon: "headphones" as const,
-    href: "tel:02866704455",
   },
   {
     title: "Chọn theo dự án",
@@ -33,17 +33,28 @@ export function ServiceStrip() {
       aria-label="Tiện ích mua sắm và hỗ trợ"
       className="service-strip container"
     >
-      {promises.map((promise) => (
-        <a className="service-promise" href={promise.href} key={promise.title}>
-          <span className="service-promise__icon">
-            <Icon name={promise.icon} size={20} />
-          </span>
-          <span>
-            <strong>{promise.title}</strong>
-            <small>{promise.description}</small>
-          </span>
-        </a>
-      ))}
+      {promises.map((promise) => {
+        const content = (
+          <>
+            <span className="service-promise__icon">
+              <Icon name={promise.icon} size={20} />
+            </span>
+            <span>
+              <strong>{promise.title}</strong>
+              <small>{promise.description}</small>
+            </span>
+          </>
+        );
+        return promise.href ? (
+          <a className="service-promise" href={promise.href} key={promise.title}>
+            {content}
+          </a>
+        ) : (
+          <ShopZaloSupportLink className="service-promise" key={promise.title}>
+            {content}
+          </ShopZaloSupportLink>
+        );
+      })}
     </section>
   );
 }

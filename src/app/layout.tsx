@@ -1,7 +1,9 @@
 import { fixtureMode } from "@/lib/supabase/env";
 import type { Metadata } from "next";
+import { shopZaloUrl } from "@/lib/server/support-contact";
 import { StorefrontInteractions } from "@/components/storefront-interactions";
 import { TopLoadingBar } from "@/components/top-loading-bar";
+import "react-toastify/dist/ReactToastify.css";
 import "./globals.css";
 import "./shopping-enhancements.css";
 import "./auth.css";
@@ -50,7 +52,7 @@ export default function RootLayout({
         <a className="skip-link" href="#main-content">
           Đến nội dung chính
         </a>
-        <StorefrontInteractions fixture={fixtureMode()}>
+        <StorefrontInteractions fixture={fixtureMode()} zaloUrl={shopZaloUrl()}>
           {children}
         </StorefrontInteractions>
       </body>

@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { cachePublicCatalog } from "./cache";
+import { cacheCatalogCategories, cachePublicCatalog } from "./cache";
 import { createPublicSupabase } from "@/lib/supabase/server";
 import type { Json } from "@/lib/supabase/database.types";
 import { categoryDto, catalogDto, detailDto, type CatalogRow } from "./dto";
@@ -22,7 +22,7 @@ function databaseError(error: { message: string } | null) {
     });
 }
 export const getCategories = cache(
-  cachePublicCatalog(async () => {
+  cacheCatalogCategories(async () => {
     const { data, error } = await createPublicSupabase()
       .from("categories")
       .select("id,slug,name,description,parent_id,ui_metadata")
@@ -43,7 +43,7 @@ export const getCategories = cache(
       },
       ...categories.map((c) => ({ ...c, parentId: c.parentId ?? "all" })),
     ];
-  }, "catalog-categories-v1"),
+  }),
 );
 export function categoryAncestors(
   category: CatalogCategory,
@@ -93,7 +93,12 @@ const search = async (category: string | null, state: CatalogState) => {
   const ranges = priceRanges
     .filter((r) => state.filters.selected.price?.includes(r.value))
     .map((r) => ({ min: r.min, max: Number.isFinite(r.max) ? r.max : null }));
-  return searchPublicCatalog({
+  const { minPrice, maxPrice } = state.filters;
+  const selectionCount = Object.values(state.filters.selected).flat().length;
+  const read = !state.query && !minPrice && !maxPrice && selectionCount <= 1 && state.page <= 5
+    ? cachedCatalogSearch
+    : searchPublicCatalog;
+  return read({
     p_category: category ?? undefined,
     p_filters: { ...state.filters, selected, ranges } as Json,
     p_query: state.query,
@@ -108,17 +113,13 @@ type SearchArgs = NonNullable<
 >;
 
 // Keep PostgreSQL's variant-aware filters and fuzzy ranking identical.
-export const searchPublicCatalog = cachePublicCatalog(
-  async (args: SearchArgs) => {
-    const { data, error } = await createPublicSupabase().rpc(
-      "catalog_search",
-      args,
-    );
-    databaseError(error);
-    return data as unknown as CatalogResponse;
-  },
-  "catalog-search-v1",
-);
+export async function searchPublicCatalog(args: SearchArgs) {
+  const { data, error } = await createPublicSupabase().rpc("catalog_search", args);
+  databaseError(error);
+  return data as unknown as CatalogResponse;
+}
+
+const cachedCatalogSearch = cachePublicCatalog(searchPublicCatalog, "catalog-search-v1", { inventory: true });
 
 // Homepage shelves only need the ranked first page, not filter definitions.
 export async function loadHomeShelves(
@@ -242,39 +243,31 @@ export async function loadCatalog(
     } satisfies ServerCatalog,
   };
 }
-// Small pages keep rich product content below the Data Cache entry size limit.
-const getPublicCatalogPage = cachePublicCatalog(async (page: number) => {
-  const { data, error } = await createPublicSupabase()
-    .from("products")
-    .select(catalogSelect)
-    .order("id")
-    .range(page * 5, page * 5 + 4);
-  databaseError(error);
-  return data as unknown as CatalogRow[];
-}, "catalog-products-v1");
-
-export const getPublicCatalog = cache(async () => {
-  const rows: CatalogRow[] = [];
-  for (let page = 0; ; page++) {
-    const batch = await getPublicCatalogPage(page);
-    rows.push(...batch);
-    if (batch.length < 5) return rows;
-  }
-});
-
 export async function getCatalogByIds(ids: string[]) {
   if (!ids.length) return [];
   if (ids.length > 100) throw new Error("Catalog batch too large");
-  const rows = await getPublicCatalog();
-  const map = new Map(rows.map((row) => [row.id, catalogDto(row)]));
-  return ids.flatMap((id) => (map.get(id) ? [map.get(id)!] : []));
+  const { data, error } = await createPublicSupabase()
+    .from("products")
+    .select(catalogSelect)
+    .in("id", ids);
+  databaseError(error);
+  const byId = new Map((data as unknown as CatalogRow[]).map((row) => [row.id, catalogDto(row)]));
+  return ids.flatMap((id) => {
+    const product = byId.get(id);
+    return product ? [product] : [];
+  });
 }
+
 export const getDetail = cache(
   cachePublicCatalog(async (slug: string) => {
     const client = createPublicSupabase();
-    const row = (await getPublicCatalog()).find(
-      (product) => product.slug === slug,
-    );
+    const { data, error } = await client
+      .from("products")
+      .select(catalogSelect)
+      .eq("slug", slug)
+      .maybeSingle();
+    databaseError(error);
+    const row = data as unknown as CatalogRow | null;
     if (!row) return null;
     const [tiers, documents, definitions, reviews, relations] =
       await Promise.all([
@@ -347,7 +340,7 @@ export const getDetail = cache(
     for (const variantId of Object.keys(detail.variantContent ?? {}))
       detail.variantContent![variantId].compatibleSlugs = applicable(variantId);
     return { product: detail, related, category: cat, categories };
-  }, "catalog-detail-v1"),
+  }, "catalog-detail-v2", { revalidate: 900, inventory: true }),
 );
 export async function resolveVariants(ids: string[]) {
   const client = createPublicSupabase();

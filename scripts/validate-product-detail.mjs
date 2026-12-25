@@ -142,7 +142,7 @@ try {
       await add().click();
       assert.equal(await page.locator(".shopping-dialog[open]").count(), 0);
       assert.match(
-        await page.locator(".storefront-toast").textContent(),
+        await page.getByRole("status").filter({ hasText: "Đã thêm" }).textContent(),
         /Đã thêm/,
       );
       assert.equal(

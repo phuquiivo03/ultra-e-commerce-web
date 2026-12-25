@@ -79,7 +79,7 @@ export function ShoppingPanel({
                 Phí vận chuyển được tính khi thanh toán.
               </p>
               <button
-                className="button button--primary"
+                className="button button--light-blue"
                 type="button"
                 disabled={Boolean(selectionError(selected))}
                 onClick={beginCheckout}

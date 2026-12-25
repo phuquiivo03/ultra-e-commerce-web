@@ -36,7 +36,13 @@
 .account-page .auth-card { margin-inline: auto; }
 .auth-card > .profile-orders-link { margin: 18px 0 0; font-size: var(--font-size-medium); }
 .account-menu { position: relative; }
-.account-name { max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-menu > .header-action { grid-auto-flow: column; place-content: center; align-items: center; gap: 4px; padding-inline: 4px; border-radius: 6px; }
+.account-menu > .header-action:is(:hover, :focus-visible) { background: var(--muted); color: var(--link); }
+.account-menu__chevron { transition: transform 150ms ease; }
+.account-menu > [aria-expanded="true"] .account-menu__chevron { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .account-menu__chevron { transition: none; }
+}
 .account-menu__panel { position: absolute; z-index: 60; right: 0; top: calc(100% + 12px); width: 240px; padding: 8px; background: var(--background); border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 8px 24px color-mix(in srgb, var(--foreground) 8%, transparent); }
 .account-menu__panel > a, .account-menu__panel > button, .account-menu__panel .sign-out-control > button { display: flex; align-items: center; min-height: 44px; padding: 10px 12px; width: 100%; text-align: left; background: transparent; font-size: var(--font-size-medium); }
 .account-menu__panel a:hover, .account-menu__panel button:hover { background: var(--muted); }

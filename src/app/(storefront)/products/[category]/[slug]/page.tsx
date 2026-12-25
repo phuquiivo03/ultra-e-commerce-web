@@ -19,6 +19,12 @@ import type { ProductDetail } from "@/data/product-detail/types";
 
 import "./product-detail.css";
 
+export const revalidate = 900;
+
+export function generateStaticParams() {
+  return [];
+}
+
 type Props = { params: Promise<{ category: string; slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, category } = await params;
