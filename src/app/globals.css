@@ -747,10 +747,12 @@ summary:focus-visible {
   align-items: center;
   justify-content: space-between;
   padding: 6px 8px;
+  background: transparent;
   font-size: var(--font-size-small);
   font-weight: var(--font-weight-semibold);
 }
-.category-menu__all:hover {
+.category-menu__all:hover,
+.category-menu__all[aria-expanded="true"] {
   text-decoration: underline;
 }
 .category-menu__support {

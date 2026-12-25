@@ -22,6 +22,9 @@ type Props = {
   onClose?: (restoreFocus?: boolean) => void;
 };
 
+const allCategories = Symbol();
+type ActiveCategory = string | typeof allCategories | null;
+
 export function DesktopCategoryMenu({
   categories,
   enabled,
@@ -29,10 +32,11 @@ export function DesktopCategoryMenu({
   overlay = false,
   onClose,
 }: Props) {
-  const [activeId, setActiveId] = useState<string | null>(null);
+  const [activeId, setActiveId] = useState<ActiveCategory>(null);
   const root = useRef<HTMLElement>(null);
   const panel = useRef<HTMLDivElement>(null);
-  const active = useRef<string | null>(null);
+  const allButton = useRef<HTMLButtonElement>(null);
+  const active = useRef<ActiveCategory>(null);
   const hovered = useRef<string | null>(null);
   const history = useRef<{ x: number; y: number; time: number }[]>([]);
   const openTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
@@ -45,6 +49,8 @@ export function DesktopCategoryMenu({
   const flyoutId = `${instanceId}-flyout`;
   const selected = categories.find((category) => category.id === activeId);
   const visible = selected && selected.children?.length ? selected : null;
+  const showAll = activeId === allCategories;
+  const groups = showAll ? categories : visible?.children;
 
   function cancelOpen() {
     clearTimeout(openTimer.current);
@@ -58,11 +64,12 @@ export function DesktopCategoryMenu({
     cancelOpen();
     cancelClose();
   }
-  function activate(categoryId: string | null) {
+  function activate(categoryId: ActiveCategory) {
     active.current = categoryId;
     setActiveId(categoryId);
   }
-  function findParent(categoryId: string) {
+  function findParent(categoryId: Exclude<ActiveCategory, null>) {
+    if (categoryId === allCategories) return allButton.current;
     return Array.from(
       root.current?.querySelectorAll<HTMLAnchorElement>(
         "[data-category-link]",
@@ -111,10 +118,13 @@ export function DesktopCategoryMenu({
     };
     openTimer.current = setTimeout(attempt, aimingAtEntry ? 300 : 180);
   }
-  function openForKeyboard(category: CategoryNode) {
-    if (!category.children?.length) return;
+  function openPanel(categoryId: Exclude<ActiveCategory, null>) {
     cancelTimers();
-    activate(category.id);
+    hovered.current = null;
+    activate(categoryId);
+  }
+  function openAndFocusPanel(categoryId: Exclude<ActiveCategory, null>) {
+    openPanel(categoryId);
     requestAnimationFrame(() =>
       panel.current?.querySelector<HTMLAnchorElement>("a")?.focus(),
     );
@@ -122,7 +132,7 @@ export function DesktopCategoryMenu({
   function parentKeys(event: KeyboardEvent, category: CategoryNode) {
     if (event.key === "ArrowRight" && category.children?.length) {
       event.preventDefault();
-      openForKeyboard(category);
+      openAndFocusPanel(category.id);
     }
     if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
       event.preventDefault();
@@ -193,7 +203,7 @@ export function DesktopCategoryMenu({
       ref={root}
     >
       <ul className="category-navigation__parents">
-        {categories.map((category) => {
+        {categories.slice(0, 6).map((category) => {
           const hasChildren = Boolean(category.children?.length);
           const expanded = hasChildren && activeId === category.id;
           return (
@@ -227,7 +237,7 @@ export function DesktopCategoryMenu({
                     if (expanded) {
                       cancelTimers();
                       activate(null);
-                    } else openForKeyboard(category);
+                    } else openAndFocusPanel(category.id);
                   }}
                   onKeyDown={(event) => parentKeys(event, category)}
                   type="button"
@@ -239,18 +249,35 @@ export function DesktopCategoryMenu({
           );
         })}
       </ul>
-      {visible ? (
+      {categories.length > 0 ? (
+        <button
+          aria-controls={showAll ? flyoutId : undefined}
+          aria-expanded={showAll}
+          className="category-menu__all"
+          onClick={() => openAndFocusPanel(allCategories)}
+          onPointerEnter={(event) => {
+            if (enabled && event.pointerType === "mouse") {
+              openPanel(allCategories);
+            }
+          }}
+          ref={allButton}
+          type="button"
+        >
+          Xem tất cả danh mục <Icon name="arrow-right" size={15} />
+        </button>
+      ) : null}
+      {groups ? (
         <div
           aria-labelledby={`${flyoutId}-title`}
           className="category-flyout"
           id={flyoutId}
-          key={visible.id}
+          key={visible?.id ?? flyoutId}
           onKeyDown={(event) => {
             if (event.key === "ArrowLeft") {
               event.preventDefault();
               cancelTimers();
               activate(null);
-              findParent(visible.id)?.focus();
+              findParent(visible?.id ?? allCategories)?.focus();
             }
           }}
           onPointerEnter={() => {
@@ -261,18 +288,20 @@ export function DesktopCategoryMenu({
           role="region"
         >
           <div className="category-flyout__heading">
-            <h2 id={`${flyoutId}-title`}>{visible.name}</h2>
-            <Link
-              prefetch={false}
-              className="text-link"
-              href={visible.href}
-              onNavigate={() => close()}
-            >
-              Xem tất cả <Icon name="arrow-right" size={16} />
-            </Link>
+            <h2 id={`${flyoutId}-title`}>{visible?.name ?? "Tất cả danh mục"}</h2>
+            {visible ? (
+              <Link
+                prefetch={false}
+                className="text-link"
+                href={visible.href}
+                onNavigate={() => close()}
+              >
+                Xem tất cả <Icon name="arrow-right" size={16} />
+              </Link>
+            ) : null}
           </div>
           <div className="category-flyout__columns">
-            {visible.children?.map((child) => (
+            {groups.map((child) => (
               <div className="category-flyout__group" key={child.id}>
                 <h3>
                   <Link
@@ -294,14 +323,6 @@ export function DesktopCategoryMenu({
           </div>
         </div>
       ) : null}
-      <Link
-        prefetch={false}
-        className="category-menu__all"
-        href="/#danh-muc"
-        onNavigate={() => close()}
-      >
-        Xem tất cả danh mục <Icon name="arrow-right" size={15} />
-      </Link>
       <a className="category-menu__support" href="tel:02866704455">
         <Icon name="headphones" size={18} />
         <span>
