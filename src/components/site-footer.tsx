@@ -1,15 +1,13 @@
 import { ZaloSupportLink } from "@/components/zalo-support-link";
-import { Icon } from "@/components/ui/icon";
 import { shopZaloUrl } from "@/lib/server/support-contact";
 import Image from "next/image";
 import Link from "next/link";
 
 const supportLinks = [
-  "Hướng dẫn mua hàng",
-  "Chính sách giao hàng",
-  "Đổi trả & bảo hành",
-  "Câu hỏi thường gặp",
-  "Liên hệ kỹ thuật",
+  { href: "/huong-dan-mua-hang", label: "Hướng dẫn mua hàng" },
+  { href: "/chinh-sach-giao-hang", label: "Chính sách giao hàng" },
+  { href: "/doi-tra-bao-hanh", label: "Đổi trả & bảo hành" },
+  { href: "/cau-hoi-thuong-gap", label: "Câu hỏi thường gặp" },
 ];
 
 export function SiteFooter() {
@@ -34,11 +32,12 @@ export function SiteFooter() {
         </div>
         <div className="footer-links">
           <h2>Hỗ trợ</h2>
-          {supportLinks.map((link) => (
-            <a href="#san-pham-moi" key={link}>
-              {link}
-            </a>
+          {supportLinks.map(({ href, label }) => (
+            <Link href={href} key={href}>
+              {label}
+            </Link>
           ))}
+          {zalo && <ZaloSupportLink href={zalo}>Liên hệ kỹ thuật</ZaloSupportLink>}
         </div>
         {zalo && (
           <div className="footer-links">

@@ -3,7 +3,8 @@ import styles from "./legal-document.module.css";
 
 type LegalDocumentProps = {
   title: string;
-  updatedAt: string;
+  updatedAt?: string;
+  intro?: ReactNode;
   sections: { title: string; content: ReactNode }[];
 };
 
@@ -14,13 +15,16 @@ const dateFormat = new Intl.DateTimeFormat("vi-VN", {
   timeZone: "UTC",
 });
 
-export function LegalDocument({ title, updatedAt, sections }: LegalDocumentProps) {
+export function LegalDocument({ title, updatedAt, intro, sections }: LegalDocumentProps) {
   return (
     <main id="main-content" className={styles.page}>
       <article className={`container ${styles.document}`} aria-labelledby="legal-title">
         <header className={styles.header}>
           <h1 id="legal-title">{title}</h1>
-          <p>Cập nhật lần cuối <time dateTime={updatedAt}>{dateFormat.format(new Date(updatedAt))}</time></p>
+          {updatedAt && (
+            <p>Cập nhật lần cuối <time dateTime={updatedAt}>{dateFormat.format(new Date(updatedAt))}</time></p>
+          )}
+          {intro && <p>{intro}</p>}
         </header>
         {sections.map(({ title, content }, index) => (
           <section key={title} className={styles.section}>

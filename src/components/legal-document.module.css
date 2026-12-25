@@ -53,17 +53,36 @@
 }
 
 .section p,
+.section ol,
 .section ul {
   margin: 0;
 }
 
+.section ol,
 .section ul {
   padding-inline-start: 22px;
 }
 
-.section > * + :is(p, ul),
+.section > * + :is(p, ol, ul, table),
 .section li + li {
   margin-top: 8px;
+}
+
+.section h3 {
+  margin: 16px 0 4px;
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+}
+
+.section table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.section :is(th, td) {
+  padding: 6px 8px;
+  border: 1px solid var(--border);
 }
 
 .section a {
