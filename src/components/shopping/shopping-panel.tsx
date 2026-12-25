@@ -9,6 +9,7 @@ import {
 import { cartSubtotal, selectionError } from "@/lib/shopping";
 import { currency } from "@/lib/format";
 import { CartLine } from "./cart-line";
+import { ShoppingProductRow } from "./shopping-product-row";
 import { Icon } from "@/components/ui/icon";
 
 export function ShoppingPanel({
@@ -115,17 +116,21 @@ export function ShoppingPanel({
             <ul className="favorite-list">
               {favorites.map((item) => (
                 <li key={item.id}>
-                  <Link href={item.detailHref ?? "/products"} onClick={onClose}>
-                    {item.name}
-                  </Link>
-                  <button
-                    className="shopping-text-button"
-                    type="button"
-                    aria-label={`Bỏ ${item.name}`}
-                    onClick={() => toggleFavorite(item)}
+                  <ShoppingProductRow
+                    className="favorite-row"
+                    product={item}
+                    details={<ProductPrice product={item} />}
+                    onProductClick={onClose}
                   >
-                    Bỏ lưu
-                  </button>
+                    <button
+                      className="shopping-text-button"
+                      type="button"
+                      aria-label={`Bỏ ${item.name}`}
+                      onClick={() => toggleFavorite(item)}
+                    >
+                      Bỏ lưu
+                    </button>
+                  </ShoppingProductRow>
                 </li>
               ))}
             </ul>

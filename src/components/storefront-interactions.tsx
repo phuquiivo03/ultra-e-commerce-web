@@ -614,9 +614,9 @@ export function HeaderActions({ account }: { account: ReactNode }) {
         type="button"
       >
         <span className="header-action__icon">
-          <Icon name="heart" size={21} />
+          <Icon name="heart" size={24} />
         </span>
-        <small>Yêu thích</small>
+        {/* <small>Yêu thích</small> */}
         {favorites.length ? (
           <b className="header-action__count">{favorites.length}</b>
         ) : null}
@@ -629,9 +629,9 @@ export function HeaderActions({ account }: { account: ReactNode }) {
         type="button"
       >
         <span className="header-action__icon">
-          <Icon name="shopping-bag" size={21} />
+          <Icon name="shopping-bag" size={24} />
         </span>
-        <small>Giỏ hàng</small>
+        {/* <small>Giỏ hàng</small> */}
         <b className="header-action__count" aria-live="polite">
           {quantity}
         </b>

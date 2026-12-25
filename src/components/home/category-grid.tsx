@@ -9,6 +9,9 @@ export function CategoryGrid({
 }) {
   return (
     <section
+    style={{
+      marginBottom: "10px"
+    }}
       aria-labelledby="categories-title"
       className="section section--categories container"
       id="danh-muc"

@@ -32,6 +32,7 @@ import {
   GitCompareArrows,
   RotateCcw,
   type LucideIcon,
+  ShoppingCart,
 } from "lucide-react";
 
 export type IconName =
@@ -89,7 +90,7 @@ const icons: Record<IconName, LucideIcon> = {
   robot: Bot,
   search: Search,
   "shield-check": ShieldCheck,
-  "shopping-bag": ShoppingBag,
+  "shopping-bag": ShoppingCart,
   sliders: SlidersHorizontal,
   sparkles: Sparkles,
   star: Star,

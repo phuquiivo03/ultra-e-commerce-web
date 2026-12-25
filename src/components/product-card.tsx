@@ -2,7 +2,7 @@ import type { Product } from "@/data/storefront";
 
 import { ProductIllustration } from "@/components/product-illustration";
 import { ProductBadge } from "@/components/product-badge";
-import { ProductCardControls } from "@/components/product-card-controls";
+import { ProductCardControls, ProductCardFavorite } from "@/components/product-card-controls";
 import { Icon } from "@/components/ui/icon";
 import { ProductPrice } from "@/components/product-price";
 import Link from "next/link";
@@ -30,7 +30,7 @@ export function ProductCard({
     product.stock <= 5;
   return (
     <article
-      className={`product-card${layout === "list" ? " product-card--list" : ""}`}
+      className={`product-card hover-shadow-blue${layout === "list" ? " product-card--list" : ""}`}
     >
       <div className="product-card__visual">
         {product.tags?.length || product.availability === "out-of-stock" ? (
@@ -74,21 +74,24 @@ export function ProductCard({
         ) : null}
         {technicalDetails}
         <ProductPrice product={product} className="product-card__price-row" />
-        {product.availability ? (
-          <p
-            className={`product-card__stock${product.availability === "out-of-stock" ? " is-empty" : ""}`}
-          >
-            <Icon
-              name={product.availability === "in-stock" ? "check" : "minus"}
-              size={14}
-            />
-            {product.availability === "out-of-stock"
-              ? "Hết hàng"
-              : lowStock
-                ? "Sắp hết hàng"
-                : "Còn hàng"}
-          </p>
-        ) : null}
+        <div className="product-card__stock-row">
+          {product.availability ? (
+            <p
+              className={`product-card__stock${product.availability === "out-of-stock" ? " is-empty" : ""}`}
+            >
+              <Icon
+                name={product.availability === "in-stock" ? "check" : "minus"}
+                size={14}
+              />
+              {product.availability === "out-of-stock"
+                ? "Hết hàng"
+                : lowStock
+                  ? "Sắp hết hàng"
+                  : "Còn hàng"}
+            </p>
+          ) : null}
+          <ProductCardFavorite product={product} />
+        </div>
         {actions ?? <ProductCardControls product={product} />}
       </div>
     </article>

@@ -1,6 +1,5 @@
 "use client";
-import Link from "next/link";
-import { ProductIllustration } from "@/components/product-illustration";
+import { ShoppingProductRow } from "./shopping-product-row";
 import { CartQuantity } from "./cart-quantity";
 import { useStorefront } from "@/components/storefront-interactions";
 import { lineTotal, type CartItem } from "@/lib/pricing";
@@ -19,41 +18,29 @@ export function CartLine({
   const unavailable =
     product.stock === 0 || product.availability === "out-of-stock";
   return (
-    <article className={`cart-line${compact ? " cart-line--compact" : ""}`}>
-      <input
-        type="checkbox"
-        aria-label={`Chọn ${product.name}`}
-        checked={item.selected !== false && !unavailable}
-        disabled={unavailable}
-        onChange={(event) => selectItems([product.id], event.target.checked)}
-      />
-      <div className="cart-line__image">
-        <ProductIllustration
-          art={product.art}
-          image={product.image}
-          label={product.name}
-          placeholder={!product.image}
+    <ShoppingProductRow
+      product={product}
+      className={compact ? "cart-line cart-line--compact" : "cart-line"}
+      leading={
+        <input
+          type="checkbox"
+          aria-label={`Chọn ${product.name}`}
+          checked={item.selected !== false && !unavailable}
+          disabled={unavailable}
+          onChange={(event) => selectItems([product.id], event.target.checked)}
         />
-      </div>
-      <div className="cart-line__identity">
-        <Link
-          className="shopping-product-link"
-          href={product.detailHref ?? "/products"}
-        >
-          {product.name}
-        </Link>
-        <small>SKU: {product.sku ?? product.id}</small>
-        {product.variantLabel ? (
-          <small>Phiên bản: {product.variantLabel}</small>
-        ) : null}
-        <small
-          className={unavailable ? "shopping-warning" : "shopping-available"}
-        >
-          {unavailable
-            ? "Hết hàng · không thể thanh toán"
-            : `Còn ${product.stock ?? "hàng"} ${product.stock === undefined ? "" : (product.sellingUnit ?? "cái")} (mẫu)`}
-        </small>
-      </div>
+      }
+      details={
+        <>
+          {!product.sku ? <small>SKU: {product.id}</small> : null}
+          <small className={unavailable ? "shopping-warning" : "shopping-available"}>
+            {unavailable
+              ? "Hết hàng · không thể thanh toán"
+              : `Còn ${product.stock ?? "hàng"} ${product.stock === undefined ? "" : (product.sellingUnit ?? "cái")} (mẫu)`}
+          </small>
+        </>
+      }
+    >
       <div className="cart-line__price">
         <span className="cart-line__mobile-label">Đơn giá </span>
         <ProductPrice product={product} quantity={quantity} />
@@ -77,6 +64,6 @@ export function CartLine({
       >
         Xóa
       </button>
-    </article>
+    </ShoppingProductRow>
   );
 }

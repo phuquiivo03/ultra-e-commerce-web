@@ -190,7 +190,7 @@ export function ProductFilterSidebar({
         ))}
         {onApply ? (
           <button
-            className="button button--primary catalog-filter-apply"
+            className="button catalog-secondary-button catalog-filter-apply"
             disabled={Boolean(error)}
             type="submit"
           >

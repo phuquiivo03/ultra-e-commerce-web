@@ -38,7 +38,8 @@ export function AccountMenu({ customer }: { customer: CustomerDisplay | null }) 
     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false);
   }} onKeyDown={event => { if (event.key === "Escape") { setOpen(false); ref.current?.querySelector("button")?.focus(); } }}>
     <button ref={trigger} type="button" className="header-action header-action--account" aria-expanded={open} aria-controls="customer-menu" aria-label={`Tài khoản của ${customer.name}`} onClick={() => setOpen(!open)}>
-      <CustomerAvatar {...customer} /><small className="account-name">{customer.name}</small>
+      <CustomerAvatar {...customer} />
+      {/* <small className="account-name">{customer.name}</small> */}
     </button>
     {open ? <div id="customer-menu" className="account-menu__panel">
       <Link href="/account/profile" onClick={() => setOpen(false)}>Thông tin tài khoản</Link>

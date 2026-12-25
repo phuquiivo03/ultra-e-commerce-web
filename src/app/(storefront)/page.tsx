@@ -55,7 +55,7 @@ export default async function HomePage({
             href: `/products/${c.slug}`,
           }))}
       />
-      <section aria-labelledby="sensors-title" className="section container">
+      {/* <section aria-labelledby="sensors-title" className="section container">
         <div className="section-heading">
           <div>
             <h2 id="sensors-title">
@@ -74,10 +74,10 @@ export default async function HomePage({
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
-      </section>
-      <LabFeature />
-      <BrandStrip />
-      <TechnicalGuides />
+      </section> */}
+      {/* <LabFeature /> */}
+      {/* <BrandStrip /> */}
+      {/* <TechnicalGuides /> */}
     </main>
   );
 }
