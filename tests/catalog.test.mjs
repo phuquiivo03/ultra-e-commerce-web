@@ -237,7 +237,7 @@ test("URL state round-trips filters, query, sorting, pagination and view", () =>
 test("invalid and irrelevant URL options normalize to supported state", () => {
   const parsed = parseCatalogSearch(
     new URLSearchParams(
-      "brand=Unknown&logic=12V&sort=invalid&page=-4&view=table&category=invalid&ignored=true&min=500&max=100",
+      "brand=Unknown&logic=12V&sort=invalid&page=-4&view=table&category=invalid&origin=original&ignored=true&min=500&max=100",
     ),
     category,
     definitions,

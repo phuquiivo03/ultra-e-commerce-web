@@ -34,12 +34,6 @@ export const sortOptions: { value: CatalogSort; label: string }[] = [
   { value: "name_asc", label: "Tên A–Z" },
 ];
 
-export const originLabels = {
-  unverified: "Chưa xác minh",
-  original: "Chính hãng",
-  compatible: "Tương thích",
-};
-
 export const technicalColumns: Record<
   CatalogFamily | "shields",
   { key: string; label: string }[]

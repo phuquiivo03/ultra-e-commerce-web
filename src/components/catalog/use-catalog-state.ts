@@ -122,6 +122,14 @@ export function useCatalogState(
     const next = href(patch);
     if (`${pathname}${search ? `?${search}` : ""}` !== next) {
       if (server) {
+        if (
+          patch.subcategory !== undefined &&
+          patch.subcategory !== result.state.subcategory
+        ) {
+          // Let the server resolve the rewrite between cached and filtered listings.
+          window.location.assign(next);
+          return;
+        }
         router.push(next, { scroll: false });
         return;
       }

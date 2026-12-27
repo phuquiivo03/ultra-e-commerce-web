@@ -3,7 +3,6 @@ import {
   getCategoryDescendants,
 } from "@/data/catalog/mock-categories";
 import {
-  originLabels,
   PAGE_SIZE,
   priceRanges,
   sortOptions,
@@ -52,7 +51,6 @@ export function getFilterDefinitions(
   const brands = [...new Set(products.map((product) => product.brand))].sort(
     (a, b) => a.localeCompare(b, "vi"),
   );
-  const origins = [...new Set(products.map((product) => product.origin))];
   const technical = category.family ? technicalColumns[category.family] : [];
   return [
     {
@@ -64,11 +62,6 @@ export function getFilterDefinitions(
       key: "brand",
       label: "Thương hiệu",
       options: brands.map((value) => ({ value, label: value })),
-    },
-    {
-      key: "origin",
-      label: "Nguồn gốc sản phẩm",
-      options: origins.map((value) => ({ value, label: originLabels[value] })),
     },
     ...technical
       .map(({ key, label }) => {

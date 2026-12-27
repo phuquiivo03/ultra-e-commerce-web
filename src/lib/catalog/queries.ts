@@ -169,7 +169,7 @@ export async function loadCatalog(
   const empty = parseCatalogSearch(new URLSearchParams(), category, []);
   const [initial, specs] = await Promise.all([
     search(category.slug || null, empty),
-    // All-products exposes brand/origin/price only; specs cannot affect it.
+    // The all-products listing only needs brand and price facets.
     category.id === "all" ? [] : getCatalogFilterSpecs(),
   ]);
   const effectiveSpecs = effectiveSpecDefinitions(
@@ -186,8 +186,9 @@ export async function loadCatalog(
     ...Object.entries(initial.facets)
       .filter(
         ([key]) =>
-          ["brand", "origin"].includes(key) ||
-          (category.id !== "all" &&
+          key === "brand" ||
+          (key !== "origin" &&
+            category.id !== "all" &&
             (effectiveSpecs.find((s) => s.key === key)?.is_filterable ??
               specs.some((s) => s.key === key && s.is_filterable))),
       )
@@ -196,23 +197,11 @@ export async function loadCatalog(
         label:
           key === "brand"
             ? "Thương hiệu"
-            : key === "origin"
-              ? "Nguồn gốc sản phẩm"
-              : (effectiveSpecs.find((s) => s.key === key)?.label ??
-                specs.find((s) => s.key === key)?.label ?? key),
+            : (effectiveSpecs.find((s) => s.key === key)?.label ??
+              specs.find((s) => s.key === key)?.label ?? key),
         options: Object.keys(values)
           .sort((a, b) => a.localeCompare(b, "vi", { numeric: true }))
-          .map((value) => ({
-            value,
-            label:
-              key === "origin"
-                ? ({
-                    original: "Chính hãng đã xác minh",
-                    compatible: "Tương thích",
-                    unverified: "Chưa xác minh",
-                  }[value] ?? value)
-                : value,
-          })),
+          .map((value) => ({ value, label: value })),
       })),
   ];
   const state = parseCatalogSearch(params, category, definitions, categories);
