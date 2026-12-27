@@ -1,6 +1,7 @@
 import "server-only";
 import { sendEmail, EmailDeliveryError } from "@/lib/email/send-email";
 import { orderConfirmationEmail } from "@/lib/email/templates/order-confirmation";
+import { currency } from "@/lib/format";
 import type { OrderSummary } from "@/lib/checkout-client";
 
 export type OrderEmailRecipient = {
@@ -50,6 +51,32 @@ export async function sendOrderConfirmation(
       orderId: order.id,
       code:
         error instanceof EmailDeliveryError ? error.code : "unexpected_error",
+      statusCode: error instanceof EmailDeliveryError ? error.statusCode : null,
+    });
+  }
+}
+
+export async function sendNewOrderNotification(order: OrderSummary): Promise<void> {
+  const to = process.env.BUSSINESS_EMAIL?.trim();
+  if (!to) return;
+
+  try {
+    // create_order generates the code from a fixed prefix and hex characters.
+    const reference = `Mã đơn hàng: ${order.code}`;
+    const total = `Tổng đơn hàng: ${currency.format(order.total)}`;
+    const message = "Có đơn hàng mới. Vui lòng mở mục Đơn hàng trong trang quản trị để xem chi tiết.";
+    await sendEmail({
+      to,
+      subject: `[VOLT Store] Đơn hàng mới – ${order.code}`,
+      text: `${message}\n\n${reference}\n${total}`,
+      html: `<p>${message}</p><p>${reference}<br>${total}</p>`,
+      idempotencyKey: `new-order-notification/${order.id}`,
+      tags: [{ name: "category", value: "order_new_admin" }],
+    });
+  } catch (error) {
+    console.error("[new-order-notification] Email delivery failed", {
+      orderId: order.id,
+      code: error instanceof EmailDeliveryError ? error.code : "unexpected_error",
       statusCode: error instanceof EmailDeliveryError ? error.statusCode : null,
     });
   }

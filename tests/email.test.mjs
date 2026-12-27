@@ -302,7 +302,10 @@ const acceptedRecipient = {
   items: [{ name: "forged item", unitPrice: 1 }],
 };
 
-function orderNotification({ send = async () => ({ id: "email-1" }) } = {}) {
+function orderNotification({
+  send = async () => ({ id: "email-1" }),
+  environment = {},
+} = {}) {
   const deliveries = [],
     logs = [];
   const notificationModule = loadServerModule(
@@ -316,8 +319,9 @@ function orderNotification({ send = async () => ({ id: "email-1" }) } = {}) {
         },
       },
       "@/lib/email/templates/order-confirmation": { orderConfirmationEmail },
+      "@/lib/format": loadLocalTypeScript("src/lib/format.ts"),
     },
-    {},
+    environment,
     { error: (...args) => logs.push(args) },
   );
   return { ...notificationModule, deliveries, logs };
@@ -406,8 +410,14 @@ test("checkout schedules email only after successful order creation and returns 
     { message: "INSUFFICIENT_STOCK" },
     { message: "IDEMPOTENCY_PAYLOAD_CHANGED" },
   ]) {
-    const scheduled = [],
-      delivered = [];
+    const scheduled = [];
+    const notification = orderNotification({
+      environment: { BUSSINESS_EMAIL: " admin@example.com " },
+      send: async (message) => {
+        if (message.to === "customer@example.com") throw new Error("Delivery failed");
+        return { id: "email-1" };
+      },
+    });
     let invalidations = 0;
     class RequestError extends Error {
       constructor(message, status = 400) {
@@ -425,16 +435,13 @@ test("checkout schedules email only after successful order creation and returns 
       },
       "@/lib/supabase/server": { deploymentEnvironment: () => "staging" },
       "@/lib/server/payment-config": {paymentPolicy: {bank_transfer: true}, paymentBankConfiguration: () => null},
-      "@/lib/server/order-email": {
-        sendOrderConfirmation: async (order, recipient) =>
-          delivered.push({ order, recipient }),
-      },
+      "@/lib/server/order-email": notification,
       "@/lib/server/security": {
         orderAccess: async () => ({
           guest: null,
           user: { id: "user-1" },
           client: {
-            rpc: async () => ({ data: { id: "order-1" }, error: rpcError }),
+            rpc: async () => ({ data: savedOrder, error: rpcError }),
           },
         }),
         readJson: async () => ({
@@ -457,17 +464,41 @@ test("checkout schedules email only after successful order creation and returns 
     assert.equal(response.status, rpcError ? 409 : 200);
     assert.equal(invalidations, rpcError ? 0 : 1);
     assert.equal(scheduled.length, rpcError ? 0 : 1);
-    assert.equal(delivered.length, 0);
+    assert.equal(notification.deliveries.length, 0);
     if (!rpcError) {
       assert.deepEqual(await response.json(), {
-        order: { id: "order-1" },
+        order: savedOrder,
         accessProof: null,
       });
       await scheduled[0]();
-      assert.equal(delivered[0].order.id, "order-1");
-      assert.equal(delivered[0].recipient.email, acceptedRecipient.email);
+      assert.deepEqual(notification.deliveries.map(({ to }) => to), [
+        "customer@example.com",
+        "admin@example.com",
+      ]);
+      assert.equal(notification.logs.length, 1);
     }
   }
+});
+
+test("admin notifications work without a customer email and use a separate stable key", async () => {
+  const notification = orderNotification({
+    environment: { BUSSINESS_EMAIL: "admin@example.com" },
+  });
+  await notification.sendOrderConfirmation(savedOrder, { ...acceptedRecipient, email: undefined });
+  await notification.sendNewOrderNotification(savedOrder);
+  await notification.sendNewOrderNotification(savedOrder);
+  assert.equal(notification.deliveries.length, 2);
+  const [admin, retry] = notification.deliveries;
+  assert.deepEqual(admin, retry);
+  assert.equal(admin.to, "admin@example.com");
+  assert.equal(admin.idempotencyKey, "new-order-notification/order-1");
+  assert.ok(admin.subject.includes(savedOrder.code));
+  assert.match(admin.text, /255\.000/);
+  assert.ok(!admin.text.includes(acceptedRecipient.phone));
+
+  const unconfigured = orderNotification();
+  await unconfigured.sendNewOrderNotification(savedOrder);
+  assert.equal(unconfigured.deliveries.length, 0);
 });
 
 const runtimePolicy = loadLocalTypeScript("src/lib/server/runtime-policy.ts");

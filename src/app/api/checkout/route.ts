@@ -13,6 +13,7 @@ import {
 } from "@/lib/server/security";
 import { deploymentEnvironment } from "@/lib/supabase/server";
 import {
+  sendNewOrderNotification,
   sendOrderConfirmation,
   type OrderEmailRecipient,
 } from "@/lib/server/order-email";
@@ -69,7 +70,12 @@ export async function POST(request: Request) {
       // through its request hash. Prices and items come only from its result.
       const recipient = body as OrderEmailRecipient;
       const order = data as unknown as OrderSummary;
-      after(() => sendOrderConfirmation(order, recipient));
+      after(async () => {
+        await Promise.all([
+          sendOrderConfirmation(order, recipient),
+          sendNewOrderNotification(order),
+        ]);
+      });
     }
     return NextResponse.json(
       { order: data, accessProof: proof },
