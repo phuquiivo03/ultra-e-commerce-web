@@ -37,6 +37,13 @@
   width: min(900px, 100%, calc(150dvh - 132px));
 }
 
+@media (min-width: 768px) {
+  .banner {
+    width: min(900px, 100%, calc((100vh - 88px) * 4 / 3));
+    width: min(900px, 100%, calc((100dvh - 88px) * 4 / 3));
+  }
+}
+
 .image {
   display: block;
   width: 100%;

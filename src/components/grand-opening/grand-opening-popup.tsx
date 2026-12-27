@@ -1,10 +1,20 @@
 "use client";
 
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { startFireworks } from "./fireworks";
 import styles from "./grand-opening.module.css";
+
+const sizes = "(max-width: 940px) calc(100vw - 40px), 900px";
+const alt = "VOLT Shop tưng bừng khai trương. Giảm giá 10% áp dụng cho tất cả các mặt hàng tại VOLT Shop.";
+const { props: desktopImage } = getImageProps({
+  src: "/banners/volt-khai-truong-commingsoon.webp",
+  width: 1448,
+  height: 1086,
+  sizes,
+  alt,
+});
 
 export default function GrandOpeningPopup({
   onClose,
@@ -71,15 +81,24 @@ export default function GrandOpeningPopup({
         >
           <X size={24} aria-hidden="true" />
         </button> */}
-        <Image
-          className={styles.image}
-          src="/banners/volt-banner-khaitruong.png"
-          width={1536}
-          height={1024}
-          sizes="(max-width: 940px) calc(100vw - 40px), 900px"
-          loading="eager"
-          alt="VOLT Shop tưng bừng khai trương. Giảm giá 10% áp dụng cho tất cả các mặt hàng tại VOLT Shop."
-        />
+        <picture>
+          <source
+            media="(min-width: 768px)"
+            srcSet={desktopImage.srcSet}
+            sizes={sizes}
+            width={desktopImage.width}
+            height={desktopImage.height}
+          />
+          <Image
+            className={styles.image}
+            src="/banners/volt-khai-truong-commingsoon-mobile.webp"
+            width={1672}
+            height={941}
+            sizes={sizes}
+            loading="eager"
+            alt={alt}
+          />
+        </picture>
       </div>
     </dialog>
   );
