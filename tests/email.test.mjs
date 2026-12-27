@@ -408,6 +408,7 @@ test("checkout schedules email only after successful order creation and returns 
   ]) {
     const scheduled = [],
       delivered = [];
+    let invalidations = 0;
     class RequestError extends Error {
       constructor(message, status = 400) {
         super(message);
@@ -415,7 +416,9 @@ test("checkout schedules email only after successful order creation and returns 
       }
     }
     const { POST } = loadServerModule("src/app/api/checkout/route.ts", {
-    "@/lib/catalog/cache": { invalidatePublicCatalog() {} },
+      "@/lib/catalog/cache": {
+        invalidateCatalogInventory: () => invalidations++,
+      },
       "next/server": {
         after: (callback) => scheduled.push(callback),
         NextResponse: { json: Response.json },
@@ -443,7 +446,7 @@ test("checkout schedules email only after successful order creation and returns 
         rpcError: () => new RequestError("Out of stock", 409),
         publicError: (error) => ({
           message: error.message,
-          status: error.status,
+          status: error.status ?? 500,
         }),
         RequestError,
       },
@@ -452,6 +455,7 @@ test("checkout schedules email only after successful order creation and returns 
       new Request("http://localhost/api/checkout", { method: "POST" }),
     );
     assert.equal(response.status, rpcError ? 409 : 200);
+    assert.equal(invalidations, rpcError ? 0 : 1);
     assert.equal(scheduled.length, rpcError ? 0 : 1);
     assert.equal(delivered.length, 0);
     if (!rpcError) {

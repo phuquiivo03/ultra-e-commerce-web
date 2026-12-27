@@ -11,7 +11,7 @@ function setup() {
   let version = 1;
   let fail = false;
   let environment = "one";
-  const products = Array.from({ length: 11 }, (_, i) => ({
+  const products = Array.from({ length: 3 }, (_, i) => ({
     id: String(i),
     slug: `product-${i}`,
     name: `Product ${i}`,
@@ -20,24 +20,22 @@ function setup() {
     createPublicSupabase() {
       return {
         from(table) {
-          calls.push(table);
-          const query = {
+          assert.equal(table, "products");
+          return {
             select() {
-              return query;
+              return this;
             },
-            order() {
-              return query;
-            },
-            range(start, end) {
+            in(column, ids) {
+              assert.equal(column, "id");
+              calls.push([table, ids]);
               return Promise.resolve({
                 data: products
-                  .slice(start, end + 1)
+                  .filter((p) => ids.includes(p.id))
                   .map((p) => ({ ...p, version })),
                 error: fail ? { message: "offline" } : null,
               });
             },
           };
-          return query;
         },
         rpc(name, args) {
           calls.push([name, args]);
@@ -51,8 +49,8 @@ function setup() {
   };
   const nextCache = {
     unstable_cache(fn, keys, options) {
-      assert.equal(options.revalidate, 86400);
-      assert.deepEqual(options.tags, ["public-catalog"]);
+      assert.equal(options.revalidate, 300);
+      assert.deepEqual(options.tags, ["public-catalog", "public-catalog-inventory"]);
       return async (...args) => {
         const key = JSON.stringify([keys, args]);
         if (!entries.has(key)) entries.set(key, await fn(...args));
@@ -113,63 +111,59 @@ function setup() {
   };
 }
 
-test("whole public catalog is cached across reads, preserving requested order and duplicates", async () => {
+const featured = { id: "featured", slug: "featured" };
+const sensors = { id: "sensors", slug: "sensors" };
+
+test("product batches preserve requested order and duplicates and skip missing IDs", async () => {
   const { queries, calls } = setup();
-  assert.equal((await queries.getPublicCatalog()).length, 11);
-  assert.equal(calls.length, 3);
+  const ids = ["2", "0", "2", "missing"];
   assert.deepEqual(
-    (await queries.getCatalogByIds(["9", "1", "9", "missing"])).map(
-      (p) => p.id,
-    ),
-    ["9", "1", "9"],
+    (await queries.getCatalogByIds(ids)).map((p) => p.id),
+    ["2", "0", "2"],
   );
-  assert.equal(calls.length, 3);
+  assert.deepEqual(await queries.getCatalogByIds([]), []);
   await assert.rejects(queries.getCatalogByIds(Array(101).fill("1")), /batch/);
+  assert.deepEqual(calls, [["products", ids]]);
 });
 
-test("invalidation refreshes all catalog pages and search entries", async () => {
+test("catalog invalidation refreshes cached shelf rankings", async () => {
   const { queries, invalidate, setVersion, calls } = setup();
-  await queries.getPublicCatalog();
-  assert.equal(
-    (await queries.searchPublicCatalog({ p_query: "esp32" })).ids[0],
-    "1",
-  );
-  const count = calls.length;
-  await queries.searchPublicCatalog({ p_query: "esp32" });
-  assert.equal(calls.length, count);
+  const first = await queries.loadHomeShelves(featured, sensors);
+  assert.equal(first.products[0].id, "1");
+  assert.equal(first.sensorProducts[0].id, "1");
   setVersion(2);
+  const cached = await queries.loadHomeShelves(featured, sensors);
+  assert.equal(cached.products[0].id, "1");
+  assert.equal(cached.sensorProducts[0].id, "1");
+  assert.equal(cached.products[0].version, 2);
+  assert.equal(calls.filter(([name]) => name === "catalog_search").length, 2);
   invalidate();
-  assert.equal((await queries.getPublicCatalog())[0].version, 2);
-  assert.equal(
-    (await queries.searchPublicCatalog({ p_query: "esp32" })).ids[0],
-    "2",
-  );
+  const refreshed = await queries.loadHomeShelves(featured, sensors);
+  assert.equal(refreshed.products[0].id, "2");
+  assert.equal(refreshed.sensorProducts[0].id, "2");
 });
 
 test("database failures are retried and never cached as empty results", async () => {
   const { queries, setFail } = setup();
   setFail(true);
-  await assert.rejects(queries.getPublicCatalog(), /danh mục/);
+  await assert.rejects(queries.getCatalogByIds(["1"]), /danh mục/);
   await assert.rejects(
-    queries.searchPublicCatalog({ p_query: "x" }),
+    queries.loadHomeShelves(featured),
     /danh mục/,
   );
   setFail(false);
-  assert.equal((await queries.getPublicCatalog()).length, 11);
-  assert.equal((await queries.searchPublicCatalog({ p_query: "x" })).total, 1);
+  assert.equal((await queries.loadHomeShelves(featured)).products[0].id, "1");
 });
 
-test("search arguments and Supabase environments have separate cache entries", async () => {
+test("shelf search arguments and Supabase environments have separate cache entries", async () => {
   const { queries, setVersion, setEnvironment } = setup();
-  assert.deepEqual((await queries.searchPublicCatalog({ p_query: "a" })).ids, [
-    "1",
-  ]);
+  assert.equal((await queries.loadHomeShelves(featured)).products[0].id, "1");
   setVersion(2);
-  assert.deepEqual((await queries.searchPublicCatalog({ p_query: "b" })).ids, [
-    "2",
-  ]);
+  assert.equal((await queries.loadHomeShelves(sensors)).products[0].id, "2");
+  assert.equal((await queries.loadHomeShelves(featured)).products[0].id, "1");
   setEnvironment("two");
-  assert.deepEqual((await queries.searchPublicCatalog({ p_query: "a" })).ids, [
-    "2",
-  ]);
+  assert.equal((await queries.loadHomeShelves(featured)).products[0].id, "2");
+  assert.deepEqual((await queries.searchPublicCatalog({ p_query: "esp32" })).ids, ["2"]);
+  setVersion(1);
+  assert.deepEqual((await queries.searchPublicCatalog({ p_query: "esp32" })).ids, ["1"]);
 });
