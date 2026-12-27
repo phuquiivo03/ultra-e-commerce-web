@@ -122,8 +122,10 @@ try {
   await page.waitForURL(base + "/checkout");
   await page.locator("#checkout-name").fill("Local browser integration");
   await page.locator("#checkout-phone").fill("0900000000");
-  await page.locator("#checkout-city").selectOption("hcm");
-  await page.locator("#checkout-ward").selectOption({ index: 1 });
+  await page.locator("#checkout-city").click();
+  await page.getByRole("option", { name: "Thành phố Hồ Chí Minh", exact: true }).click();
+  await page.locator("#checkout-ward").click();
+  await page.getByRole("option").first().click();
   await page.locator("#checkout-address").fill("Local test address only");
   await page.locator('input[name="shipping"]').first().check();
   await page.screenshot({

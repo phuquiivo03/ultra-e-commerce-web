@@ -1,5 +1,4 @@
 "use client";
-import Form from "next/form";
 import Link from "next/link";
 import Image from "next/image";
 import { useTopLoader } from "nextjs-toploader";
@@ -75,8 +74,10 @@ export function HeaderSearch() {
     };
   }, [normalized]);
   return (
-    <Form
+    // A document GET resolves query-only searches through the filtered catalog route.
+    <form
       action="/products"
+      method="get"
       role="search"
       className="search-form search-form--autocomplete"
       ref={root}
@@ -181,6 +182,6 @@ export function HeaderSearch() {
           )}
         </div>
       ) : null}
-    </Form>
+    </form>
   );
 }

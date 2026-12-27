@@ -637,6 +637,7 @@
 .checkout-field input,
 .checkout-field select,
 .checkout-field textarea,
+.location-select__trigger,
 .coupon-controls input,
 .shopping-simulation select {
   width: 100%;
@@ -653,8 +654,67 @@
   resize: vertical;
 }
 .checkout-field input[aria-invalid="true"],
-.checkout-field select[aria-invalid="true"] {
+.checkout-field select[aria-invalid="true"],
+.location-select__trigger[data-invalid="true"] {
   border-color: var(--accent);
+}
+.location-select {
+  position: relative;
+  min-width: 0;
+}
+.location-select__trigger,
+.location-select__options button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+}
+.location-select__trigger svg,
+.location-select__options svg {
+  flex-shrink: 0;
+}
+.location-select__trigger:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.location-select__popup {
+  --location-options-height: min(14rem, 32dvh);
+  position: absolute;
+  z-index: 6;
+  inset: calc(100% + 4px) 0 auto;
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--background);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--heading) 12%, transparent);
+}
+.location-select__popup[data-above="true"] {
+  inset-block: auto calc(100% + 4px);
+}
+.location-select__options {
+  max-height: var(--location-options-height);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.location-select__popup[data-above="true"] .location-select__options {
+  height: var(--location-options-height);
+}
+.location-select__options button {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.location-select__options button:is(:hover, [data-active="true"], [aria-selected="true"]) {
+  background: var(--muted);
 }
 .checkout-field .field-error {
   margin: 0;

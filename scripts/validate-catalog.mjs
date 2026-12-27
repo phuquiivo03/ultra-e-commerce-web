@@ -673,6 +673,12 @@ try {
     await page.locator(".search-form button").click();
     await page.waitForURL(/\/products\?q=RA4M1/);
     await total(page, 2);
+
+    const query = "linh kiện & mã không tồn tại";
+    await page.locator("#site-search").fill(query);
+    await page.locator("#site-search").press("Enter");
+    await page.waitForURL((url) => url.searchParams.get("q") === query);
+    await total(page, 0);
   });
   assert.deepEqual(errors, []);
   assert.deepEqual(apiRequests, []);

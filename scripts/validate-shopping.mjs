@@ -68,9 +68,14 @@ async function quickAdd(id, query) {
 async function fillCheckout(target = page) {
   await target.getByLabel("Họ và tên").fill("Khách kiểm thử");
   await target.getByLabel("Số điện thoại").fill("0901234567");
-  await target.getByLabel("Tỉnh / Thành phố").selectOption("hcm");
-  await target.getByLabel("Phường / Xã").selectOption({ index: 1 });
+  await chooseLocation(target, "Thành phố Hồ Chí Minh");
   await target.getByLabel("Địa chỉ cụ thể").fill("12 Đường mô phỏng");
+}
+async function chooseLocation(target, province) {
+  await target.locator("#checkout-city").click();
+  await target.getByRole("option", { name: province, exact: true }).click();
+  await target.locator("#checkout-ward").click();
+  await target.getByRole("option").first().click();
 }
 async function checkout() {
   await open("/cart");
@@ -121,6 +126,35 @@ try {
         () => document.activeElement?.id === "gio-hang",
       );
       await checkout();
+      const provinceSearch = page.getByRole("combobox", { name: "Tìm tên tỉnh hoặc thành phố" });
+      const wardSearch = page.getByRole("combobox", { name: "Tìm tên phường hoặc xã" });
+      const provinceSelect = page.locator("#checkout-city");
+      const wardSelect = page.locator("#checkout-ward");
+      assert.equal(await provinceSearch.count(), 0);
+      await provinceSelect.click();
+      await provinceSearch.fill("HA NOI");
+      assert.deepEqual(await page.getByRole("option").allTextContents(), ["Thành phố Hà Nội"]);
+      await provinceSearch.press("ArrowDown");
+      await provinceSearch.press("Enter");
+      assert.equal(await provinceSearch.count(), 0);
+      assert.equal(await provinceSelect.textContent(), "Thành phố Hà Nội");
+      await wardSelect.click();
+      await wardSearch.fill("ba dinh");
+      assert.deepEqual(await page.getByRole("option").allTextContents(), ["Phường Ba Đình"]);
+      await page.getByRole("option", { name: "Phường Ba Đình" }).click();
+      await wardSelect.click();
+      await wardSearch.fill("khong-co-ket-qua");
+      assert.equal(await wardSelect.textContent(), "Phường Ba Đình");
+      await page.getByText("Không tìm thấy kết quả.", { exact: true }).waitFor();
+      await wardSearch.press("Escape");
+      await page.waitForFunction(() => document.activeElement?.id === "checkout-ward");
+      await provinceSelect.click();
+      await page.getByRole("option", { name: "Thành phố Đà Nẵng", exact: true }).click();
+      assert.equal(await wardSelect.textContent(), "Chọn phường / xã");
+      await wardSelect.click();
+      assert.equal(await wardSearch.inputValue(), "");
+      await page.getByLabel("Ghi chú đơn hàng").click();
+      assert.equal(await wardSearch.count(), 0);
       assert.equal(await page.getByText(/Thanh toán khi nhận hàng/).count(), 0);
       const note = page.getByLabel("Ghi chú đơn hàng");
       const testAll = "Test toàn bộ linh kiện";
@@ -380,8 +414,7 @@ try {
         true,
       );
       await fillCheckout();
-      await page.getByLabel("Tỉnh / Thành phố").selectOption("4");
-      await page.getByLabel("Phường / Xã").selectOption({ index: 1 });
+      await chooseLocation(page, "Tỉnh Cao Bằng");
       await page.getByRole("button", { name: "Đặt hàng và xem QR mẫu", exact: true }).click();
       assert.match(
         await page.locator(".checkout-summary [role='alert']").textContent(),
