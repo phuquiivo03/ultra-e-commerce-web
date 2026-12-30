@@ -1,4 +1,5 @@
 import { ZaloSupportLink } from "@/components/zalo-support-link";
+import { getFooterEmployeeContacts } from "@/lib/server/employee-contacts";
 import { shopZaloUrl } from "@/lib/server/support-contact";
 import Image from "next/image";
 import Link from "next/link";
@@ -10,8 +11,9 @@ const supportLinks = [
   { href: "/cau-hoi-thuong-gap", label: "Câu hỏi thường gặp" },
 ];
 
-export function SiteFooter() {
+export async function SiteFooter() {
   const zalo = shopZaloUrl();
+  const employees = await getFooterEmployeeContacts();
 
   return (
     <footer className="site-footer" id="footer">
@@ -39,10 +41,26 @@ export function SiteFooter() {
           ))}
           {zalo && <ZaloSupportLink href={zalo}>Liên hệ kỹ thuật</ZaloSupportLink>}
         </div>
-        {zalo && (
+        {(zalo || employees.length > 0) && (
           <div className="footer-links">
             <h2>Thông tin liên hệ</h2>
-            <ZaloSupportLink href={zalo}>Zalo hỗ trợ</ZaloSupportLink>
+            {zalo && <ZaloSupportLink href={zalo}>Zalo hỗ trợ</ZaloSupportLink>}
+            {employees.length > 0 && (
+              <ul className="footer-employees">
+                {employees.map(({ id, name, phone, status }) => (
+                  <li key={id}>
+                    {status === "online" ? (
+                      <a href={`tel:${phone}`}>{name} · {phone}</a>
+                    ) : (
+                      <span>{name} · {phone}</span>
+                    )}
+                    <span className={`footer-employees__status footer-employees__status--${status}`}>
+                      {status === "online" ? "Online" : "Offline"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         )}
         {/* <div className="site-footer__social">

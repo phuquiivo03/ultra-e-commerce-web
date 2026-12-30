@@ -2073,6 +2073,29 @@ summary:focus-visible {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+.footer-employees {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.footer-links .footer-employees a {
+  display: inline;
+  margin: 0;
+  font-size: inherit;
+}
+.footer-employees__status {
+  margin-inline-start: 8px;
+  font-size: var(--font-size-medium);
+  font-weight: 700;
+}
+.footer-employees__status--online {
+  color: #166534;
+}
+.footer-employees__status--offline {
+  color: #b91c1c;
+}
 .site-footer__social > p {
   margin: -4px 0 13px;
   color: var(--foreground);

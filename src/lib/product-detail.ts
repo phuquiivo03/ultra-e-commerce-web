@@ -78,12 +78,13 @@ export function availableOption(
 }
 export function sectionLinks(product: ProductDetail, content: ProductContent, hasDescription = product.description.length > 0) {
   return [
-    ...(hasDescription
+    ...(hasDescription ||
+    content.packageContents.length ||
+    content.specificationGroups.some((group) => group.rows.length) ||
+    content.warnings?.length
       ? [{ id: "gioi-thieu", label: "Tổng quan" }]
       : []),
-    ...(content.specificationGroups.some((group) => group.rows.length)
-      ? [{ id: "thong-so", label: "Thông số kỹ thuật" }]
-      : []),
+    { id: "huong-dan-mua-hang", label: "Hướng dẫn mua hàng" },
     ...(content.diagrams?.length
       ? [{ id: "so-do", label: "Sơ đồ kết nối" }]
       : []),

@@ -1,52 +1,53 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+
 export function ProductSectionNavigation({
   sections,
+  active,
+  onSelect,
 }: {
   sections: { id: string; label: string }[];
+  active: string;
+  onSelect: (id: string) => void;
 }) {
-  const [active, setActive] = useState(sections[0]?.id ?? "");
-  const nav = useRef<HTMLElement>(null);
-  const ids = sections.map((section) => section.id).join(",");
-  useEffect(() => {
-    const elements = ids
-      .split(",")
-      .map((id) => document.getElementById(id))
-      .filter((element): element is HTMLElement => Boolean(element));
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) setActive(visible[0].target.id);
-      },
-      { rootMargin: "-65px 0px -65% 0px", threshold: 0 },
-    );
-    elements.forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
-  }, [ids]);
-  useEffect(() => {
-    const selected = nav.current?.querySelector<HTMLElement>(
-      `[href="#${active}"]`,
-    );
-    if (selected && nav.current)
-      nav.current.scrollTo({
-        left: selected.offsetLeft - nav.current.clientWidth / 3,
-        behavior: "instant",
-      });
-  }, [active]);
   return (
-    <nav className="pdp-section-nav" aria-label="Nội dung sản phẩm" ref={nav}>
-      {sections.map((section) => (
-        <a
+    <div className="pdp-section-nav" role="tablist" aria-label="Nội dung sản phẩm">
+      {sections.map((section, index) => (
+        <button
           key={section.id}
-          href={`#${section.id}`}
-          aria-current={active === section.id ? "location" : undefined}
-          onClick={() => setActive(section.id)}
+          id={`product-tab-${section.id}`}
+          type="button"
+          role="tab"
+          aria-controls={`product-panel-${section.id}`}
+          aria-selected={active === section.id}
+          tabIndex={active === section.id ? 0 : -1}
+          onClick={() => onSelect(section.id)}
+          onKeyDown={(event) => {
+            let nextIndex = index;
+            switch (event.key) {
+              case "ArrowLeft":
+                nextIndex = (index + sections.length - 1) % sections.length;
+                break;
+              case "ArrowRight":
+                nextIndex = (index + 1) % sections.length;
+                break;
+              case "Home":
+                nextIndex = 0;
+                break;
+              case "End":
+                nextIndex = sections.length - 1;
+                break;
+              default:
+                return;
+            }
+            event.preventDefault();
+            const next = sections[nextIndex].id;
+            onSelect(next);
+            document.getElementById(`product-tab-${next}`)?.focus();
+          }}
         >
           {section.label}
-        </a>
+        </button>
       ))}
-    </nav>
+    </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 import { ProductPrice } from "@/components/product-price";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import type { ProductDetail } from "@/data/product-detail/types";
 import type { Product } from "@/data/storefront";
 import { useStorefront } from "@/components/storefront-interactions";
@@ -17,6 +18,7 @@ import {
 import { lineTotal, quantityError, unitPrice } from "@/lib/pricing";
 import { sameFavoriteProduct } from "@/lib/shopping";
 import { ProductGallery, TechnicalDiagrams } from "./product-gallery";
+import { ProductBuyingGuide } from "./product-buying-guide";
 import { ProductSectionNavigation } from "./product-section-navigation";
 import { FrequentlyBoughtTogether } from "./frequently-bought-together";
 import { CopyButton } from "./copy-button";
@@ -80,6 +82,18 @@ export function ProductDetailExperience({
     hydrated && ready && !quantityError(current, Number(quantity));
   const price = unitPrice(current, Number(quantity));
   const sections = sectionLinks(product, content, Boolean(description));
+  const [selectedSection, setSelectedSection] = useState(sections[0].id);
+  const activeSection = sections.find(({ id }) => id === selectedSection)?.id ?? sections[0].id;
+  const hasSpecifications = content.specificationGroups.some((group) => group.rows.length);
+  function panelProps(id: string) {
+    return {
+      id: `product-panel-${id}`,
+      role: "tabpanel",
+      "aria-labelledby": `product-tab-${id}`,
+      hidden: activeSection !== id,
+      tabIndex: 0,
+    };
+  }
   const favorite = favorites.some((item) => sameFavoriteProduct(item, current));
   const accessories = (content.compatibleSlugs ?? []).flatMap((slug) => {
     const item = references.find((reference) =>
@@ -321,7 +335,14 @@ export function ProductDetailExperience({
             <div className="pdp-key-specs">
               <div className="pdp-heading-row">
                 <h2>Thông số nổi bật</h2>
-                <a href="#thong-so">Xem đầy đủ ↓</a>
+                {hasSpecifications ? (
+                  <a
+                    href="#thong-so"
+                    onClick={() => flushSync(() => setSelectedSection("gioi-thieu"))}
+                  >
+                    Xem đầy đủ ↓
+                  </a>
+                ) : null}
               </div>
               <dl>
                 {content.keySpecifications.map((spec) => (
@@ -448,85 +469,112 @@ export function ProductDetailExperience({
           ready={ready}
         />
       ) : null}
-      <ProductSectionNavigation sections={sections} />
+      <ProductSectionNavigation
+        sections={sections}
+        active={activeSection}
+        onSelect={setSelectedSection}
+      />
       <div className="pdp-information-layout">
         <div className="pdp-information">
-          {description}
-          {content.packageContents.length ? (
-            <section
-              className="pdp-section"
-              id="dong-goi"
-              aria-labelledby="package-title"
-            >
-              <h2 id="package-title">Sản phẩm bao gồm</h2>
-              <ul className="pdp-package">
-                {content.packageContents.map((item) => (
-                  <li key={item}>
-                    <Icon name="check" size={16} />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              {content.excludedItems?.length ? (
-                <>
-                  <h3>Không bao gồm</h3>
-                  <ul>
-                    {content.excludedItems.map((item) => (
-                      <li key={item}>{item}</li>
+          {sections.some(({ id }) => id === "gioi-thieu") ? (
+            <div {...panelProps("gioi-thieu")}>
+              {description}
+              {content.packageContents.length ? (
+                <section
+                  className="pdp-section"
+                  id="dong-goi"
+                  aria-labelledby="package-title"
+                >
+                  <h2 id="package-title">Sản phẩm bao gồm</h2>
+                  <ul className="pdp-package">
+                    {content.packageContents.map((item) => (
+                      <li key={item}>
+                        <Icon name="check" size={16} />
+                        {item}
+                      </li>
                     ))}
                   </ul>
-                </>
+                  {content.excludedItems?.length ? (
+                    <>
+                      <h3>Không bao gồm</h3>
+                      <ul>
+                        {content.excludedItems.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    </>
+                  ) : null}
+                </section>
               ) : null}
-            </section>
-          ) : null}
-          {content.specificationGroups.some((group) => group.rows.length) ? (
-            <section
-              className="pdp-section"
-              id="thong-so"
-              aria-labelledby="specifications-title"
-            >
-              <div className="pdp-heading-row">
-                <h2 id="specifications-title">Thông số kỹ thuật</h2>
-                <CopyButton
-                  text={content.specificationGroups
-                    .flatMap((group) => [
-                      group.title,
-                      ...group.rows.map((row) => `${row.label}: ${row.value}`),
-                    ])
-                    .join("\n")}
-                  label="Chép thông số"
-                />
-              </div>
-              {content.specificationGroups
-                .filter((group) => group.rows.length)
-                .map((group) => (
-                  <table className="pdp-spec-table" key={group.title}>
-                    <caption>{group.title}</caption>
-                    <tbody>
-                      {group.rows.map((row) => (
-                        <tr key={row.label}>
-                          <th scope="row">{row.label}</th>
-                          <td>
-                            {row.href ? (
-                              <a href={row.href}>{row.value}</a>
-                            ) : (
-                              row.value
-                            )}
-                          </td>
-                        </tr>
+              {hasSpecifications ? (
+                <section
+                  className="pdp-section"
+                  id="thong-so"
+                  aria-labelledby="specifications-title"
+                >
+                  <div className="pdp-heading-row">
+                    <h2 id="specifications-title">Thông số kỹ thuật</h2>
+                    <CopyButton
+                      text={content.specificationGroups
+                        .flatMap((group) => [
+                          group.title,
+                          ...group.rows.map((row) => `${row.label}: ${row.value}`),
+                        ])
+                        .join("\n")}
+                      label="Chép thông số"
+                    />
+                  </div>
+                  {content.specificationGroups
+                    .filter((group) => group.rows.length)
+                    .map((group) => (
+                      <table className="pdp-spec-table" key={group.title}>
+                        <caption>{group.title}</caption>
+                        <tbody>
+                          {group.rows.map((row) => (
+                            <tr key={row.label}>
+                              <th scope="row">{row.label}</th>
+                              <td>
+                                {row.href ? (
+                                  <a href={row.href}>{row.value}</a>
+                                ) : (
+                                  row.value
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    ))}
+                </section>
+              ) : null}
+              {content.warnings?.length ? (
+                <section
+                  className="pdp-section"
+                  id="luu-y"
+                  aria-labelledby="warnings-title"
+                >
+                  <h2 id="warnings-title">Lưu ý kỹ thuật</h2>
+                  <div className="pdp-warning">
+                    <Icon name="shield-check" />
+                    <ul>
+                      {content.warnings.map((warning) => (
+                        <li key={warning}>{warning}</li>
                       ))}
-                    </tbody>
-                  </table>
-                ))}
-            </section>
+                    </ul>
+                  </div>
+                </section>
+              ) : null}
+            </div>
           ) : null}
+          <div {...panelProps("huong-dan-mua-hang")}>
+            <ProductBuyingGuide />
+          </div>
           {content.diagrams?.length ? (
             <section
               className="pdp-section"
-              id="so-do"
-              aria-labelledby="diagrams-title"
+              {...panelProps("so-do")}
             >
-              <h2 id="diagrams-title">Sơ đồ chân và kết nối</h2>
+              <h2 id="so-do">Sơ đồ chân và kết nối</h2>
               <p className="pdp-muted">
                 Sơ đồ minh họa theo tín hiệu. Phóng lớn để đọc; xác nhận
                 datasheet và nhãn chân thực tế trước khi đấu nối.
@@ -534,30 +582,12 @@ export function ProductDetailExperience({
               <TechnicalDiagrams diagrams={content.diagrams} />
             </section>
           ) : null}
-          {content.warnings?.length ? (
-            <section
-              className="pdp-section"
-              id="luu-y"
-              aria-labelledby="warnings-title"
-            >
-              <h2 id="warnings-title">Lưu ý kỹ thuật</h2>
-              <div className="pdp-warning">
-                <Icon name="shield-check" />
-                <ul>
-                  {content.warnings.map((warning) => (
-                    <li key={warning}>{warning}</li>
-                  ))}
-                </ul>
-              </div>
-            </section>
-          ) : null}
           {content.documents?.length ? (
             <section
               className="pdp-section"
-              id="tai-lieu"
-              aria-labelledby="documents-title"
+              {...panelProps("tai-lieu")}
             >
-              <h2 id="documents-title">Tài liệu và tài nguyên</h2>
+              <h2 id="tai-lieu">Tài liệu và tài nguyên</h2>
               <div className="pdp-resources">
                 {content.documents.map((document) => (
                   <article key={document.title}>
@@ -600,10 +630,9 @@ export function ProductDetailExperience({
           {product.tutorials?.length ? (
             <section
               className="pdp-section"
-              id="huong-dan"
-              aria-labelledby="tutorials-title"
+              {...panelProps("huong-dan")}
             >
-              <h2 id="tutorials-title">Hướng dẫn sử dụng</h2>
+              <h2 id="huong-dan">Hướng dẫn sử dụng</h2>
               {product.tutorials.map((tutorial) => (
                 <article className="pdp-tutorial" key={tutorial.title}>
                   <h3>{tutorial.title}</h3>
@@ -628,7 +657,9 @@ export function ProductDetailExperience({
               ))}
             </section>
           ) : null}
-          {afterTechnical}
+          {product.questions?.length ? (
+            <div {...panelProps("hoi-dap")}>{afterTechnical}</div>
+          ) : null}
         </div>
         <aside className="pdp-sidebar">
           <div className="pdp-sidebar__inner">
