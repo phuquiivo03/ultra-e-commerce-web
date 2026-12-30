@@ -40,8 +40,8 @@ try {
     if (name !== "customer") await db.query("insert into public.user_roles(user_id,role_id) select $1,id from public.roles where name=$2", [ids[name], name]);
   }
   await db.query("insert into public.categories(id,slug,name,is_active) values($1,$2,'RBAC rollback fixture',true)", [ids.category, `rbac-${ids.category}`]);
-  await db.query("insert into public.products(id,slug,sku,name,category_id,status,is_genuine,data_verified) values($1,$2,$2,'RBAC rollback product',$3,'draft',null,true)", [ids.product, `rbac-${ids.product}`, ids.category]);
-  await db.query("insert into public.product_variants(id,product_id,name,sku,price,stock,is_default) values($1,$2,'RBAC variant',$3,1000,7,true)", [ids.variant, ids.product, `rbac-${ids.variant}`]);
+  await db.query("insert into public.products(id,slug,name,category_id,status,is_genuine,data_verified) values($1,$2,'RBAC rollback product',$3,'draft',null,true)", [ids.product, `rbac-${ids.product}`, ids.category]);
+  await db.query("insert into public.product_variants(id,product_id,name,price,stock,is_default) values($1,$2,'RBAC variant',1000,7,true)", [ids.variant, ids.product]);
 
   await check("RLS, read-only client grants and private function ACLs", async () => {
     for (const table of ["roles", "permissions", "role_permissions", "user_roles"]) {

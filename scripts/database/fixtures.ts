@@ -33,13 +33,12 @@ export function fixtureManifest() {
   const inventoryUnknown = new Set<string>();
   // Earlier UI adapters omitted a homepage model by image equality. Images are not identity.
   for (const p of homepageProducts) {
-    if (sourceProducts.some((x) => x.slug === p.id || x.sku === p.sku))
+    if (sourceProducts.some((x) => x.slug === p.id))
       continue;
     inventoryUnknown.add(p.id);
     sourceProducts.push({
       ...p,
       slug: p.id,
-      sku: p.sku ?? p.id,
       demo: true,
       categoryId:
         p.category === "Cảm biến"
@@ -249,7 +248,6 @@ export function fixtureManifest() {
     push("products", {
       id,
       slug: p.slug,
-      sku: p.sku,
       name: p.name,
       brand_id: stableId(`brand:${p.brand}`),
       category_id: stableId(`category:${p.categoryId}`),
@@ -278,14 +276,10 @@ export function fixtureManifest() {
     for (const [index, v] of variants.entries()) {
       const variantId = stableId(`variant:${p.slug}:${v.id}`);
       const vc = p.variantContent?.[v.id];
-      const sku =
-        vc?.sku ??
-        (variants.length === 1 ? p.sku : `${p.sku}-${v.id.toUpperCase()}`);
       push("product_variants", {
         id: variantId,
         product_id: id,
         name: v.label,
-        sku,
         price: v.price,
         stock: v.stock,
         compare_at_price:

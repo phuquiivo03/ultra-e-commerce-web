@@ -5,16 +5,16 @@ try {
   await db.query(
     "analyze public.products;analyze public.product_variants;analyze public.categories;analyze public.spec_definitions;",
   );
-  const sku = (
+  const variantId = (
     await db.query(
-      "select sku from public.product_variants where is_active order by id limit 1",
+      "select id from public.product_variants where is_active order by id limit 1",
     )
-  ).rows[0].sku;
+  ).rows[0]?.id;
   const queries = [
     {
-      name: "exact-sku",
-      sql: "select id,product_id,sku,price from public.product_variants where sku=$1 and is_active limit 1",
-      params: [sku],
+      name: "exact-variant-id",
+      sql: "select id,product_id,price from public.product_variants where id=$1 and is_active limit 1",
+      params: [variantId ?? null],
     },
     {
       name: "category-same-variant-filters",

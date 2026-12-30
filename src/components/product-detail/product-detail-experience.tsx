@@ -208,22 +208,12 @@ export function ProductDetailExperience({
             </p>
           ) : null}
           <div className="pdp-metadata">
-            {ready ? (
-              <>
-                <span>
-                  SKU: <b data-testid="product-sku">{content.sku}</b>{" "}
-                  <CopyButton text={content.sku} label="Chép SKU" />
-                </span>
-                {content.mpn ? (
-                  <span>
-                    MPN: {content.mpn}{" "}
-                    <CopyButton text={content.mpn} label="Chép MPN" />
-                  </span>
-                ) : null}
-              </>
-            ) : (
-              <span>Chọn cấu hình để xem SKU.</span>
-            )}
+            {ready && content.mpn ? (
+              <span>
+                MPN: <b data-testid="product-mpn">{content.mpn}</b>{" "}
+                <CopyButton text={content.mpn} label="Chép MPN" />
+              </span>
+            ) : null}
             {/* {product.reviews?.length ? (
               <a href="#danh-gia">
                 ★{" "}

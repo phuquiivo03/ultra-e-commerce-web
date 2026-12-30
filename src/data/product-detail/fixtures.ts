@@ -31,7 +31,6 @@ function adapt(product: CatalogProduct): ProductDetail {
   );
   return {
     ...product,
-    sku: product.sku ?? product.id,
     demo: true,
     detailHref: `/products/${product.categoryId}/${product.slug}`,
     images: product.image
@@ -67,7 +66,6 @@ function adapt(product: CatalogProduct): ProductDetail {
             product.variants.map((variant) => [
               variant.id,
               {
-                sku: `${product.sku}-${variant.id.toUpperCase()}`,
                 keySpecifications: [
                   { label: "Phiên bản", value: variant.label },
                 ],
@@ -99,7 +97,6 @@ const extras: CatalogProduct[] = [
     stock: 2000,
     image: "",
     sourceUrl: "",
-    sku: "MM-R10K",
     availability: "in-stock",
     createdAt: "2026-12-01",
     popularity: 0,
@@ -147,7 +144,6 @@ const extras: CatalogProduct[] = [
     stock: 60,
     image: "",
     sourceUrl: "",
-    sku: "MM-JUMPER-MM40",
     availability: "in-stock",
     createdAt: "2026-12-01T00:00:00.000Z",
     popularity: 0,
@@ -173,7 +169,6 @@ const extras: CatalogProduct[] = [
     stock: 8,
     image: "",
     sourceUrl: "",
-    sku: "MM-TOOL-60W",
     availability: "in-stock",
     createdAt: "2026-12-01",
     popularity: 0,
@@ -301,7 +296,6 @@ configure("esp32-s3-wroom", {
       return [
         id,
         {
-          sku: `${board.sku}-${id.toUpperCase()}`,
           mpn: `ESP32-S3-WROOM-1-${id.toUpperCase()}`,
           images: [boardPhoto, ...diagrams(id)],
           diagrams: diagrams(id),
@@ -400,7 +394,6 @@ configure("resistor-10k", {
     resistor.variants!.map((variant) => [
       variant.id,
       {
-        sku: `MM-R-${variant.id.toUpperCase()}`,
         keySpecifications: [
           { label: "Điện trở", value: variant.options!.resistance },
           { label: "Công suất", value: variant.options!.power },

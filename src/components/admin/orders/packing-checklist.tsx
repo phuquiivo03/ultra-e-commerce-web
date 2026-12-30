@@ -44,10 +44,16 @@ function PackingItem({
       </div>
       <div className="oms-packing-copy">
         <strong>{item.product_name}</strong>
-        <small>
-          SKU: {item.sku_snapshot ?? "Chưa ghi nhận"}
-          {item.variant_name ? ` · ${item.variant_name}` : ""}
-        </small>
+        {item.sku_snapshot || item.variant_name ? (
+          <small>
+            {[
+              item.sku_snapshot && `SKU: ${item.sku_snapshot}`,
+              item.variant_name,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </small>
+        ) : null}
         <span>
           Đã kiểm tra: {check.checked_quantity} / {item.quantity} ·{" "}
           {complete ? "Đủ hàng" : "Chưa hoàn tất"}

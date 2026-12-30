@@ -9,9 +9,9 @@ const { purchaseProduct } = loadLocalTypeScript("src/lib/product-detail.ts");
 const { lineTotal } = loadLocalTypeScript("src/lib/pricing.ts");
 const { cartSubtotal, couponResult } = loadLocalTypeScript("src/lib/shopping.ts");
 
-const variant = (id, price, isDefault = false, compare_at_price = null) => ({ id, name: id, sku: id, price, compare_at_price, stock: 20, is_default: isDefault, is_active: true, min_order_qty: 1, quantity_step: 1 });
+const variant = (id, price, isDefault = false, compare_at_price = null) => ({ id, name: id, price, compare_at_price, stock: 20, is_default: isDefault, is_active: true, min_order_qty: 1, quantity_step: 1 });
 const row = {
-  id: "product", name: "Discounted product", sku: "DISCOUNT", slug: "discount", tags: [],
+  id: "product", name: "Discounted product", slug: "discount", tags: [],
   discount_percent: 25, specs: {}, selling_unit: "cái", package_contents: [], technical_warnings: [],
   variants: [variant("expensive", 200002, true), variant("cheap", 100002)], images: [],
 };

@@ -214,12 +214,12 @@ async function setup() {
     [ids.category, marker],
   );
   await query(
-    "insert into public.products(id,slug,sku,name,category_id,status,is_genuine,data_verified) values($1,$2,$2,$2,$3,'active',null,true)",
+    "insert into public.products(id,slug,name,category_id,status,is_genuine,data_verified) values($1,$2,$2,$3,'active',null,true)",
     [ids.product, marker, ids.category],
   );
   await query(
-    "insert into public.product_variants(id,product_id,name,sku,price,stock,is_default) values($1,$2,'Mặc định',$3,1000,10000,true)",
-    [ids.variant, ids.product, marker],
+    "insert into public.product_variants(id,product_id,name,price,stock,is_default) values($1,$2,'Mặc định',1000,10000,true)",
+    [ids.variant, ids.product],
   );
   await query(
     "insert into public.shipping_methods(id,code,name,fee,is_active,is_test,regions) values($1,$2,'Vận chuyển kiểm thử',25000,true,true,array['test'])",
@@ -696,7 +696,7 @@ try {
       );
       assert.equal(await stock(), before);
       const d = await actor("admin", () => detail(o));
-      assert.equal(d.items[0].sku_snapshot, marker);
+      assert.equal(d.items[0].sku_snapshot, null);
       assert.equal(d.items[0].price, 1000);
       assert.equal(d.items[0].product_name, marker);
     },

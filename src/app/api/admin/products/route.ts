@@ -24,9 +24,8 @@ function cleanText(value: unknown, max = 5000) {
 function cleanProduct(value: any) {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new RequestError("Thông tin sản phẩm không hợp lệ.");
   const name = cleanText(value.name, 240);
-  const sku = cleanText(value.sku, 80).replace(/\s+/g, " ");
   const slug = cleanText(value.slug, 140) || slugify(name);
-  if (!name || !sku || !slug) throw new RequestError("Tên, SKU và đường dẫn là bắt buộc.");
+  if (!name || !slug) throw new RequestError("Tên và đường dẫn là bắt buộc.");
   const specs = value.specs && typeof value.specs === "object" && !Array.isArray(value.specs) ? value.specs : {};
   let tags: string[];
   try {
@@ -41,7 +40,7 @@ function cleanProduct(value: any) {
     throw new RequestError(error instanceof Error ? error.message : "Mức giảm giá không hợp lệ.", 400);
   }
   return {
-    name, sku, slug, tags,
+    name, slug, tags,
     ...(discountPercent !== undefined ? { discount_percent: discountPercent } : {}),
     mpn: cleanText(value.mpn, 160),
     category_id: uuid(value.category_id) ?? "",
@@ -67,8 +66,6 @@ function cleanVariants(value: unknown) {
   if (!Array.isArray(value) || value.length > 100) throw new RequestError("Danh sách biến thể không hợp lệ.");
   return value.map((raw: any, index) => {
     if (!raw || typeof raw !== "object") throw new RequestError(`Biến thể ${index + 1} không hợp lệ.`);
-    const sku = cleanText(raw.sku, 80).replace(/\s+/g, " ");
-    if (!sku) throw new RequestError(`Biến thể ${index + 1} cần có SKU.`);
     const price = Math.round(Number(raw.price));
     const compare = raw.compare_at_price === null || raw.compare_at_price === "" ? null : Math.round(Number(raw.compare_at_price));
     const stock = Math.floor(Number(raw.stock));
@@ -79,7 +76,7 @@ function cleanVariants(value: unknown) {
     if (new Set(ids).size !== ids.length) throw new RequestError(`Biến thể ${index + 1} có bậc giá trùng nhau.`);
     return {
       id: uuid(raw.id) ?? undefined,
-      name: cleanText(raw.name, 200) || "Cấu hình mặc định", sku, mpn: cleanText(raw.mpn, 160), price,
+      name: cleanText(raw.name, 200) || "Cấu hình mặc định", mpn: cleanText(raw.mpn, 160), price,
       compare_at_price: compare, stock, is_default: Boolean(raw.is_default), is_active: raw.is_active !== false,
       min_order_qty: Math.max(1, Math.floor(Number(raw.min_order_qty) || 1)), quantity_step: Math.max(1, Math.floor(Number(raw.quantity_step) || 1)),
       expected_stock: raw.expected_stock === undefined ? undefined : Math.max(0, Math.floor(Number(raw.expected_stock) || 0)),
@@ -154,7 +151,7 @@ export async function POST(request: Request) {
       const result = await (context.client as any).rpc("admin_save_product", { p_product_id: id, p_expected_updated_at: expected, p_product: product, p_variants: variants });
       if (result.error) {
         if (result.error.code === "40001") throw new RequestError(result.error.message?.includes("INVENTORY_CONFLICT") ? "Tồn kho vừa thay đổi bởi một thao tác khác. Hãy tải lại trước khi lưu." : "Sản phẩm đã được cập nhật bởi người khác. Hãy tải lại bản mới trước khi lưu.", 409);
-        if (result.error.code === "23505") throw new RequestError("SKU hoặc đường dẫn đã tồn tại.", 409);
+        if (result.error.code === "23505") throw new RequestError("Đường dẫn đã tồn tại.", 409);
         if (result.error.code === "42501") throw new RequestError("Bạn không có quyền thực hiện thao tác này.", 403);
         const message = result.error.message ?? "";
         if (message.includes("PUBLISH_ACTIVE_CATEGORY_REQUIRED"))
@@ -168,7 +165,7 @@ export async function POST(request: Request) {
             ? `Hãy nhập thông số bắt buộc của danh mục: ${key}.`
             : `Thông số ${key} không phù hợp với danh mục đã chọn.`);
         }
-        throw new RequestError(result.error.message?.includes("PRODUCT_IDENTITY") ? "Tên, SKU và đường dẫn là bắt buộc." : "Không thể lưu sản phẩm.", 400);
+        throw new RequestError(result.error.message?.includes("PRODUCT_IDENTITY") ? "Tên và đường dẫn là bắt buộc." : "Không thể lưu sản phẩm.", 400);
       }
       const savedProduct = await privileged.from("products").select("updated_at").eq("id", result.data).maybeSingle();
       invalidatePublicCatalog();
@@ -198,13 +195,13 @@ export async function POST(request: Request) {
       if (source.error || !source.data) throw new RequestError("Không tìm thấy sản phẩm.", 404);
       const privileged = createPrivilegedSupabase();
       const [variants, documents] = await Promise.all([
-        privileged.from("product_variants").select("id,name,sku,mpn,price,compare_at_price,is_default,is_active,min_order_qty,quantity_step,low_stock_threshold,attributes,specs,catalog_content").eq("product_id", id),
+        privileged.from("product_variants").select("id,name,mpn,price,compare_at_price,is_default,is_active,min_order_qty,quantity_step,low_stock_threshold,attributes,specs,catalog_content").eq("product_id", id),
         privileged.from("product_documents").select("title,description,document_type,url,file_size,version,sort_order").eq("product_id", id),
       ]);
       if (variants.error) throw new RequestError("Không thể đọc biến thể sản phẩm.", 409);
       const suffix = `COPY-${Date.now().toString(36).toUpperCase()}`;
-      const product = cleanProduct({ ...source.data, id: undefined, name: `${source.data.name} (bản sao)`, sku: `${source.data.sku}-${suffix}`.slice(0, 80), slug: `${source.data.slug}-${suffix.toLowerCase()}`.slice(0, 140), status: "draft", is_featured: false, is_new: false, is_bestseller: false });
-      const draftVariants = (variants.data ?? []).map((variant: any, index: number) => ({ ...variant, id: undefined, sku: `${variant.sku}-${suffix}-${index + 1}`.slice(0, 80), stock: 0, tiers: [] }));
+      const product = cleanProduct({ ...source.data, id: undefined, name: `${source.data.name} (bản sao)`, slug: `${source.data.slug}-${suffix.toLowerCase()}`.slice(0, 140), status: "draft", is_featured: false, is_new: false, is_bestseller: false });
+      const draftVariants = (variants.data ?? []).map((variant: any) => ({ ...variant, id: undefined, stock: 0, tiers: [] }));
       const result = await (context.client as any).rpc("admin_save_product", { p_product_id: null, p_expected_updated_at: null, p_product: product, p_variants: draftVariants });
       if (result.error) throw new RequestError("Không thể nhân bản sản phẩm.", 409);
       if (!documents.error && documents.data?.length) {

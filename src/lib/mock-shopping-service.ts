@@ -34,7 +34,6 @@ export function readMockOrders(): MockOrder[] {
               item &&
               typeof item.productId === "string" &&
               typeof item.name === "string" &&
-              typeof item.sku === "string" &&
               Number.isSafeInteger(item.quantity) &&
               item.quantity > 0 &&
               Number.isSafeInteger(item.unitPrice) &&
@@ -76,8 +75,8 @@ export function readMockOrders(): MockOrder[] {
         createdAt: order.createdAt,
         items: order.items.map((item) => ({
           productId: item.productId,
+          sku: typeof item.sku === "string" ? item.sku : undefined,
           name: item.name,
-          sku: item.sku,
           variant: item.variant,
           image: item.image,
           href: item.href?.startsWith("/products/") ? item.href : undefined,

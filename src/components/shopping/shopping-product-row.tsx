@@ -37,7 +37,6 @@ export function ShoppingProductRow({
         >
           {product.name}
         </Link>
-        {product.sku ? <small>SKU: {product.sku}</small> : null}
         {product.variantLabel ? (
           <small>Phiên bản: {product.variantLabel}</small>
         ) : null}

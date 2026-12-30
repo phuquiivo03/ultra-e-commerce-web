@@ -6,7 +6,7 @@ import { sanitizeArticleHtml } from "@/lib/articles/content";
 import { productFromRow, type AdminReferenceData } from "./types";
 
 export const ADMIN_PAGE_SIZE = 20;
-const productSelect = `id,name,tags,discount_percent,sku,mpn,slug,category_id,brand_id,short_spec,description,specs,package_contents,technical_warnings,datasheet_url,warranty_months,is_genuine,data_verified,genuineness_evidence,is_featured,is_new,is_bestseller,status,price_from,price_to,in_stock,updated_at,created_at,brands(name),categories(name),product_images(id,url,alt_text,sort_order),product_documents(id,title,document_type,url,description,version),product_variants(id,name,sku,mpn,price,compare_at_price,stock,is_default,is_active,min_order_qty,quantity_step,low_stock_threshold,attributes,specs,price_tiers(id,min_qty,price))`;
+const productSelect = `id,name,tags,discount_percent,mpn,slug,category_id,brand_id,short_spec,description,specs,package_contents,technical_warnings,datasheet_url,warranty_months,is_genuine,data_verified,genuineness_evidence,is_featured,is_new,is_bestseller,status,price_from,price_to,in_stock,updated_at,created_at,brands(name),categories(name),product_images(id,url,alt_text,sort_order),product_documents(id,title,document_type,url,description,version),product_variants(id,name,mpn,price,compare_at_price,stock,is_default,is_active,min_order_qty,quantity_step,low_stock_threshold,attributes,specs,price_tiers(id,min_qty,price))`;
 
 export type ProductFilters = {
   q?: string;
@@ -30,8 +30,8 @@ async function idsForSearch(client: any, query: string) {
   const value = query.slice(0, 80).replace(/[%(),]/g, " ").trim();
   if (!value) return null;
   const [products, variants, brands] = await Promise.all([
-    client.from("products").select("id").or(`name.ilike.%${value}%,sku.ilike.%${value}%,mpn.ilike.%${value}%`).limit(5000),
-    client.from("product_variants").select("product_id").or(`sku.ilike.%${value}%,mpn.ilike.%${value}%`).limit(5000),
+    client.from("products").select("id").or(`name.ilike.%${value}%,mpn.ilike.%${value}%`).limit(5000),
+    client.from("product_variants").select("product_id").ilike("mpn", `%${value}%`).limit(5000),
     client.from("brands").select("id").ilike("name", `%${value}%`).limit(500),
   ]);
   if (products.error || variants.error || brands.error) throw new Error("Không thể tìm kiếm sản phẩm.");
@@ -76,13 +76,13 @@ async function inventoryProductIds(client: any, inventory: string | undefined) {
 
 async function qualityProductIds(client: any, quality: string | undefined) {
   if (!quality) return null;
-  const result = await client.from("products").select("id,name,description,category_id,specs,datasheet_url,product_images(id),product_variants(id,is_active,sku)").limit(10000);
+  const result = await client.from("products").select("id,name,description,category_id,specs,datasheet_url,product_images(id),product_variants(id,is_active)").limit(10000);
   if (result.error) throw new Error("Không thể kiểm tra chất lượng dữ liệu.");
   return (result.data ?? []).filter((row: any) => {
     if (quality === "no-image") return !(row.product_images?.length);
     if (quality === "no-description") return !String(row.description ?? "").trim();
     if (quality === "no-specs") return !row.specs || !Object.keys(row.specs).length;
-    if (quality === "no-variant") return !(row.product_variants ?? []).some((v: any) => v.is_active && String(v.sku ?? "").trim());
+    if (quality === "no-variant") return !(row.product_variants ?? []).some((v: any) => v.is_active);
     if (quality === "no-category") return !row.category_id;
     if (quality === "no-document") return !row.datasheet_url;
     return true;

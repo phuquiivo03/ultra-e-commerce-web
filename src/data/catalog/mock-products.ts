@@ -11,7 +11,6 @@ const images: Record<string, string> = {
 type Seed = Omit<
   CatalogProduct,
   | "id"
-  | "sku"
   | "sourceUrl"
   | "image"
   | "availability"
@@ -661,7 +660,6 @@ export const mockCatalogProducts: CatalogProduct[] = seeds.map(
       ...seed,
       id: `demo-${seed.slug}`,
       detailHref: `/products/${seed.categoryId}/${seed.slug}`,
-      sku: `MM-DEMO-${String(index + 1).padStart(3, "0")}`,
       sourceUrl: "",
       image: images[seed.slug] ?? "",
       price: prices?.length ? Math.min(...prices) : seed.price,

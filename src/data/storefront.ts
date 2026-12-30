@@ -42,7 +42,6 @@ export type Product = PurchaseRules & {
   mpn?: string;
   availability: "in-stock" | "out-of-stock";
   specifications?: string[];
-  sku?: string;
   stock?: number;
   art: ProductArt;
 };
@@ -101,7 +100,6 @@ export const products: Product[] = [
     image: "/products/esp32-wroom-32e.jpg",
     sourceUrl: "https://hshop.vn/mach-thu-phat-wifi-ble-soc-esp32-v1",
     availability: "in-stock",
-    sku: "HS0908VB",
     art: "controller",
     specifications: ["ESP32-WROOM-32E", "WiFi 802.11b/g/n", "Bluetooth 4.2"],
   },
@@ -114,7 +112,6 @@ export const products: Product[] = [
     image: "/products/hc-sr04.jpg",
     sourceUrl: "https://hshop.vn/cam-bien-sieu-am-srf04",
     availability: "in-stock",
-    sku: "HS0247V",
     art: "sensor",
     specifications: ["5VDC", "Echo / Trigger", "2~450cm"],
   },
@@ -127,7 +124,6 @@ export const products: Product[] = [
     image: "/products/oled-096-i2c.jpg",
     sourceUrl: "https://hshop.vn/lcd-oled-trang-0-96-inch-i2c",
     availability: "in-stock",
-    sku: "HS0617V",
     art: "display",
     specifications: ["SSD1315", "128 x 64 pixels", "3.3~5VDC"],
   },
@@ -140,7 +136,6 @@ export const products: Product[] = [
     image: "/products/victor-vc890c.jpg",
     sourceUrl: "https://hshop.vn/dong-ho-da-nang-victor-vc890c",
     availability: "in-stock",
-    sku: "HS0482V",
     art: "meter",
     specifications: ["True RMS", "DC 1000V / AC 750V", "1999 counts"],
   },
@@ -154,7 +149,6 @@ export const products: Product[] = [
     sourceUrl:
       "https://hshop.vn/bo-dong-co-dc-giam-toc-tt-motor-kem-banh-xe-nhua-65mm",
     availability: "in-stock",
-    sku: "HS0462V",
     art: "robot",
     specifications: ["Tỉ số truyền 1:48", "3~9VDC", "Bánh xe 65mm"],
   },
@@ -168,7 +162,6 @@ export const products: Product[] = [
     sourceUrl:
       "https://hshop.vn/tram-han-di-dong-fnirsi-dws-p2-f245-100w-portable-soldering-station-18650-battery-212-842",
     availability: "in-stock",
-    sku: "HS2514V",
     art: "solder",
     specifications: ["100W", "USB-C PD 20V", "100~450°C"],
   },
@@ -182,7 +175,6 @@ export const products: Product[] = [
     sourceUrl:
       "https://hshop.vn/mach-lora-e5-mini-stm32wle5jc-dev-board-arm-cortex-m4-and-sx126x-embedded-supports-lorawan",
     availability: "in-stock",
-    sku: "HS1429V",
     art: "wifi",
     specifications: ["Wio-E5 / STM32WLE5JC", "868/915MHz", "USB Type-C"],
   },
@@ -196,7 +188,6 @@ export const products: Product[] = [
     sourceUrl:
       "https://hshop.vn/arduino-uno-rev3-chinh-hang-original-made-in-italy",
     availability: "out-of-stock",
-    sku: "HS0056V",
     art: "starter",
     specifications: ["ATmega328P", "5VDC", "14 Digital I/O"],
   },

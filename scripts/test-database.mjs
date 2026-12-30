@@ -120,11 +120,11 @@ async function fixture(client = db) {
     [cat],
   );
   await client.query(
-    "insert into public.products(id,slug,sku,name,category_id,status,is_genuine,data_verified) values($1,$2,$2,'Integration product',$3,'active',null,true)",
+    "insert into public.products(id,slug,name,category_id,status,is_genuine,data_verified) values($1,$2,'Integration product',$3,'active',null,true)",
     [product, `test-${product}`, child],
   );
   await client.query(
-    "insert into public.product_variants(id,product_id,name,sku,price,stock,is_default,specs) values($1,$3,'A',$4,1000,20,true,'{\"signal\":\"A\"}'),($2,$3,'B',$5,2000,10,false,'{\"signal\":\"B\"}')",
+    "insert into public.product_variants(id,product_id,name,mpn,price,stock,is_default,specs) values($1,$3,'A',$4,1000,20,true,'{\"signal\":\"A\"}'),($2,$3,'B',$5,2000,10,false,'{\"signal\":\"B\"}')",
     [v1, v2, product, `TEST-${v1}`, `TEST-${v2}`],
   );
   await client.query(
@@ -270,7 +270,7 @@ try {
     },
   );
   await check(
-    "exact variant SKU search precedes trigram name search",
+    "exact variant MPN search precedes trigram name search",
     async () => {
       await role("anon", null, async () => {
         const r = await query(
@@ -411,14 +411,14 @@ try {
     ],
   });
   await check(
-    "checkout normalizes duplicate lines and snapshots product/SKU atomically",
+    "checkout normalizes duplicate lines and snapshots product without SKU atomically",
     async () => {
       first = await create(body);
       assert.equal(first.total, 27000);
       assert.equal(first.items.length, 1);
       assert.equal(first.items[0].quantity, 2);
       assert.equal(first.items[0].productId, product);
-      assert.equal(first.items[0].sku, `TEST-${v1}`);
+      assert.equal(first.items[0].sku, null);
       assert.equal(
         (
           await query("select stock from public.product_variants where id=$1", [

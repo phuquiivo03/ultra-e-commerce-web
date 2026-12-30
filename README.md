@@ -55,7 +55,7 @@ Thứ tự mới: thông báo → header/tìm kiếm → điều hướng → si
 
 - Thanh thông báo 30px, header desktop 80px, navigation 46–48px, sidebar 250px với hàng 40px; hero desktop khoảng 343px. Container tối đa 1440px, section cách nhau 32–40px.
 - Dùng tiêu đề “Sản phẩm nổi bật” vì dữ liệu không có xếp hạng bán chạy hay ngày nhập hàng. Bỏ số lượng linh kiện, số năm kinh nghiệm, thống kê đánh giá và nhận xét demo khỏi homepage. Thay các cam kết giao hàng/bảo hành chưa có chính sách xác thực bằng tiện ích tìm kiếm, tư vấn và hướng dẫn có thể truy cập.
-- Product card dùng ảnh sản phẩm local được snapshot từ các trang sản phẩm công khai của Hshop.vn, cùng tên/model, giá, SKU, trạng thái tồn kho và thông số đã có trên nguồn. Dữ liệu giữ `sourceUrl` để truy xuất lại trang gốc; giá và tình trạng cần được làm mới trước khi dùng production.
+- Product card dùng ảnh sản phẩm local được snapshot từ các trang sản phẩm công khai của Hshop.vn, cùng tên/model, giá, trạng thái tồn kho và thông số đã có trên nguồn. Dữ liệu giữ `sourceUrl` để truy xuất lại trang gốc; giá và tình trạng cần được làm mới trước khi dùng production.
 - Giữ nguyên cả 7 token màu trong `:root`, logo và Be Vietnam Pro. Không thêm giá trị hex; màu chính dành cho thao tác, nền trung tính và border tạo phân cấp. Chữ tối trên nền primary đáp ứng tương phản tốt hơn chữ trắng ở kích thước nhỏ. Không dùng shadow, blur hoặc thư viện animation.
 - Điều hướng danh mục truy cập được bằng Enter/Tab/Escape; mobile giữ các liên kết điều hướng chính và quyền truy cập tài khoản. Flyout và drawer nhiều cấp được mô tả chi tiết ở phần cuối. Dialog native cung cấp focus containment và đóng bằng Escape. Có skip link, focus outline và reduced-motion.
 - Trang chủ, product card, các bộ sưu tập và bộ lọc là Server Components. Client Components chỉ phụ trách menu và tương tác demo. Client provider nhận nội dung server qua `children`, không biến toàn bộ homepage thành client component.
@@ -90,7 +90,7 @@ Lượt kiểm tra cuối chạy trên bản production với Chrome headless; k
 
 - Ảnh sản phẩm hiện là bản local lấy từ Hshop.vn để tránh phụ thuộc hotlink; cần xác nhận quyền sử dụng và cơ chế đồng bộ trước khi đưa vào vận hành. `next/image` giữ kích thước ổn định cho lưới sản phẩm.
 - Chưa có số lượng tồn kho, biến thể, giá theo số lượng, datasheet, ngày nhập hàng hoặc dữ liệu bán chạy: chỉ hiển thị khi được cung cấp từ nguồn đáng tin cậy.
-- Chưa có API autocomplete/search backend. Không dựng autocomplete giả; tìm kiếm hiện hoạt động trên catalogue tĩnh và đã chuẩn bị trường SKU tùy chọn. Loading/error cho autocomplete cần triển khai cùng API thực; dữ liệu hiện tại không gọi mạng để lấy sản phẩm.
+- Chưa có API autocomplete/search backend. Không dựng autocomplete giả; tìm kiếm hiện hoạt động trên catalogue tĩnh. Loading/error cho autocomplete cần triển khai cùng API thực; dữ liệu hiện tại không gọi mạng để lấy sản phẩm.
 - Chưa có chính sách dịch vụ xác thực, auth, checkout, lưu giỏ hoặc trang chi tiết sản phẩm/danh mục/thương hiệu. Account/support hiện dẫn tới thông tin liên hệ như bản gốc; các liên kết footer chính sách vẫn là placeholder. Cây danh mục con đã được bổ sung theo yêu cầu tiếp theo; xem phần Category flyout bên dưới.
 - Các hướng dẫn kỹ thuật ngắn nằm trực tiếp trong homepage; chưa có CMS/bài viết riêng. Newsletter và nhận xét demo không hiển thị do chưa có dịch vụ đăng ký hoặc dữ liệu đánh giá xác thực; component gốc vẫn được giữ trong repo.
 

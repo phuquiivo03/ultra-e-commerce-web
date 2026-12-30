@@ -102,11 +102,10 @@ try {
   const a = await actor();
   const b = await actor();
   await db.query(
-    "insert into public.products(id,slug,sku,name,status) values($1,$2,$3,$4,'draft')",
+    "insert into public.products(id,slug,name,status) values($1,$2,$3,'draft')",
     [
       fixtureProductId,
       `orders-test-${fixtureProductId}`,
-      `ORDERS-TEST-${fixtureProductId}`,
       "Order history test fixture",
     ],
   );

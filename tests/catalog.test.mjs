@@ -33,10 +33,9 @@ const filters = (selected = {}, extra = {}) => ({
   ...extra,
 });
 
-test("48 deterministic fixtures have unique IDs/SKUs, valid categories and available local images", () => {
+test("48 deterministic fixtures have unique IDs, valid categories and available local images", () => {
   assert.equal(products.length, 48);
   assert.equal(new Set(products.map((product) => product.id)).size, 48);
-  assert.equal(new Set(products.map((product) => product.sku)).size, 48);
   for (const product of products) {
     assert.ok(catalogCategories.some((item) => item.id === product.categoryId));
     assert.ok(Number.isSafeInteger(product.price) && product.price > 0);
@@ -165,7 +164,7 @@ test("search supports Vietnamese without accents and manufacturer specifications
   assert.equal(filterCatalogProducts(products, filters(), "RA4M1").length, 2);
   assert.equal(
     filterCatalogProducts(products, filters(), "MM-DEMO-048").length,
-    1,
+    0,
   );
 });
 

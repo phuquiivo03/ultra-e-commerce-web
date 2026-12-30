@@ -280,7 +280,6 @@ export function StorefrontInteractions({
                   variantId: /^[-a-f0-9]{36}$/i.test(id) ? id : undefined,
                   name: "Sản phẩm không còn khả dụng",
                   brand: "",
-                  sku: id,
                   category: "Mạch & Module",
                   price: 0,
                   image: "",

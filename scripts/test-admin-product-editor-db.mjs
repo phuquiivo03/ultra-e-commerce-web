@@ -7,10 +7,10 @@ import { connectCloud, transactionBody } from "./database/cloud.mjs";
 const migration = "20261209103812_preserve_new_product_variants.sql";
 const db = await connectCloud();
 const actorId = randomUUID();
-const sku = `EDITOR-${randomUUID()}`.toUpperCase();
-const product = { name: "Product editor regression", sku, slug: sku.toLowerCase(), status: "draft" };
-const primary = { name: "Cấu hình mặc định", sku, price: 10000, stock: 7, is_default: true, is_active: true };
-const extra = { ...primary, name: "Extra variant", sku: `${sku}-B`, is_default: false };
+const slug = `editor-${randomUUID()}`;
+const product = { name: "Product editor regression", slug, status: "draft" };
+const primary = { name: "A. Cấu hình mặc định", price: 10000, stock: 7, is_default: true, is_active: true };
+const extra = { ...primary, name: "B. Extra variant", is_default: false };
 const checks = [];
 let productId;
 
@@ -34,7 +34,7 @@ async function save(variants) {
 
 async function variants() {
   return (await db.query(
-    "select id,name,sku,price::int,stock,is_active,is_default from public.product_variants where product_id=$1 order by sku",
+    "select id,name,price::int,stock,is_active,is_default from public.product_variants where product_id=$1 order by name",
     [productId],
   )).rows;
 }
@@ -59,7 +59,7 @@ try {
   assert.deepEqual(await variants(), created);
   checks.push("linking an uploaded image preserves persisted variant state");
 
-  const added = { ...extra, name: "Added later", sku: `${sku}-C` };
+  const added = { ...extra, name: "C. Added later" };
   await save([created[0], added]);
   let current = await variants();
   assert.deepEqual(current.map(({ is_active, is_default }) => [is_active, is_default]), [[true, true], [false, false], [true, false]]);

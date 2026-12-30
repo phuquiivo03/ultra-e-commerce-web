@@ -4,7 +4,7 @@ import { RequestError } from "@/lib/server/security";
 
 const tokenUrl = "https://oauth2.googleapis.com/token";
 const headings = [
-  "Tên sản phẩm", "Danh mục", "Biến thể", "SKU biến thể",
+  "Tên sản phẩm", "Danh mục", "Biến thể",
   "Giá bán (VND)", "Tồn kho", "Trạng thái biến thể",
 ];
 

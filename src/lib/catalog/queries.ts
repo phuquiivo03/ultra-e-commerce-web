@@ -14,7 +14,7 @@ import { priceRanges } from "@/data/catalog/mock-filter-config";
 import { effectiveSpecDefinitions } from "@/lib/spec-definitions";
 import { discountedPrice } from "@/lib/product-discount";
 export const catalogSelect =
-  "id,slug,sku,name,tags,discount_percent,mpn,category_id,specs,short_spec,description,is_genuine,data_verified,catalog_content,selling_unit,package_contents,technical_warnings,created_at,sold_count,datasheet_url,brand:brands!products_brand_id_fkey(id,name),category:categories!products_category_id_fkey(id,slug,name,ui_metadata),variants:product_variants!product_variants_product_id_fkey(id,name,sku,price,compare_at_price,stock,is_default,is_active,min_order_qty,quantity_step,attributes,specs,mpn,catalog_content),images:product_images!product_images_product_id_fkey(id,url,alt_text,variant_id,image_type,sort_order)" as const;
+  "id,slug,name,tags,discount_percent,mpn,category_id,specs,short_spec,description,is_genuine,data_verified,catalog_content,selling_unit,package_contents,technical_warnings,created_at,sold_count,datasheet_url,brand:brands!products_brand_id_fkey(id,name),category:categories!products_category_id_fkey(id,slug,name,ui_metadata),variants:product_variants!product_variants_product_id_fkey(id,name,price,compare_at_price,stock,is_default,is_active,min_order_qty,quantity_step,attributes,specs,mpn,catalog_content),images:product_images!product_images_product_id_fkey(id,url,alt_text,variant_id,image_type,sort_order)" as const;
 function databaseError(error: { message: string } | null) {
   if (error)
     throw new Error("Không thể tải dữ liệu danh mục. Vui lòng thử lại.", {
@@ -119,7 +119,7 @@ export async function searchPublicCatalog(args: SearchArgs) {
   return data as unknown as CatalogResponse;
 }
 
-const cachedCatalogSearch = cachePublicCatalog(searchPublicCatalog, "catalog-search-v1", { inventory: true });
+const cachedCatalogSearch = cachePublicCatalog(searchPublicCatalog, "catalog-search-v2", { inventory: true });
 
 // Homepage shelves only need the ranked first page, not filter definitions.
 export async function loadHomeShelves(
@@ -329,7 +329,7 @@ export const getDetail = cache(
     for (const variantId of Object.keys(detail.variantContent ?? {}))
       detail.variantContent![variantId].compatibleSlugs = applicable(variantId);
     return { product: detail, related, category: cat, categories };
-  }, "catalog-detail-v2", { revalidate: 900, inventory: true }),
+  }, "catalog-detail-v3", { revalidate: 900, inventory: true }),
 );
 export async function resolveVariants(ids: string[]) {
   const client = createPublicSupabase();
@@ -365,7 +365,6 @@ export async function resolveVariants(ids: string[]) {
         variantId: v.id,
         databaseId: v.product_id,
         name: variant ? `${p.name} — ${variant.label}` : p.name,
-        sku: variant?.sku ?? p.sku,
         variantLabel: variant?.label,
         price: variant?.price ?? p.price,
         priceMax: undefined,

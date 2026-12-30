@@ -114,6 +114,7 @@ export function aggregatePicking(orders: DocumentOrder[]): PickingRow[] {
         quantity: 0,
         allocations: [],
       };
+      row.sku ??= item.sku;
       row.quantity += item.quantity;
       const allocation = row.allocations.find((a) => a.code === order.code);
       if (allocation) allocation.quantity += item.quantity;

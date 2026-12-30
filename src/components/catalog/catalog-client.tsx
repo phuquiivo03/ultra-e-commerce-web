@@ -82,7 +82,7 @@ function CatalogSearch({
       <Icon name="search" size={17} />
       <input
         aria-label="Tìm trong danh mục"
-        placeholder="Tìm theo tên, SKU, vi điều khiển…"
+        placeholder="Tìm theo tên, MPN, vi điều khiển…"
         type="search"
         value={draft}
         maxLength={160}

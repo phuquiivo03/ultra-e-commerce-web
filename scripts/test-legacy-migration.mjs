@@ -199,6 +199,7 @@ try {
       assert.equal(Number(historical.price), 1000);
       assert.equal(historical.quantity, 2);
       assert.equal(historical.product_id, product);
+      assert.equal(historical.sku_snapshot, "LEGACY-A");
       assert.equal(
         (
           await client.query(

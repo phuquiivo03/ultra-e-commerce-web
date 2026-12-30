@@ -1164,7 +1164,7 @@ summary:focus-visible {
 .product-card__title-link:hover {
   text-decoration: underline;
 }
-.product-card__sku {
+.product-card__verification {
   margin: 5px 0 0;
   font-size: var(--font-size-small);
 }

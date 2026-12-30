@@ -245,7 +245,6 @@ export function filterCatalogProducts(
       [
         product.name,
         product.slug,
-        product.sku,
         product.brand,
         ...Object.values(product.technicalSpecs).map(specificationText),
       ].join(" "),

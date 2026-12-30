@@ -18,6 +18,7 @@ export function OrderDocuments({
 }) {
   const picking = kind === "picking";
   const rows = picking ? aggregatePicking(orders) : [];
+  const pickingHasSku = rows.some((row) => row.sku);
   return (
     <div className="oms-documents">
       <div className="oms-no-print oms-document-toolbar">
@@ -46,7 +47,7 @@ export function OrderDocuments({
           <table>
             <thead>
               <tr>
-                <th scope="col">SKU</th>
+                {pickingHasSku ? <th scope="col">SKU</th> : null}
                 <th scope="col">Sản phẩm / biến thể</th>
                 <th scope="col">Số lượng</th>
                 <th scope="col">Phân bổ theo đơn</th>
@@ -55,7 +56,7 @@ export function OrderDocuments({
             <tbody>
               {rows.map((r) => (
                 <tr key={r.key}>
-                  <td>{r.sku ?? "Chưa ghi nhận"}</td>
+                  {pickingHasSku ? <td>{r.sku ?? "—"}</td> : null}
                   <td>
                     {r.name}
                     {r.variant ? <small>{r.variant}</small> : null}
@@ -79,91 +80,96 @@ export function OrderDocuments({
           </table>
         </article>
       ) : (
-        orders.map((order) => (
-          <article className="oms-document" key={order.id}>
-            <header>
-              <strong>VOLT Store</strong>
-              <h1>
-                {kind === "packing" ? "Phiếu đóng gói" : "Phiếu đơn hàng"}
-              </h1>
-            </header>
-            <p>
-              <strong>{order.code}</strong>
-              <br />
-              Ngày đặt: {omsDate.format(new Date(order.createdAt))}
-            </p>
-            <p>
-              Người nhận: {order.name}
-              <br />
-              Điện thoại: {order.phone}
-              <br />
-              Địa chỉ: {order.address}
-              <br />
-              Phương thức giao hàng: {order.shippingName ?? "Chưa ghi nhận"}
-            </p>
-            <table>
-              <thead>
-                <tr>
-                  {kind === "packing" ? <th scope="col">Kiểm</th> : null}
-                  <th scope="col">Sản phẩm</th>
-                  <th scope="col">SKU</th>
-                  <th scope="col">Biến thể</th>
-                  <th scope="col">SL</th>
-                  {kind === "order" ? (
-                    <>
-                      <th scope="col">Đơn giá</th>
-                      <th scope="col">Thành tiền</th>
-                    </>
-                  ) : null}
-                </tr>
-              </thead>
-              <tbody>
-                {order.items.map((i) => (
-                  <tr key={i.id}>
-                    {kind === "packing" ? <td>□</td> : null}
-                    <td>{i.name}</td>
-                    <td>{i.sku ?? "Chưa ghi nhận"}</td>
-                    <td>{i.variant ?? "—"}</td>
-                    <td>{i.quantity}</td>
+        orders.map((order) => {
+          const hasSku = order.items.some((item) => item.sku);
+          return (
+            <article className="oms-document" key={order.id}>
+              <header>
+                <strong>VOLT Store</strong>
+                <h1>
+                  {kind === "packing" ? "Phiếu đóng gói" : "Phiếu đơn hàng"}
+                </h1>
+              </header>
+              <p>
+                <strong>{order.code}</strong>
+                <br />
+                Ngày đặt: {omsDate.format(new Date(order.createdAt))}
+              </p>
+              <p>
+                Người nhận: {order.name}
+                <br />
+                Điện thoại: {order.phone}
+                <br />
+                Địa chỉ: {order.address}
+                <br />
+                Phương thức giao hàng: {order.shippingName ?? "Chưa ghi nhận"}
+              </p>
+              <table>
+                <thead>
+                  <tr>
+                    {kind === "packing" ? <th scope="col">Kiểm</th> : null}
+                    <th scope="col">Sản phẩm</th>
+                    {hasSku ? <th scope="col">SKU</th> : null}
+                    <th scope="col">Biến thể</th>
+                    <th scope="col">SL</th>
                     {kind === "order" ? (
                       <>
-                        <td>{currency.format(i.price ?? 0)}</td>
-                        <td>{currency.format((i.price ?? 0) * i.quantity)}</td>
+                        <th scope="col">Đơn giá</th>
+                        <th scope="col">Thành tiền</th>
                       </>
                     ) : null}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-            {order.note ? (
-              <p className="oms-plain-text">
-                Ghi chú của khách hàng: {order.note}
-              </p>
-            ) : null}
-            {kind === "order" ? (
-              <dl>
-                <div>
-                  <dt>Tạm tính</dt>
-                  <dd>{currency.format(order.subtotal ?? 0)}</dd>
-                </div>
-                <div>
-                  <dt>Phí vận chuyển</dt>
-                  <dd>{currency.format(order.shippingFee ?? 0)}</dd>
-                </div>
-                <div>
-                  <dt>Giảm giá</dt>
-                  <dd>{currency.format(order.discount ?? 0)}</dd>
-                </div>
-                <div>
-                  <dt>Tổng đơn hàng</dt>
-                  <dd>
-                    <strong>{currency.format(order.total ?? 0)}</strong>
-                  </dd>
-                </div>
-              </dl>
-            ) : null}
-          </article>
-        ))
+                </thead>
+                <tbody>
+                  {order.items.map((i) => (
+                    <tr key={i.id}>
+                      {kind === "packing" ? <td>□</td> : null}
+                      <td>{i.name}</td>
+                      {hasSku ? <td>{i.sku ?? "—"}</td> : null}
+                      <td>{i.variant ?? "—"}</td>
+                      <td>{i.quantity}</td>
+                      {kind === "order" ? (
+                        <>
+                          <td>{currency.format(i.price ?? 0)}</td>
+                          <td>
+                            {currency.format((i.price ?? 0) * i.quantity)}
+                          </td>
+                        </>
+                      ) : null}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {order.note ? (
+                <p className="oms-plain-text">
+                  Ghi chú của khách hàng: {order.note}
+                </p>
+              ) : null}
+              {kind === "order" ? (
+                <dl>
+                  <div>
+                    <dt>Tạm tính</dt>
+                    <dd>{currency.format(order.subtotal ?? 0)}</dd>
+                  </div>
+                  <div>
+                    <dt>Phí vận chuyển</dt>
+                    <dd>{currency.format(order.shippingFee ?? 0)}</dd>
+                  </div>
+                  <div>
+                    <dt>Giảm giá</dt>
+                    <dd>{currency.format(order.discount ?? 0)}</dd>
+                  </div>
+                  <div>
+                    <dt>Tổng đơn hàng</dt>
+                    <dd>
+                      <strong>{currency.format(order.total ?? 0)}</strong>
+                    </dd>
+                  </div>
+                </dl>
+              ) : null}
+            </article>
+          );
+        })
       )}
     </div>
   );

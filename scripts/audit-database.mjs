@@ -51,7 +51,7 @@ try {
     ).rows;
     report.incompleteHistoricalSnapshots = (
       await client.query(
-        "select id from public.order_items where product_id is null or sku_snapshot is null",
+        "select id from public.order_items where product_id is null",
       )
     ).rows;
     report.counts = (

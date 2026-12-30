@@ -43,10 +43,9 @@ function OrderSummary({ order }: { order: MockOrder }) {
               >
                 {item.name}
               </Link>
-              <small>
-                SKU: {item.sku}
-                {item.variant ? ` · ${item.variant}` : ""}
-              </small>
+              {item.sku || item.variant ? (
+                <small>{[item.sku && `SKU: ${item.sku}`, item.variant].filter(Boolean).join(" · ")}</small>
+              ) : null}
               <small>
                 {item.quantity} × {currency.format(item.unitPrice)}
               </small>

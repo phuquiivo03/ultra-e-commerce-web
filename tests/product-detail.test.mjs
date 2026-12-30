@@ -53,7 +53,6 @@ test("variant changes synchronize identity, media, specs, package, docs, stock a
   const first = variantContent(board, n8),
     second = variantContent(board, n16);
   for (const field of [
-    "sku",
     "mpn",
     "images",
     "keySpecifications",

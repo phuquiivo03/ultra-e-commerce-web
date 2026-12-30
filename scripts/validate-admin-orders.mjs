@@ -201,7 +201,7 @@ try {
     [ids.category, marker],
   );
   await db.query(
-    "insert into public.products(id,slug,sku,name,category_id,status,is_genuine,data_verified) values($1,$2,$2,$3,$4,'active',null,true)",
+    "insert into public.products(id,slug,name,category_id,status,is_genuine,data_verified) values($1,$2,$3,$4,'active',null,true)",
     [
       ids.product,
       marker,
@@ -210,8 +210,8 @@ try {
     ],
   );
   await db.query(
-    "insert into public.product_variants(id,product_id,name,sku,price,stock,is_default) values($1,$2,'Mặc định',$3,1000,10000,true)",
-    [ids.variant, ids.product, marker],
+    "insert into public.product_variants(id,product_id,name,price,stock,is_default) values($1,$2,'Mặc định',1000,10000,true)",
+    [ids.variant, ids.product],
   );
   await db.query(
     "insert into public.shipping_methods(id,code,name,fee,is_active,is_test,regions) values($1,$2,'Giao hàng thử nghiệm',25000,true,true,array['test'])",

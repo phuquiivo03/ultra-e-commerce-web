@@ -27,7 +27,6 @@ export function ProductShelf({
         product.name,
         product.brand,
         product.category,
-        product.sku,
         ...(product.specifications ?? []),
       ].join(" "),
     );

@@ -638,7 +638,6 @@ export function CheckoutPageClient({
                   </div>
                   <div>
                     <strong>{product.name}</strong>
-                    <small>SKU: {product.sku}</small>
                     <small>
                       Số lượng: {quantity} {product.sellingUnit ?? "cái"}
                     </small>

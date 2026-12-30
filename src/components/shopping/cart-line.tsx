@@ -32,7 +32,6 @@ export function CartLine({
       }
       details={
         <>
-          {!product.sku ? <small>SKU: {product.id}</small> : null}
           <small className={unavailable ? "shopping-warning" : "shopping-available"}>
             {unavailable
               ? "Hết hàng · không thể thanh toán"

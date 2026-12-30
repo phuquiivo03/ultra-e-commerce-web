@@ -84,11 +84,6 @@ export function ProductComparisonDialog({
       values: products.map((product) => product.brand),
     },
     {
-      key: "sku",
-      label: "SKU mẫu",
-      values: products.map((product) => product.sku ?? "Chưa có dữ liệu"),
-    },
-    {
       key: "price",
       label: "Giá mẫu",
       values: products.map(
@@ -148,7 +143,7 @@ export function ProductComparisonDialog({
               <tr
                 key={row.key}
                 className={
-                  row.key !== "sku" && new Set(row.values).size > 1
+                  new Set(row.values).size > 1
                     ? "is-different"
                     : undefined
                 }

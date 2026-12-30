@@ -166,7 +166,7 @@ export function OrderDetailView({
                     ) ? (
                       <span>{item.variant_name}</span>
                     ) : null}
-                    <small>SKU: {item.sku_snapshot ?? "Chưa ghi nhận"}</small>
+                    {item.sku_snapshot ? <small>SKU: {item.sku_snapshot}</small> : null}
                     <span>
                       {currency.format(item.price)} × {item.quantity}
                     </span>

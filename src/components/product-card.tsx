@@ -22,7 +22,7 @@ export function ProductCard({
   layout = "grid",
 }: ProductCardProps) {
   const product = inputProduct;
-  const href = product.detailHref ?? `/products?q=${encodeURIComponent(product.sku ?? product.name)}`;
+  const href = product.detailHref ?? `/products?q=${encodeURIComponent(product.name)}`;
   const lowStock =
     product.availability === "in-stock" &&
     product.stock !== undefined &&
@@ -63,10 +63,7 @@ export function ProductCard({
             {product.name}
           </Link>
         </h3>
-        {/* {product.sku ? (
-          <p className="product-card__sku">SKU: {product.sku}</p>
-        ) : null} */}
-        {product.databaseId && !product.dataVerified ? <p className="product-card__sku">Dữ liệu phát triển · chưa xác minh</p> : null}
+        {product.databaseId && !product.dataVerified ? <p className="product-card__verification">Dữ liệu phát triển · chưa xác minh</p> : null}
         {product.specifications?.length ? (
           <p className="product-card__specs">
             {product.specifications.join(" · ")}

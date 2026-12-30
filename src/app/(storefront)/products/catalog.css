@@ -1067,7 +1067,7 @@
     font-weight: var(--font-weight-bold);
     letter-spacing: normal;
   }
-  .catalog-product-grid .product-card__sku {
+  .catalog-product-grid .product-card__verification {
     overflow-wrap: anywhere;
   }
   .catalog-product-grid .catalog-product-actions .product-card__controls {

@@ -36,7 +36,7 @@ Header, announcement bar, menu flyout/drawer và footer tiếp tục đến từ
 
 `src/data/catalog/types.ts` khai báo view model frontend. `CatalogProduct` mở rộng `Product` hiện có với slug, danh mục, nguồn gốc, nhóm so sánh, `technicalSpecs`, variants, ngày tạo và độ phổ biến mẫu. Đây không phải schema database.
 
-`mock-products.ts` tạo 48 bản ghi cố định từ seed khai báo ngoài component. Các seed không dùng random hay ngày hiện tại. Giá, SKU có tiền tố `MM-DEMO`, số lượng, thứ hạng và ngày tạo là dữ liệu minh họa. `originalPrice` chỉ xuất hiện ở một số sản phẩm. Sản phẩm có variants hiển thị khoảng giá của các phiên bản còn hàng.
+`mock-products.ts` tạo 48 bản ghi cố định từ seed khai báo ngoài component. Các seed không dùng random hay ngày hiện tại. Giá, số lượng, thứ hạng và ngày tạo là dữ liệu minh họa. `originalPrice` chỉ xuất hiện ở một số sản phẩm. Sản phẩm có variants hiển thị khoảng giá của các phiên bản còn hàng.
 
 Ảnh được lưu local, dùng `next/image` với `object-fit: contain` và khung tỷ lệ cố định. Chỉ gán ảnh khi khớp model; khi chưa có ảnh thì hiển thị placeholder có nhãn rõ ràng. Nguồn của 29 ảnh bổ sung nằm trong `artifacts/catalog/asset-sources.json`; đây là nguồn ảnh tham chiếu, không phải nguồn giá hoặc tồn kho của fixture.
 
@@ -47,7 +47,7 @@ URL là nguồn state duy nhất cho thao tác duyệt:
 ```
 
 - `category`: danh mục con trực tiếp.
-- `q`: tìm tên, SKU hoặc thông số; hỗ trợ tiếng Việt không dấu.
+- `q`: tìm tên hoặc thông số; hỗ trợ tiếng Việt không dấu.
 - `brand`, `origin`, `price` và các key kỹ thuật: tham số lặp cho nhiều lựa chọn.
 - `stock=1`: chỉ hàng còn tồn.
 - `min`, `max`: khoảng giá tùy chọn.
@@ -57,7 +57,7 @@ URL là nguồn state duy nhất cho thao tác duyệt:
 
 Hàm thuần ở `src/lib/catalog.ts` xử lý lọc OR trong từng nhóm, AND giữa các nhóm, facets, sắp xếp, phân trang và chuẩn hóa URL. Giá của variants được xét theo từng phiên bản còn hàng. Bộ lọc kỹ thuật và list columns được khai báo bằng cấu hình typed, không hardcode sidebar Arduino.
 
-Giỏ và wishlist của PLP nằm trong `StorefrontInteractions demo` riêng tại products layout. Chúng tồn tại khi chuyển giữa các route products, không ghi vào giỏ header hoặc giỏ trang chủ. Thêm lại cùng SKU/phiên bản sẽ cộng số lượng. Các phép thử trình duyệt xác nhận giỏ trang chủ vẫn giữ số lượng riêng khi chuyển vào catalogue.
+Giỏ và wishlist của PLP nằm trong `StorefrontInteractions demo` riêng tại products layout. Chúng tồn tại khi chuyển giữa các route products, không ghi vào giỏ header hoặc giỏ trang chủ. Thêm lại cùng sản phẩm và phiên bản sẽ cộng số lượng. Các phép thử trình duyệt xác nhận giỏ trang chủ vẫn giữ số lượng riêng khi chuyển vào catalogue.
 
 ## File mới và file điều chỉnh
 
@@ -117,7 +117,7 @@ npm run test:catalog:responsive
 
 ## Giới hạn và điểm tích hợp sau này
 
-- Catalogue PLP là demo; giá, SKU, tồn kho và độ phổ biến không phải dữ liệu kinh doanh. Giao diện đã ghi rõ điều này.
+- Catalogue PLP là demo; giá, tồn kho và độ phổ biến không phải dữ liệu kinh doanh. Giao diện đã ghi rõ điều này.
 - Giỏ, wishlist và lựa chọn so sánh không lưu sau reload; bộ lọc/sắp xếp/trang/view được khôi phục từ URL. So sánh giới hạn trong danh mục đang duyệt và nhóm kỹ thuật tương thích.
 - Những sản phẩm chưa có ảnh khớp model dùng placeholder có chủ đích.
 - Chưa có trang chi tiết sản phẩm riêng; tiếp tục dùng hộp xem nhanh hiện có.

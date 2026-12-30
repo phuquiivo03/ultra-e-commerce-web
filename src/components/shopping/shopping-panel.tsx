@@ -101,7 +101,6 @@ export function ShoppingPanel({
         <div className="shopping-panel-content">
           {product ? (
             <>
-              <p>SKU: {product.sku}</p>
               <ProductPrice product={product} />
               <p>{product.specifications?.join(" · ")}</p>
               <Link

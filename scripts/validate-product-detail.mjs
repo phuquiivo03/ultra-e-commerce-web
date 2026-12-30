@@ -113,12 +113,12 @@ try {
     "A: variants synchronize identity, price, stock, diagrams, documents, contents, accessories and cart",
     async () => {
       await open("board");
-      assert.match(await page.getByTestId("product-sku").textContent(), /N8/);
-      const first = await page.getByTestId("product-sku").textContent();
+      assert.match(await page.getByTestId("product-mpn").textContent(), /N8/);
+      const first = await page.getByTestId("product-mpn").textContent();
       await quantity().fill("10");
       await page.getByRole("radio", { name: "N16R8", exact: false }).check();
       assert.notEqual(
-        await page.getByTestId("product-sku").textContent(),
+        await page.getByTestId("product-mpn").textContent(),
         first,
       );
       assert.match(await page.getByTestId("unit-price").textContent(), /239/);

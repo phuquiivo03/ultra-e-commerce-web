@@ -56,7 +56,6 @@ function cardProduct(product: ProductDetail): Product {
     sourceUrl: product.sourceUrl,
     availability: product.availability,
     specifications: product.specifications,
-    sku: product.sku,
     stock: product.stock,
     art: product.art,
     detailHref: product.detailHref,

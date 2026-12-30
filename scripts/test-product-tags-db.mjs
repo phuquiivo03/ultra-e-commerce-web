@@ -6,8 +6,8 @@ import { connectCloud, transactionBody } from "./database/cloud.mjs";
 const db = await connectCloud();
 const migration = "20261212084712_product_tags.sql";
 const actorId = randomUUID();
-const sku = `TAGS-${randomUUID()}`.toUpperCase();
-const product = { name: "Product badge regression", sku, slug: sku.toLowerCase(), status: "draft" };
+const slug = `tags-${randomUUID()}`;
+const product = { name: "Product badge regression", slug, status: "draft" };
 let productId;
 
 async function save(patch = {}, expected = null, id = productId, variants = []) {

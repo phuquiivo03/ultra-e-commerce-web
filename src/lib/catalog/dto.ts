@@ -17,7 +17,6 @@ export type CatalogRow = Pick<
   Row<"products">,
   | "id"
   | "slug"
-  | "sku"
   | "name"
   | "tags"
   | "discount_percent"
@@ -45,7 +44,6 @@ export type CatalogRow = Pick<
     Row<"product_variants">,
     | "id"
     | "name"
-    | "sku"
     | "price"
     | "compare_at_price"
     | "stock"
@@ -123,7 +121,6 @@ export function catalogDto(row: CatalogRow): CatalogProduct {
     price: discountedPrice(v.price, discountPercent),
     originalPrice: discountPercent > 0 ? v.price : (v.compare_at_price ?? undefined),
     stock: v.stock,
-    sku: v.sku,
     mpn: v.mpn ?? undefined,
     minimumQuantity: v.min_order_qty,
     quantityStep: v.quantity_step,
@@ -142,7 +139,6 @@ export function catalogDto(row: CatalogRow): CatalogProduct {
     variantId: current?.id,
     dataVerified: row.data_verified,
     slug: row.slug,
-    sku: row.sku,
     mpn: row.mpn ?? undefined,
     name: row.name,
     tags: row.tags ?? [],
@@ -264,7 +260,6 @@ export function detailDto(row: CatalogRow, extra: DetailExtras): ProductDetail {
       return [
         v.id,
         {
-          sku: v.sku,
           mpn: v.mpn ?? undefined,
           minimumQuantity: v.min_order_qty,
           quantityStep: v.quantity_step,
@@ -304,7 +299,6 @@ export function detailDto(row: CatalogRow, extra: DetailExtras): ProductDetail {
   return {
     ...richFields,
     ...card,
-    sku: row.sku,
     demo: !row.data_verified,
     description: row.description?.split(/\n\n+/) ?? [],
     descriptionHtml: typeof content.descriptionHtml === "string" ? content.descriptionHtml : undefined,

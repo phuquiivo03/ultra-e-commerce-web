@@ -16,9 +16,9 @@ export type CheckoutSession = {
   id: string;
 };
 export type OrderLine = {
+  sku?: string;
   productId: string;
   name: string;
-  sku: string;
   variant?: string;
   image: string;
   href?: string;
@@ -236,7 +236,6 @@ export function createOrderSnapshot(
     items: session.items.map(({ product, quantity }) => ({
       productId: product.id,
       name: product.name,
-      sku: product.sku ?? product.id,
       variant: product.variantLabel,
       image: product.image,
       href: product.detailHref,

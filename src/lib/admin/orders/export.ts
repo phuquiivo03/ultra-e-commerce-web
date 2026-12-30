@@ -80,10 +80,11 @@ export function exportSheets(data: ExportData) {
     "Ngày giao hàng",
   ];
   const orders: Row[] = [header(orderHeaders)];
+  const hasSku = data.orders.some((order) => order.items.some((item) => item.sku));
   const items: Row[] = [
     header([
       "Mã đơn hàng",
-      "SKU",
+      ...(hasSku ? ["SKU"] : []),
       "Tên sản phẩm",
       "Biến thể",
       "Số lượng",
@@ -114,7 +115,7 @@ export function exportSheets(data: ExportData) {
     for (const i of o.items)
       items.push([
         textCell(o.code),
-        textCell(i.sku),
+        ...(hasSku ? [textCell(i.sku)] : []),
         textCell(i.name),
         textCell(i.variant),
         numberCell(i.quantity),
@@ -132,7 +133,7 @@ export function exportSheets(data: ExportData) {
     {
       sheet: "Chi tiết sản phẩm",
       data: items,
-      columns: [24, 24, 45, 30, 15, 20, 20].map((width) => ({ width })),
+      columns: [24, ...(hasSku ? [24] : []), 45, 30, 15, 20, 20].map((width) => ({ width })),
       stickyRowsCount: 1,
     },
   ];

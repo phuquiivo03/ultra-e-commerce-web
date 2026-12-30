@@ -19,7 +19,6 @@ export type ProductDocument = {
   source: string;
 };
 export type ProductContent = PurchaseRules & {
-  sku: string;
   mpn?: string;
   images: ProductImage[];
   keySpecifications: Specification[];

@@ -118,7 +118,7 @@ export function HeaderSearch() {
         autoComplete="off"
         maxLength={160}
         ref={input}
-        placeholder="Tìm linh kiện, mã IC, SKU..."
+        placeholder="Tìm linh kiện, mã IC, MPN..."
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);

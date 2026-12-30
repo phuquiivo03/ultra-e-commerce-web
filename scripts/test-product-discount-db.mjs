@@ -12,12 +12,12 @@ const actorId = randomUUID();
 const roleId = randomUUID();
 const categoryId = randomUUID();
 const shippingId = randomUUID();
-const sku = `DISCOUNT-${randomUUID()}`.toUpperCase();
-const product = { name: "Product discount regression", sku, slug: sku.toLowerCase(), category_id: categoryId };
+const slug = `discount-${randomUUID()}`;
+const product = { name: "Product discount regression", slug, category_id: categoryId };
 let productId;
 let variants = [
-  { name: "Default", sku, price: 200002, stock: 1000, is_default: true, is_active: true, tiers: [{ min_qty: 10, price: 180002 }] },
-  { name: "Extra", sku: `${sku}-B`, price: 100002, stock: 1000, is_default: false, is_active: true },
+  { name: "Default", price: 200002, stock: 1000, is_default: true, is_active: true, tiers: [{ min_qty: 10, price: 180002 }] },
+  { name: "Extra", price: 100002, stock: 1000, is_default: false, is_active: true },
 ];
 
 async function asRole(role, actor, fn) {
@@ -73,12 +73,12 @@ try {
   await db.query("insert into public.role_permissions(role_id,permission_id) select $1,id from public.permissions where name in ('products.create','products.update','products.pricing.manage','inventory.manage')", [roleId]);
   await db.query("insert into public.user_roles(user_id,role_id) values($1,$2)", [actorId, roleId]);
   await db.query("insert into public.categories(id,slug,name,is_active) values($1,$2,$2,true)", [categoryId, product.slug]);
-  await db.query("insert into public.shipping_methods(id,code,name,fee,is_active,is_test,regions) values($1,$2,'Test shipping',25000,true,true,array['test'])", [shippingId, sku]);
+  await db.query("insert into public.shipping_methods(id,code,name,fee,is_active,is_test,regions) values($1,$2,'Test shipping',25000,true,true,array['test'])", [shippingId, slug]);
 
   productId = await save({ discount_percent: 25 });
   assert.deepEqual(await saved(), { discount_percent: 25, price_from: 75002, price_to: 150002 });
-  const rows = (await db.query("select id,sku from public.product_variants where product_id=$1", [productId])).rows;
-  variants = variants.map((v) => ({ ...v, id: rows.find((row) => row.sku === v.sku).id }));
+  const rows = (await db.query("select id,name from public.product_variants where product_id=$1", [productId])).rows;
+  variants = variants.map((v) => ({ ...v, id: rows.find((row) => row.name === v.name).id }));
   await save();
   assert.equal((await saved()).discount_percent, 25);
   await assert.rejects(() => save({ discount_percent: 10 }, "2000-01-01T00:00:00Z"), /PRODUCT_CONFLICT/);
@@ -94,7 +94,7 @@ try {
   await db.query("delete from public.role_permissions where role_id=$1 and permission_id=(select id from public.permissions where name='products.pricing.manage')", [roleId]);
   await save({ discount_percent: 25 });
   await assert.rejects(() => save({ discount_percent: 30 }), /FORBIDDEN_PRICING/);
-  await assert.rejects(() => save({ ...product, sku: `${sku}-COPY`, slug: `${product.slug}-copy`, discount_percent: 30 }, null, null), /FORBIDDEN_PRICING/);
+  await assert.rejects(() => save({ ...product, slug: `${product.slug}-copy`, discount_percent: 30 }, null, null), /FORBIDDEN_PRICING/);
   await db.query("rollback to savepoint discount_permission");
   variants = originalVariants;
   assert.equal((await saved()).discount_percent, 25);
@@ -106,19 +106,20 @@ try {
   assert.equal((await search({ minPrice: 100002, maxPrice: 100002 })).total, 0);
   assert.equal(result.facets.price["under-100k"], 1);
   const otherProduct = randomUUID();
-  await db.query("insert into public.products(id,name,sku,slug,category_id,status) values($1,'Other',$2,$3,$4,'draft')", [otherProduct, `${sku}-OTHER`, `${product.slug}-other`, categoryId]);
-  await db.query("insert into public.product_variants(product_id,name,sku,price,stock,is_default) values($1,'Default',$2,80000,10,true)", [otherProduct, `${sku}-OTHER`]);
+  await db.query("insert into public.products(id,name,slug,category_id,status) values($1,'Other',$2,$3,'draft')", [otherProduct, `${product.slug}-other`, categoryId]);
+  await db.query("insert into public.product_variants(product_id,name,price,stock,is_default) values($1,'Default',80000,10,true)", [otherProduct]);
   await db.query("update public.products set status='active' where id=$1", [otherProduct]);
   assert.deepEqual((await search({}, "price_asc")).ids, [productId, otherProduct]);
   assert.deepEqual((await search({}, "price_desc")).ids, [otherProduct, productId]);
   console.log("PASS catalog price filters, facets and sorting use discounted variant prices");
 
   await assert.rejects(() => checkout(1, 225002), /PRICE_CHANGED/);
-  await assert.rejects(() => checkout(1, 175002, { coupon: "MACHMO10" }), /FEATURE_NOT_ENABLED/);
+  await assert.rejects(() => checkout(1, 175002, { coupon: "MACHMO10" }), /VOUCHER_LOGIN_REQUIRED/);
   const first = await checkout(1, 175002);
   assert.equal(first.subtotal, 150002);
   assert.equal(first.discount, 0);
   assert.equal(first.items[0].unitPrice, 150002);
+  assert.equal(first.items[0].sku, null);
   const bulk = await checkout(10, 1375020);
   assert.equal(bulk.subtotal, 1350020);
   assert.equal(bulk.items[0].unitPrice, 135002);
@@ -154,11 +155,11 @@ try {
       exists(select from public.categories where id=$3) category,
       exists(select from public.orders where shipping_method_id=$4) orders,
       exists(select from public.shipping_methods where id=$4) shipping,
-      exists(select from public.products where sku in ($5,$5 || '-COPY',$5 || '-OTHER')) products`,
-    [actorId, roleId, categoryId, shippingId, sku],
+      exists(select from public.products where slug in ($5,$5 || '-copy',$5 || '-other')) products`,
+    [actorId, roleId, categoryId, shippingId, slug],
   )).rows[0];
   assert.ok(Object.values(remaining).every((exists) => !exists), "A staging fixture remained after rollback");
-  console.log(initial.discount_column ? "PASS staging fixtures rolled back." : "PASS staging fixtures and rehearsed migration rolled back.");
+  console.log(initial.discount_column ? "PASS database fixtures rolled back." : "PASS database fixtures and rehearsed migration rolled back.");
 } finally {
   await db.end();
 }

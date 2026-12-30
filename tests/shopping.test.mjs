@@ -26,7 +26,7 @@ test("persistence stores references and selections, rejects corrupt and duplicat
     "selected",
   ]);
   assert.equal(shopping.restoreCart(raw)[0].selected, false);
-  assert.equal(shopping.restoreCart(raw)[0].product.sku, line().product.sku);
+  assert.equal(shopping.restoreCart(raw)[0].product.id, line().product.id);
   for (const invalid of [
     null,
     "{",

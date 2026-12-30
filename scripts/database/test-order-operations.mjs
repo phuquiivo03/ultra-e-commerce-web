@@ -158,8 +158,8 @@ export async function runP1Checks(h) {
       assert.equal(c.checked_quantity, 1);
       assert.equal(c.version, 1);
       await query(
-        "update public.product_variants set name='Tên mới',sku=$2 where id=$1",
-        [ids.variant, `NEW-${ids.variant}`],
+        "update public.product_variants set name='Tên mới' where id=$1",
+        [ids.variant],
       );
       assert.notEqual(
         (

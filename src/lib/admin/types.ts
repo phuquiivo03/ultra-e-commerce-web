@@ -4,7 +4,6 @@ export type AdminStatus = "active" | "draft" | "hidden";
 export type AdminVariant = {
   id?: string;
   name: string;
-  sku: string;
   mpn: string;
   price: number;
   compare_at_price: number | null;
@@ -25,7 +24,6 @@ export type AdminProduct = {
   discount_percent: number;
   name: string;
   tags: string[];
-  sku: string;
   mpn: string | null;
   slug: string;
   category_id: string | null;
@@ -79,7 +77,6 @@ export type AdminReferenceData = {
 
 export const defaultVariant = (): AdminVariant => ({
   name: "Cấu hình mặc định",
-  sku: "",
   mpn: "",
   price: 0,
   compare_at_price: null,
@@ -100,16 +97,6 @@ export function normalizeDefaultVariant(variants: AdminVariant[]): AdminVariant[
   return variants
     .map((variant, index) => ({ ...variant, is_default: index === defaultIndex }))
     .sort((left, right) => Number(right.is_default) - Number(left.is_default));
-}
-
-export function syncPrimaryVariantSku(
-  variants: AdminVariant[],
-  previousProductSku: string,
-  nextProductSku: string,
-): AdminVariant[] {
-  const primary = variants[0];
-  if (!primary || (primary.sku.trim() && primary.sku !== previousProductSku)) return variants;
-  return variants.map((variant, index) => index === 0 ? { ...variant, sku: nextProductSku } : variant);
 }
 
 export function slugify(value: string) {
@@ -135,7 +122,6 @@ export function productFromRow(row: any): AdminProduct {
     discount_percent: Number(row.discount_percent ?? 0),
     name: row.name,
     tags: Array.isArray(row.tags) ? row.tags : [],
-    sku: row.sku,
     mpn: row.mpn ?? null,
     slug: row.slug,
     category_id: row.category_id ?? null,
@@ -170,7 +156,6 @@ export function productFromRow(row: any): AdminProduct {
     variants: variants.map((variant: any) => ({
       id: variant.id,
       name: variant.name,
-      sku: variant.sku,
       mpn: variant.mpn ?? "",
       price: Number(variant.price ?? 0),
       compare_at_price: variant.compare_at_price == null ? null : Number(variant.compare_at_price),

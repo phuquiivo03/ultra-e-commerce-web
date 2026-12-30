@@ -55,7 +55,6 @@ export function ProductVariantDialog({
           />
           <div>
             <h3>{product.name}</h3>
-            <p>SKU: {variant ? current.sku : "Chọn phiên bản"}</p>
             <ProductPrice product={current} quantity={Number(quantity)} />
             <p>
               {variant

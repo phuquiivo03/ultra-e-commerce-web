@@ -89,8 +89,8 @@ try {
   productId = randomUUID();
   await db.query("begin");
   try {
-    await db.query("insert into public.products(id,slug,sku,name,category_id,status,is_genuine,data_verified) values($1,$2,$3,'Temporary RBAC HTTP product',$4,'draft',null,true)", [productId, `rbac-http-${productId}`, `RBAC-${productId}`, category]);
-    await db.query("insert into public.product_variants(product_id,name,sku,price,stock,is_default) values($1,'RBAC HTTP variant',$2,1000,7,true)", [productId, `RBAC-V-${productId}`]);
+    await db.query("insert into public.products(id,slug,name,category_id,status,is_genuine,data_verified) values($1,$2,'Temporary RBAC HTTP product',$3,'draft',null,true)", [productId, `rbac-http-${productId}`, category]);
+    await db.query("insert into public.product_variants(product_id,name,price,stock,is_default) values($1,'RBAC HTTP variant',1000,7,true)", [productId]);
     await db.query("commit");
   } catch (error) { await db.query("rollback"); throw error; }
 
