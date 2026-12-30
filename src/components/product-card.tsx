@@ -63,9 +63,9 @@ export function ProductCard({
             {product.name}
           </Link>
         </h3>
-        {product.sku ? (
+        {/* {product.sku ? (
           <p className="product-card__sku">SKU: {product.sku}</p>
-        ) : null}
+        ) : null} */}
         {product.databaseId && !product.dataVerified ? <p className="product-card__sku">Dữ liệu phát triển · chưa xác minh</p> : null}
         {product.specifications?.length ? (
           <p className="product-card__specs">
