@@ -76,12 +76,16 @@ export function availableOption(
     ) ?? false
   );
 }
-export function sectionLinks(product: ProductDetail, content: ProductContent, hasDescription = product.description.length > 0) {
+export function sectionLinks(
+  product: ProductDetail,
+  content: ProductContent,
+  hasDescription = product.description.length > 0,
+) {
   return [
     ...(hasDescription ||
-    content.packageContents.length ||
-    content.specificationGroups.some((group) => group.rows.length) ||
-    content.warnings?.length
+      content.packageContents.length ||
+      content.specificationGroups.some((group) => group.rows.length) ||
+      content.warnings?.length
       ? [{ id: "gioi-thieu", label: "Tổng quan" }]
       : []),
     { id: "huong-dan-mua-hang", label: "Hướng dẫn mua hàng" },
@@ -95,6 +99,8 @@ export function sectionLinks(product: ProductDetail, content: ProductContent, ha
       ? [{ id: "huong-dan", label: "Hướng dẫn" }]
       : []),
     // { id: "danh-gia", label: "Đánh giá" },
-    ...(product.questions?.length ? [{ id: "hoi-dap", label: "Hỏi đáp" }] : []),
+    ...(product.questions?.some((question) => question.answer)
+      ? [{ id: "hoi-dap", label: "Hỏi đáp" }]
+      : []),
   ];
 }

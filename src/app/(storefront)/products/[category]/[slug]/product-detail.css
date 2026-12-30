@@ -506,9 +506,6 @@
   font-size: var(--font-size-small);
 }
 .pdp-section-nav {
-  position: sticky;
-  top: 0;
-  z-index: 15;
   display: flex;
   gap: 25px;
   overflow-x: auto;
@@ -531,6 +528,9 @@
   font-weight: var(--font-weight-semibold);
   white-space: nowrap;
   letter-spacing: normal;
+}
+.pdp-section-nav button:focus-visible {
+  outline-offset: -2px;
 }
 .pdp-section-nav button[aria-selected="true"] {
   border-color: var(--primary);

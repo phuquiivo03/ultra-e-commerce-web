@@ -83,7 +83,9 @@ export function ProductDetailExperience({
   const price = unitPrice(current, Number(quantity));
   const sections = sectionLinks(product, content, Boolean(description));
   const [selectedSection, setSelectedSection] = useState(sections[0].id);
-  const activeSection = sections.find(({ id }) => id === selectedSection)?.id ?? sections[0].id;
+  const activeSection = sections.some(({ id }) => id === selectedSection)
+    ? selectedSection
+    : sections[0].id;
   const hasSpecifications = content.specificationGroups.some((group) => group.rows.length);
   function panelProps(id: string) {
     return {
@@ -570,94 +572,103 @@ export function ProductDetailExperience({
             <ProductBuyingGuide />
           </div>
           {content.diagrams?.length ? (
-            <section
-              className="pdp-section"
-              {...panelProps("so-do")}
-            >
-              <h2 id="so-do">Sơ đồ chân và kết nối</h2>
-              <p className="pdp-muted">
-                Sơ đồ minh họa theo tín hiệu. Phóng lớn để đọc; xác nhận
-                datasheet và nhãn chân thực tế trước khi đấu nối.
-              </p>
-              <TechnicalDiagrams diagrams={content.diagrams} />
-            </section>
+            <div {...panelProps("so-do")}>
+              <section
+                className="pdp-section"
+                id="so-do"
+                aria-labelledby="diagrams-title"
+              >
+                <h2 id="diagrams-title">Sơ đồ chân và kết nối</h2>
+                <p className="pdp-muted">
+                  Sơ đồ minh họa theo tín hiệu. Phóng lớn để đọc; xác nhận
+                  datasheet và nhãn chân thực tế trước khi đấu nối.
+                </p>
+                <TechnicalDiagrams diagrams={content.diagrams} />
+              </section>
+            </div>
           ) : null}
           {content.documents?.length ? (
-            <section
-              className="pdp-section"
-              {...panelProps("tai-lieu")}
-            >
-              <h2 id="tai-lieu">Tài liệu và tài nguyên</h2>
-              <div className="pdp-resources">
-                {content.documents.map((document) => (
-                  <article key={document.title}>
-                    <span className="pdp-filetype">{document.format}</span>
-                    <div>
-                      <h3>{document.title}</h3>
-                      <p>{document.description}</p>
-                      <small>
-                        {document.source}
-                        {document.revision ? ` · ${document.revision}` : ""}
-                      </small>
-                    </div>
-                    <div className="pdp-resource-actions">
-                      {document.href ? (
-                        <>
-                          <a
-                            href={document.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            Xem <Icon name="arrow-up-right" size={13} />
-                          </a>
-                          {document.download ? (
-                            <a href={document.href} download>
-                              Tải xuống
+            <div {...panelProps("tai-lieu")}>
+              <section
+                className="pdp-section"
+                id="tai-lieu"
+                aria-labelledby="documents-title"
+              >
+                <h2 id="documents-title">Tài liệu và tài nguyên</h2>
+                <div className="pdp-resources">
+                  {content.documents.map((document) => (
+                    <article key={document.title}>
+                      <span className="pdp-filetype">{document.format}</span>
+                      <div>
+                        <h3>{document.title}</h3>
+                        <p>{document.description}</p>
+                        <small>
+                          {document.source}
+                          {document.revision ? ` · ${document.revision}` : ""}
+                        </small>
+                      </div>
+                      <div className="pdp-resource-actions">
+                        {document.href ? (
+                          <>
+                            <a
+                              href={document.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Xem <Icon name="arrow-up-right" size={13} />
                             </a>
-                          ) : (
-                            <small>Liên kết ngoài</small>
-                          )}
-                        </>
-                      ) : (
-                        <span aria-disabled="true">Chưa có tệp</span>
-                      )}
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </section>
+                            {document.download ? (
+                              <a href={document.href} download>
+                                Tải xuống
+                              </a>
+                            ) : (
+                              <small>Liên kết ngoài</small>
+                            )}
+                          </>
+                        ) : (
+                          <span aria-disabled="true">Chưa có tệp</span>
+                        )}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            </div>
           ) : null}
           {product.tutorials?.length ? (
-            <section
-              className="pdp-section"
-              {...panelProps("huong-dan")}
-            >
-              <h2 id="huong-dan">Hướng dẫn sử dụng</h2>
-              {product.tutorials.map((tutorial) => (
-                <article className="pdp-tutorial" key={tutorial.title}>
-                  <h3>{tutorial.title}</h3>
-                  <p className="pdp-muted">{tutorial.description}</p>
-                  <ol>
-                    {tutorial.steps.map((step) => (
-                      <li key={step}>{step}</li>
-                    ))}
-                  </ol>
-                  {tutorial.code ? (
-                    <div className="pdp-code">
-                      <div>
-                        <span>{tutorial.language}</span>
-                        <CopyButton text={tutorial.code} label="Chép mã" />
+            <div {...panelProps("huong-dan")}>
+              <section
+                className="pdp-section"
+                id="huong-dan"
+                aria-labelledby="tutorials-title"
+              >
+                <h2 id="tutorials-title">Hướng dẫn sử dụng</h2>
+                {product.tutorials.map((tutorial) => (
+                  <article className="pdp-tutorial" key={tutorial.title}>
+                    <h3>{tutorial.title}</h3>
+                    <p className="pdp-muted">{tutorial.description}</p>
+                    <ol>
+                      {tutorial.steps.map((step) => (
+                        <li key={step}>{step}</li>
+                      ))}
+                    </ol>
+                    {tutorial.code ? (
+                      <div className="pdp-code">
+                        <div>
+                          <span>{tutorial.language}</span>
+                          <CopyButton text={tutorial.code} label="Chép mã" />
+                        </div>
+                        <pre>
+                          <code>{tutorial.code}</code>
+                        </pre>
                       </div>
-                      <pre>
-                        <code>{tutorial.code}</code>
-                      </pre>
-                    </div>
-                  ) : null}
-                </article>
-              ))}
-            </section>
+                    ) : null}
+                  </article>
+                ))}
+              </section>
+            </div>
           ) : null}
-          {product.questions?.length ? (
+          {sections.some(({ id }) => id === "hoi-dap") ? (
             <div {...panelProps("hoi-dap")}>{afterTechnical}</div>
           ) : null}
         </div>

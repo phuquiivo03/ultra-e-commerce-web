@@ -136,12 +136,14 @@ test("bundle addition is atomic and quantities aggregate by variant with shared 
   assert.deepEqual(failed.cart, a.cart);
   assert.notEqual(a.cart, b.cart);
 });
-test("section navigation reflects only available technical data", () => {
+test("section navigation always includes the buying guide and only available technical tabs", () => {
   const sections = (product, variant) =>
     sectionLinks(product, variantContent(product, variant)).map(
       (section) => section.id,
     );
   const simple = sections(resistor, resistor.variants[0]);
+  assert.ok(simple.includes("huong-dan-mua-hang"));
+  assert.ok(!simple.includes("thong-so"));
   assert.ok(
     !simple.includes("so-do") &&
       !simple.includes("huong-dan") &&

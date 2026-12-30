@@ -42,6 +42,10 @@ const context = await browser.newContext({
   viewport: { width: 1440, height: 1000 },
   reducedMotion: "reduce",
 });
+function dismissWelcome() {
+  sessionStorage.setItem("volt.grand-opening.dismissed.v1", "1");
+}
+await context.addInitScript(dismissWelcome);
 const page = await context.newPage();
 page.on("pageerror", (error) => errors.push(error.message));
 page.on("request", (request) => {
@@ -198,24 +202,28 @@ try {
     },
   );
   await run(
-    "C: section anchors, active navigation, enlarged diagrams, keyboard zoom and restored focus",
+    "C: product tabs, enlarged diagrams, keyboard zoom and restored focus",
     async () => {
       await open("board");
-      await page
-        .getByRole("navigation", { name: "Nội dung sản phẩm" })
-        .getByRole("link", { name: "Thông số kỹ thuật", exact: true })
-        .click();
-      await page.waitForFunction(
-        () =>
-          document
-            .querySelector('.pdp-section-nav [href="#thong-so"]')
-            ?.getAttribute("aria-current") === "location",
-      );
-      assert.ok(
-        await page
-          .locator("#thong-so")
-          .evaluate((element) => element.getBoundingClientRect().top >= 50),
-      );
+      const tabs = page.getByRole("tablist", { name: "Nội dung sản phẩm" });
+      const overview = tabs.getByRole("tab", { name: "Tổng quan" });
+      const guide = tabs.getByRole("tab", { name: "Hướng dẫn mua hàng" });
+      const diagrams = tabs.getByRole("tab", { name: "Sơ đồ kết nối" });
+      assert.equal(await tabs.getByRole("tab", { name: "Thông số kỹ thuật" }).count(), 0);
+      assert.equal(await overview.getAttribute("aria-selected"), "true");
+      await guide.scrollIntoViewIfNeeded();
+      const scrollY = await page.evaluate(() => window.scrollY);
+      const url = page.url();
+      await guide.click();
+      assert.equal(await guide.getAttribute("aria-selected"), "true");
+      assert.equal(await page.evaluate(() => window.scrollY), scrollY);
+      assert.equal(page.url(), url);
+      assert.equal(await page.getByRole("tabpanel").count(), 1);
+      assert.equal(await page.getByRole("tabpanel").getByRole("link").count(), 3);
+      assert.ok(await page.getByRole("heading", { name: "LƯU Ý KHI ĐẶT HÀNG" }).isVisible());
+      assert.equal(await page.locator("#thong-so").isVisible(), false);
+      await guide.press("ArrowRight");
+      assert.equal(await diagrams.getAttribute("aria-selected"), "true");
       const trigger = page.locator("#so-do button").first();
       await trigger.click();
       const viewer = page.getByRole("dialog", { name: "Xem ảnh sản phẩm" });
@@ -248,12 +256,8 @@ try {
         document.querySelector(".pdp-viewer")?.textContent.includes("2 / 2"),
       );
       await page.keyboard.press("Escape");
-      await open(scenarios.board + "#tai-lieu");
-      assert.ok(
-        await page
-          .locator("#tai-lieu")
-          .evaluate((element) => element.getBoundingClientRect().top >= 45),
-      );
+      await tabs.getByRole("tab", { name: "Tài liệu" }).click();
+      assert.ok(await page.getByRole("tabpanel", { name: "Tài liệu" }).isVisible());
     },
   );
   await run(
@@ -420,6 +424,7 @@ try {
             path: resolve(directory, `sticky-${width}.png`),
           });
           await audit(`Sticky purchase bar ${width}`);
+          await page.getByRole("tab", { name: "Sơ đồ kết nối" }).click();
           await page.locator("#so-do button").first().click();
           const viewer = page.getByRole("dialog", { name: "Xem ảnh sản phẩm" });
           await viewer.waitFor();
@@ -450,6 +455,7 @@ try {
         hasTouch: true,
         reducedMotion: "reduce",
       });
+      await mobileContext.addInitScript(dismissWelcome);
       const mobile = await mobileContext.newPage();
       mobile.on("pageerror", (error) => errors.push(error.message));
       await mobile.goto(base + scenarios.board, { waitUntil: "networkidle" });
