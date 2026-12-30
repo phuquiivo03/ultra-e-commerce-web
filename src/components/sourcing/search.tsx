@@ -167,13 +167,9 @@ export function HeaderSearch() {
                   </li>
                 ))}
               </ul>
-              <Link
-                className="search-view-all"
-                href={`/products?q=${encodeURIComponent(normalized)}`}
-                onClick={() => setOpen(false)}
-              >
+              <button className="search-view-all" type="submit">
                 Xem tất cả kết quả <Icon name="arrow-right" size={14} />
-              </Link>
+              </button>
             </>
           ) : (
             <div onClick={() => setOpen(false)}>

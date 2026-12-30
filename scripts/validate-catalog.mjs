@@ -670,7 +670,7 @@ try {
   await run("Shared header search reaches the new catalogue", async () => {
     await openPage(page);
     await page.locator("#site-search").fill("RA4M1");
-    await page.locator(".search-form button").click();
+    await page.getByRole("button", { name: "Tìm kiếm", exact: true }).click();
     await page.waitForURL(/\/products\?q=RA4M1/);
     await total(page, 2);
 

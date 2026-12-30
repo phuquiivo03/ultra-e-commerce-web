@@ -266,7 +266,7 @@ summary:focus-visible {
 .search-form > svg {
   flex-shrink: 0;
 }
-.search-form button {
+.search-form > button {
   align-self: stretch;
   padding-inline: 16px;
   border-top-right-radius: 4px;
@@ -276,7 +276,7 @@ summary:focus-visible {
   font-size: var(--font-size-small);
   font-weight: var(--font-weight-bold);
 }
-.search-form button:hover {
+.search-form > button:hover {
   background: var(--primary-hover);
   color: var(--on-primary);
 }
@@ -2341,7 +2341,7 @@ summary:focus-visible {
   .search-form input {
     font-size: var(--font-size-medium);
   }
-  .search-form button {
+  .search-form > button {
     padding-inline: 12px;
     font-size: var(--font-size-small);
   }
