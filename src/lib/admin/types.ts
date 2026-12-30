@@ -116,7 +116,7 @@ export function money(value: number | null | undefined) {
 }
 
 export function productFromRow(row: any): AdminProduct {
-  const variants = Array.isArray(row.product_variants) ? row.product_variants : [];
+  const variants: any[] = Array.isArray(row.product_variants) ? row.product_variants : [];
   return {
     id: row.id,
     discount_percent: Number(row.discount_percent ?? 0),
@@ -153,7 +153,7 @@ export function productFromRow(row: any): AdminProduct {
     created_at: row.created_at,
     images: Array.isArray(row.product_images) ? [...row.product_images].sort((left, right) => left.sort_order - right.sort_order) : [],
     documents: Array.isArray(row.product_documents) ? row.product_documents : [],
-    variants: variants.map((variant: any) => ({
+    variants: variants.filter((variant) => variant.is_active !== false).map((variant) => ({
       id: variant.id,
       name: variant.name,
       mpn: variant.mpn ?? "",

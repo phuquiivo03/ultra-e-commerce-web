@@ -58,6 +58,16 @@ test("reloaded variants keep the saved default first regardless of database row 
   assert.deepEqual(variants.map((variant) => variant.id), ["removed", "extra", "primary"]);
 });
 
+test("admin product reloads omit inactive variants", () => {
+  const removed = { ...defaultVariant(), id: "removed", is_active: false, is_default: false };
+  const primary = { ...defaultVariant(), id: "primary", stock: 7 };
+
+  const product = productFromRow({ product_variants: [removed, primary] });
+  assert.deepEqual(product.variants.map(({ id }) => id), ["primary"]);
+  assert.equal(product.variants[0].is_default, true);
+  assert.deepEqual(productFromRow({ product_variants: [removed] }).variants, []);
+});
+
 test("uploaded JPEG and PNG bytes are encoded as WebP before Storage upload", async () => {
   const image = sharp({ create: { width: 2, height: 3, channels: 3, background: "#e35b20" } });
   for (const source of [await image.clone().jpeg().toBuffer(), await image.clone().png().toBuffer()]) {

@@ -30,7 +30,7 @@ export function ProductEditor({ initialProduct, references }: { initialProduct: 
   const [product, setProduct] = useState<AdminProduct>(() => initialProduct ?? emptyProduct());
   const [savedCategoryId, setSavedCategoryId] = useState(product.category_id);
   const [tagInput, setTagInput] = useState(() => initialProduct?.tags?.join(", ") ?? "");
-  const [variants, setVariants] = useState<AdminVariant[]>(() => normalizeDefaultVariant(initialProduct?.variants.length ? initialProduct.variants.map((variant) => ({ ...variant, expected_stock: variant.stock })) : [defaultVariant()]));
+  const [variants, setVariants] = useState<AdminVariant[]>(() => normalizeDefaultVariant(initialProduct ? initialProduct.variants.map((variant) => ({ ...variant, expected_stock: variant.stock })) : [defaultVariant()]));
   const [activeSection, setActiveSection] = useState("basic");
   const [mutating, setPending] = useState(false);
   const [refreshing, startRefresh] = useTransition();
