@@ -10,7 +10,7 @@ import type { AdminVariant } from "@/lib/admin/types";
 
 type Draft = { expectedStock: number; value: string };
 type InventoryPage = {
-  products: { id: string; name: string; image: string | null; variants: Pick<AdminVariant, "id" | "name" | "mpn" | "stock" | "is_active">[] }[];
+  products: { id: string; name: string; image: string | null; variants: Pick<AdminVariant, "id" | "name" | "mpn" | "stock">[] }[];
   total: number;
   pageSize: number;
 };
@@ -146,9 +146,8 @@ export function ProductInventory({ productsHref }: { productsHref: string }) {
                 const draft = variantId ? drafts[variantId] : undefined;
                 return <tr className="admin-inventory-variant" key={variantId ?? index}>
                   <th scope="row">
-                    {variant?.name ?? "Chưa có biến thể"}
+                    {variant?.name ?? "Không có biến thể đang hoạt động"}
                     {variant?.mpn && <small className="admin-muted">MPN {variant.mpn}</small>}
-                    {variant?.is_active === false && <small className="admin-muted">Đã tắt</small>}
                   </th>
                   <td>{editing && variant && variantId ? <input
                     className="admin-select admin-inventory-stock" inputMode="numeric" maxLength={10}

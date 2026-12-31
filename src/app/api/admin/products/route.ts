@@ -104,11 +104,11 @@ export async function POST(request: Request) {
         ? body.filters
         : {};
       if (action === "list-inventory") {
-        const { products, total, pageSize } = await getAdminProducts(filters, true);
+        const { products, total, pageSize } = await getAdminProducts(filters);
         return NextResponse.json({
           products: products.map(({ id, name, images, variants }) => ({
             id, name, image: images[0]?.url ?? null,
-            variants: variants.map(({ id, name, mpn, stock, is_active }) => ({ id, name, mpn, stock, is_active })),
+            variants: variants.map(({ id, name, mpn, stock }) => ({ id, name, mpn, stock })),
           })),
           total, pageSize,
         }, { headers: privateHeaders });
