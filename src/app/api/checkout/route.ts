@@ -18,6 +18,7 @@ import {
   type OrderEmailRecipient,
 } from "@/lib/server/order-email";
 import type { OrderSummary } from "@/lib/checkout-client";
+import { deliveryProvinceName } from "@/lib/delivery-address";
 
 import { paymentBankConfiguration, paymentPolicy } from "@/lib/server/payment-config";
 
@@ -40,11 +41,13 @@ export async function POST(request: Request) {
     if (body.paymentMethod !== "bank_transfer")
       throw new RequestError("Phương thức thanh toán chưa được hỗ trợ.");
     if (!paymentPolicy[body.paymentMethod]) throw new RequestError("Phương thức thanh toán tạm ngưng.", 503);
+    const cityName = typeof body.city === "string" ? deliveryProvinceName(body.city) : undefined;
+    if (!cityName) throw new RequestError("Chọn tỉnh / thành phố hợp lệ.");
     const proof =
       !user && guest ? orderProof(guest.session, body.idempotencyKey) : null;
     // Identity and test permission come exclusively from verified server context.
     const { data, error } = await client.rpc("create_order", {
-      p_request: body as Json,
+      p_request: { ...body, cityName } as Json,
       p_payment_config: paymentBankConfiguration() as unknown as Json,
       p_actor_user: (user?.id ?? null) as unknown as string,
       p_guest_session_hash: (guest?.hash ?? null) as unknown as string,

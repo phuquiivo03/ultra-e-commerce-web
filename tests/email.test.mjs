@@ -426,6 +426,7 @@ test("checkout schedules email only after successful order creation and returns 
       }
     }
     const { POST } = loadServerModule("src/app/api/checkout/route.ts", {
+      "@/lib/delivery-address": loadLocalTypeScript("src/lib/delivery-address.ts"),
       "@/lib/catalog/cache": {
         invalidateCatalogInventory: () => invalidations++,
       },
@@ -448,6 +449,7 @@ test("checkout schedules email only after successful order creation and returns 
           paymentMethod: "bank_transfer",
           idempotencyKey: "00000000-0000-4000-8000-000000000001",
           ...acceptedRecipient,
+          city: "hcm",
         }),
         privateHeaders: { "Cache-Control": "private, no-store, max-age=0" },
         rpcError: () => new RequestError("Out of stock", 409),

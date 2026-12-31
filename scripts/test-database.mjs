@@ -132,7 +132,7 @@ async function fixture(client = db) {
     [v1],
   );
   await client.query(
-    "insert into public.shipping_methods(id,code,name,fee,is_active,is_test,regions) values($1,$2,'Test delivery',25000,true,true,array['test'])",
+    "insert into public.shipping_methods(id,code,name,fee,is_active,is_test,regions) values($1,$2,'Test delivery',25000,true,true,array['test','hcm'])",
     [shipping, `test-${shipping}`],
   );
   await client.query("set constraints all immediate");
@@ -405,6 +405,7 @@ try {
   );
   let first;
   const body = request({
+    city: "hcm",
     items: [
       { variantId: v1, quantity: 1 },
       { variantId: v1, quantity: 1 },
@@ -413,7 +414,7 @@ try {
   await check(
     "checkout normalizes duplicate lines and snapshots product without SKU atomically",
     async () => {
-      first = await create(body);
+      first = await create({ ...body, cityName: "Thành phố Hồ Chí Minh" });
       assert.equal(first.total, 27000);
       assert.equal(first.items.length, 1);
       assert.equal(first.items[0].quantity, 2);
@@ -469,7 +470,7 @@ try {
       assert.equal(authorized.id, first.id);
       assert.equal(authorized.recipientName, body.name);
       assert.equal(authorized.phone, body.phone);
-      assert.equal(authorized.address, "Test only address, Test ward, test");
+      assert.equal(authorized.address, "Test only address, Test ward, Thành phố Hồ Chí Minh");
       assert.equal(authorized.canCancel, true);
       assert.equal(authorized.shippingIsTest, true);
     },

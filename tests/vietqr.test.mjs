@@ -5,6 +5,7 @@ import sharp from "sharp";
 import { loadLocalTypeScript } from "./load-typescript.mjs";
 import { loadServer } from "./admin-orders/load-server.mjs";
 const payment = loadLocalTypeScript("src/lib/payments/vietqr.ts");
+const deliveryAddress = loadLocalTypeScript("src/lib/delivery-address.ts");
 const bank = {
   bankBin: "970418",
   bankName: "BIDV",
@@ -46,6 +47,7 @@ test("checkout reports a missing RPC as temporarily unavailable without exposing
   let rpcCalls = 0;
   const { POST } = loadServer("src/app/api/checkout/route.ts", {
     "@/lib/catalog/cache": { invalidateCatalogInventory() {} },
+    "@/lib/delivery-address": deliveryAddress,
     "next/server": {
       NextResponse: { json: Response.json },
       after: (callback) => scheduled.push(callback),
@@ -68,6 +70,7 @@ test("checkout reports a missing RPC as temporarily unavailable without exposing
       readJson: async () => ({
         idempotencyKey: "00000000-0000-4000-8000-000000000001",
         paymentMethod,
+        city: "hcm",
       }),
     },
   });
@@ -328,6 +331,7 @@ test("new checkout rejects all disabled online payment initialization server-sid
     calls = 0;
   const { POST } = loadServer("src/app/api/checkout/route.ts", {
     "@/lib/catalog/cache": { invalidateCatalogInventory() {} },
+    "@/lib/delivery-address": deliveryAddress,
     "next/server": { after: () => {}, NextResponse: { json: Response.json } },
     "@/lib/server/payment-config": config(),
     "@/lib/supabase/server": { deploymentEnvironment: () => "production" },
@@ -340,6 +344,8 @@ test("new checkout rejects all disabled online payment initialization server-sid
           rpc: async (name, args) => {
             calls++;
             assert.deepEqual(args.p_payment_config, bank);
+            assert.equal(args.p_request.city, "56");
+            assert.equal(args.p_request.cityName, "Tỉnh Khánh Hòa");
             return { data: { id: "stored-order" }, error: null };
           },
         },
@@ -347,6 +353,8 @@ test("new checkout rejects all disabled online payment initialization server-sid
       readJson: async () => ({
         idempotencyKey: "00000000-0000-4000-8000-000000000001",
         paymentMethod: method,
+        city: "56",
+        cityName: "Client-supplied name",
         payment_config: { accountNumber: "evil" },
       }),
       RequestError,
