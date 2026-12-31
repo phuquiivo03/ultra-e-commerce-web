@@ -139,7 +139,7 @@ test("product saves and duplicates work without SKU and preserve category and de
     "@/lib/admin/queries": {},
     "@/lib/server/security": security,
     "@/lib/articles/content": content,
-    ...Object.fromEntries(["admin/types", "admin/articles", "catalog/dto", "product-tags", "product-discount"].map(
+    ...Object.fromEntries(["admin/types", "admin/articles", "admin/inventory", "catalog/dto", "product-tags", "product-discount"].map(
       (name) => [`@/lib/${name}`, loadLocalTypeScript(`src/lib/${name}.ts`)],
     )),
   });

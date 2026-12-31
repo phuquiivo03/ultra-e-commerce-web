@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(44);
+select extensions.plan(51);
 select extensions.ok(current_setting('server_version_num')::int>=150000,'PostgreSQL 15+');
 select extensions.ok((select bool_and(relrowsecurity) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r'),'RLS enabled on every public table');
 select extensions.ok(not has_table_privilege('anon','public.orders','INSERT'),'anon cannot insert orders');
@@ -89,5 +89,54 @@ select extensions.ok(
   'products without variants or category remain in the export'
 );
 reset role;
+select extensions.ok(
+  not has_function_privilege('anon','public.admin_update_inventory(jsonb)','EXECUTE')
+  and not has_function_privilege('anon','private.admin_update_inventory(jsonb)','EXECUTE'),
+  'anonymous users cannot execute the inventory RPC'
+);
+select set_config('test.inventory_batch', (
+  select jsonb_agg(jsonb_build_object('id', id, 'expected_stock', stock, 'stock', stock + 3))::text
+  from public.product_variants where product_id = '00000000-0000-0000-0000-000000000054'
+), true);
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000051',true);
+select extensions.throws_ok(
+  $$select public.admin_update_inventory(current_setting('test.inventory_batch')::jsonb)$$,
+  '42501', 'FORBIDDEN', 'product managers cannot adjust inventory'
+);
+reset role;
+update public.user_roles set role_id = (select id from public.roles where name = 'inventory_manager')
+where user_id = '00000000-0000-0000-0000-000000000051';
+set local role authenticated;
+select extensions.is(
+  public.admin_update_inventory(current_setting('test.inventory_batch')::jsonb),
+  2, 'inventory managers can update active and inactive variants together'
+);
+select extensions.throws_ok(
+  $$select public.admin_update_inventory(
+    jsonb_set(current_setting('test.inventory_batch')::jsonb, '{0,stock}', '-1')
+  )$$, '22023', 'INVALID_INVENTORY_QUANTITY', 'negative stock is rejected'
+);
+reset role;
+select set_config('test.inventory_conflict', (
+  select jsonb_agg(jsonb_build_object('id', id, 'expected_stock', case when is_active then stock else stock - 1 end, 'stock', stock + 1) order by is_active desc)::text
+  from public.product_variants where product_id = '00000000-0000-0000-0000-000000000054'
+), true);
+set local role authenticated;
+select extensions.throws_ok(
+  $$select public.admin_update_inventory(current_setting('test.inventory_conflict')::jsonb)$$,
+  '40001', 'INVENTORY_CONFLICT', 'a stale second row aborts the batch'
+);
+reset role;
+select extensions.is(
+  (select array_agg(stock order by is_active desc) from public.product_variants where product_id = '00000000-0000-0000-0000-000000000054'),
+  array[10, 3], 'the failed batch preserves both stock quantities'
+);
+select extensions.is(
+  (select count(*)::integer from public.admin_audit_logs
+   where action = 'inventory.adjusted' and entity_type = 'variant' and actor_id = '00000000-0000-0000-0000-000000000051'
+   and (after_data->>'stock')::integer = (before_data->>'stock')::integer + 3),
+  2, 'only committed adjustments record their actor and stock change'
+);
 select * from extensions.finish();
 rollback;

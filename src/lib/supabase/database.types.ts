@@ -847,6 +847,9 @@ isOneToOne: false
 "admin_submit_order_packing":
 { Args: { "p_checks": Json,"p_id": string,"p_version": number }; Returns: Json
                            },
+"admin_update_inventory":
+{ Args: { "p_changes": Json }; Returns: number
+                           },
 "begin_sourcing_submission":
 { Args: { "p_hash"?: string,"p_key": string,"p_payload"?: Json,"p_session": string,"p_user"?: string }; Returns: Json
                            },

@@ -89,7 +89,7 @@ async function qualityProductIds(client: any, quality: string | undefined) {
   }).map((row: any) => row.id);
 }
 
-export async function getAdminProducts(filters: ProductFilters = {}) {
+export async function getAdminProducts(filters: ProductFilters = {}, includeInactiveVariants = false) {
   const { client } = await adminContext();
   const pageSize = [20, 50, 100].includes(Number(filters.pageSize)) ? Number(filters.pageSize) : ADMIN_PAGE_SIZE;
   const page = Math.max(1, Math.min(1000, Number(filters.page) || 1));
@@ -111,7 +111,7 @@ export async function getAdminProducts(filters: ProductFilters = {}) {
     query = query.in("id", ids);
   }
   const sort = filters.sort ?? "updated";
-  if (sort === "name") query = query.order("name", { ascending: true });
+  if (sort === "name") query = query.order("name", { ascending: true }).order("id");
   else if (sort === "created") query = query.order("created_at", { ascending: false });
   else if (sort === "price_asc") query = query.order("price_from", { ascending: true, nullsFirst: false });
   else if (sort === "price_desc") query = query.order("price_from", { ascending: false, nullsFirst: false });
@@ -127,7 +127,7 @@ export async function getAdminProducts(filters: ProductFilters = {}) {
     });
     throw new Error("Không thể tải danh sách sản phẩm.");
   }
-  const products = (result.data ?? []).map(productFromRow);
+  const products = (result.data ?? []).map((row) => productFromRow(row, includeInactiveVariants));
   return { products, total: result.count ?? 0, page, pageSize, stats: await getAdminStats(client) };
 }
 

@@ -12,6 +12,7 @@ import { hasArticleContent, sanitizeArticleHtml } from "@/lib/articles/content";
 import { object } from "@/lib/catalog/dto";
 import { parseProductTags } from "@/lib/product-tags";
 import { parseDiscountPercent } from "@/lib/product-discount";
+import { isStockQuantity, maxInventoryChanges } from "@/lib/admin/inventory";
 
 function uuid(value: unknown) {
   return typeof value === "string" && /^[-a-f0-9]{36}$/i.test(value) ? value : null;
@@ -97,11 +98,21 @@ export async function POST(request: Request) {
     const body = await readJson(request, 750_000);
     const action = typeof body.action === "string" ? body.action : "save";
 
-    if (action === "list") {
-      await requirePermission("products.read");
+    if (action === "list" || action === "list-inventory") {
+      await requirePermission(action === "list-inventory" ? "inventory.manage" : "products.read");
       const filters = body.filters && typeof body.filters === "object" && !Array.isArray(body.filters)
         ? body.filters
         : {};
+      if (action === "list-inventory") {
+        const { products, total, pageSize } = await getAdminProducts(filters, true);
+        return NextResponse.json({
+          products: products.map(({ id, name, images, variants }) => ({
+            id, name, image: images[0]?.url ?? null,
+            variants: variants.map(({ id, name, mpn, stock, is_active }) => ({ id, name, mpn, stock, is_active })),
+          })),
+          total, pageSize,
+        }, { headers: privateHeaders });
+      }
       const [result, references] = await Promise.all([
         getAdminProducts(filters),
         getAdminReferences(),
@@ -111,6 +122,35 @@ export async function POST(request: Request) {
         categories: references.categories.map(({ id, name }) => ({ id, name })),
         brands: references.brands.map(({ id, name }) => ({ id, name })),
       }, { headers: privateHeaders });
+    }
+
+    if (action === "update-inventory") {
+      const { client } = await requirePermission("inventory.manage");
+      if (!Array.isArray(body.changes) || !body.changes.length || body.changes.length > maxInventoryChanges)
+        throw new RequestError("Danh sách điều chỉnh tồn kho không hợp lệ.");
+      const ids = new Set<string>();
+      const changes = body.changes.map((change: unknown) => {
+        if (!change || typeof change !== "object") throw new RequestError("Điều chỉnh tồn kho không hợp lệ.");
+        const { id, expected_stock, stock } = change as Record<string, unknown>;
+        if (typeof id !== "string" || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)
+          || !isStockQuantity(expected_stock) || !isStockQuantity(stock) || stock === expected_stock)
+          throw new RequestError("Điều chỉnh tồn kho không hợp lệ.");
+        const normalizedId = id.toLowerCase();
+        if (ids.has(normalizedId)) throw new RequestError("Danh sách điều chỉnh chứa biến thể trùng lặp.");
+        ids.add(normalizedId);
+        return { id: normalizedId, expected_stock, stock };
+      });
+      const result = await client.rpc("admin_update_inventory", { p_changes: changes });
+      if (result.error) {
+        if (result.error.code === "40001") throw new RequestError("Tồn kho vừa thay đổi. Hãy tải lại số lượng trước khi điều chỉnh.", 409);
+        if (result.error.code === "42501") throw new RequestError("Bạn không có quyền điều chỉnh tồn kho.", 403);
+        throw new RequestError("Không thể lưu tồn kho.", 500);
+      }
+      invalidatePublicCatalog();
+      revalidatePath("/admin/products");
+      revalidatePath("/");
+      revalidatePath("/products", "layout");
+      return NextResponse.json({ updated: result.data }, { headers: privateHeaders });
     }
 
     if (action === "save") {

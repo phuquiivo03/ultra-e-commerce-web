@@ -124,3 +124,25 @@
 .admin-product-tags button { display: grid; width: 30px; height: 30px; flex-shrink: 0; place-items: center; border: 0; border-radius: 4px; background: transparent; color: var(--text-muted); cursor: pointer; }
 .admin-product-tags button:hover { background: var(--muted); color: var(--error-foreground); }
 .admin-product-tags button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+.admin-product-tabs { margin-bottom: 16px; }
+.admin-product-tabs .admin-tab { display: flex; align-items: center; }
+@media (min-width: 701px) { .admin-product-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.admin-inventory-table { min-width: 0; }
+.admin-inventory-table thead th:last-child,
+.admin-inventory-variant td { width: 1%; text-align: right; }
+.admin-inventory-table tbody th {
+  border-top: 1px solid var(--border);
+  color: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.admin-inventory-product th { background: var(--muted); font-size: 14px; }
+.admin-inventory-table tbody + tbody .admin-inventory-product th { border-top-width: 2px; }
+.admin-inventory-product .admin-identity { min-width: 0; }
+.admin-inventory-variant th { padding-inline-start: clamp(28px, 6vw, 66px); font-size: inherit; font-weight: 600; }
+.admin-inventory-variant .admin-muted { font-weight: 400; }
+.admin-inventory-variant td { font-variant-numeric: tabular-nums; }
+.admin-inventory-stock { width: 7rem; text-align: right; }

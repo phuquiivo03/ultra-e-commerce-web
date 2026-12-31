@@ -1183,6 +1183,7 @@ summary:focus-visible {
   margin-top: auto;
 }
 .product-card__price {
+  color: red;
   font-size: var(--font-size-large);
   font-weight: var(--font-weight-bold);
   letter-spacing: normal;
