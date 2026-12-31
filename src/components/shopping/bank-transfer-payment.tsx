@@ -309,7 +309,7 @@ export function BankTransferPayment({
           ) : null}
         </>
       )}
-      {bank && !paid ? (
+      {/* {bank && !paid ? (
         <div className="vietqr-actions">
           <ZaloSupportLink
             className="button button--primary"
@@ -332,7 +332,7 @@ export function BankTransferPayment({
             Bạn tự đính kèm ảnh giao dịch trong cuộc trò chuyện Zalo.
           </small>
         </div>
-      ) : null}
+      ) : null} */}
       {!paid ? (
         <div className="vietqr-actions">
           {eligible && !order.paymentReportedAt ? (
