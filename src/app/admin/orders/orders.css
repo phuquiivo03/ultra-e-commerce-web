@@ -797,3 +797,75 @@
     width: 100%;
   }
 }
+
+.oms-store-form {
+  display: grid;
+  gap: 16px;
+  max-width: 960px;
+}
+.oms-store-status,
+.oms-store-total {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.oms-store-status {
+  margin-top: 8px;
+  font-size: 12px;
+}
+.oms-store-fields {
+  margin: 0;
+}
+.oms-store-legend {
+  padding-inline: 5px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.oms-store-fields .admin-field {
+  min-width: 0;
+  align-content: start;
+  font-size: 12px;
+  font-weight: 700;
+}
+.oms-store-rows {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.oms-store-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid var(--border);
+  padding: 12px 0;
+  font-size: 13px;
+}
+.oms-store-row strong {
+  overflow-wrap: anywhere;
+}
+.oms-store-row small {
+  display: block;
+  margin-top: 4px;
+}
+.oms-store-line {
+  grid-template-columns: minmax(0, 1fr) 92px auto auto;
+}
+.oms-store-total {
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+  padding: 16px 0;
+}
+.oms-store-total strong {
+  font-size: 21px;
+}
+.oms-store-form .admin-button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+@media (max-width: 600px) {
+  .oms-store-line {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}

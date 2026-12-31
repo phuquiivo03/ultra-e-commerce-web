@@ -21,12 +21,15 @@ export async function orderPost<T>(
   if (!response.ok) {
     if (response.status === 401 || response.status === 403)
       invalidateAdminCache("order-capabilities");
-    throw new Error(result.error ?? "Không thể hoàn tất thao tác.");
+    throw new Error(result.error ?? "Không thể hoàn tất thao tác.", {
+      cause: response.status,
+    });
   }
   const action = (body as { action?: unknown })?.action;
-  if (typeof action === "string" && !["list", "history", "email_history", "capabilities"].includes(action)) {
+  if (typeof action === "string" && !["list", "history", "email_history", "capabilities", "store_catalog"].includes(action)) {
     invalidateAdminCache("orders");
   }
+  if (action === "create_store") invalidateAdminCache("products");
   return result as T;
 }
 export function StatusBadge({

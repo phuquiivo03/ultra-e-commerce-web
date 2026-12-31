@@ -40,6 +40,7 @@ export async function orderCapabilities(
 ) {
   const keys: Permission[] = [
     ...p1Permissions,
+    "orders.create_store",
     "orders.confirm",
     "orders.pack",
     "orders.ship",

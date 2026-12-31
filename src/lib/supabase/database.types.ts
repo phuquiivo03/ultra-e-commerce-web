@@ -811,6 +811,12 @@ isOneToOne: false
 "admin_order_detail":
 { Args: { "p_id": string }; Returns: Json
                            },
+"admin_create_store_order":
+{ Args: { "p_request": Json }; Returns: string
+                           },
+"admin_store_order_catalog":
+{ Args: { "p_search": string,"p_variant_ids"?: string[] }; Returns: Json
+                           },
 "admin_order_documents":
 { Args: { "p_ids": (string)[],"p_kind": string }; Returns: Json
                            },

@@ -16,6 +16,7 @@ import {
   publicError,
   readJson,
   RequestError,
+  rpcError,
 } from "@/lib/server/security";
 
 const errors: Record<string, string> = {
@@ -56,6 +57,39 @@ export async function POST(request: Request) {
     const body = await readJson(request, 160000);
     if (body.action === "capabilities")
       return NextResponse.json(await orderCapabilities(context), { headers: privateHeaders });
+    if (body.action === "store_catalog") {
+      const search = body.search ?? "";
+      const ids = body.variantIds;
+      if (
+        typeof search !== "string" || search.length > 120 ||
+        (ids !== undefined && (!Array.isArray(ids) || ids.length > 50 ||
+          ids.some((id) => typeof id !== "string" || !uuidPattern.test(id))))
+      ) throw new RequestError("Tìm kiếm sản phẩm không hợp lệ.");
+      const { data, error } = await context.client.rpc("admin_store_order_catalog", {
+        p_search: search,
+        p_variant_ids: ids as string[] | undefined,
+      });
+      if (error?.code === "42501") throw new RequestError("Bạn không có quyền tạo đơn tại cửa hàng.", 403);
+      if (error) throw new RequestError("Không thể tải tồn kho. Vui lòng thử lại.", 503);
+      return NextResponse.json(data, { headers: privateHeaders });
+    }
+    if (body.action === "create_store") {
+      const { data, error } = await context.client.rpc("admin_create_store_order", {
+        p_request: body as Json,
+      });
+      if (error) {
+        if (error.code === "42501") throw new RequestError("Bạn không có quyền tạo đơn tại cửa hàng.", 403);
+        if (error.message === "INVALID_RECIPIENT")
+          throw new RequestError("Kiểm tra họ tên, số điện thoại và email của khách.");
+        if (error.message === "IDEMPOTENCY_PAYLOAD_CHANGED")
+          throw new RequestError("Đơn đã được gửi với thông tin khác. Kiểm tra danh sách đơn hàng trước khi tạo đơn mới.", 409);
+        throw rpcError(error.message, error.code);
+      }
+      invalidateCatalogInventory();
+      revalidatePath("/admin/products");
+      revalidatePath("/admin/orders");
+      return NextResponse.json({ id: data }, { status: 201, headers: privateHeaders });
+    }
     if (body.action === "bulk") {
       if (
         !["confirm", "pack"].includes(String(body.operation)) ||

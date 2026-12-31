@@ -226,6 +226,11 @@ export function OrderList({
           <p>Theo dõi và xử lý đơn hàng của khách hàng</p>
         </div>
         <div className="oms-heading-actions">
+          {capabilities["orders.create_store"] ? (
+            <Link className="admin-button" href="/admin/orders/new">
+              Tạo đơn tại cửa hàng
+            </Link>
+          ) : null}
           {capabilities["orders.export"] ? (
             <OrderExportButton
               filtered

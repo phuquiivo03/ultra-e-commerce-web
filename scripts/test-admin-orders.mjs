@@ -229,6 +229,66 @@ async function setup() {
 }
 try {
   await setup();
+  await check("staff pickup sale shows variant stock and records one paid guest order", async () => {
+    const unavailable = randomUUID();
+    await query(
+      "insert into public.product_variants(id,product_id,name,price,stock) values($1,$2,'Hết hàng',1000,0)",
+      [unavailable, ids.product],
+    );
+    const request = {
+      idempotencyKey: randomUUID(),
+      name: marker,
+      phone: "0901234567",
+      expectedTotal: 2000,
+      items: [{ variantId: ids.variant, quantity: 2 }],
+    };
+    const catalog = async () =>
+      (await query("select public.admin_store_order_catalog($1) result", [marker])).rows[0].result;
+    const create = async (input = request) =>
+      (await query("select public.admin_create_store_order($1) id", [input])).rows[0].id;
+    for (const who of ["anon", "customer", "reader", "inventory", "service"]) {
+      await actor(who, async () => {
+        await denied(catalog);
+        await denied(create);
+      });
+    }
+    const initial = await stock();
+    const id = await actor("manager", async () => {
+      const [product] = await catalog();
+      assert.equal(product.id, ids.product);
+      assert.deepEqual(product.variants.map((v) => [v.id, v.stock]), [
+        [ids.variant, initial],
+        [unavailable, 0],
+      ]);
+      await denied(() => create({ ...request, phone: "" }), /INVALID_RECIPIENT/);
+      await denied(() => create({ ...request, expectedTotal: 1000 }), /PRICE_CHANGED/);
+      await denied(() => create({
+        ...request,
+        items: [...request.items, { variantId: unavailable, quantity: 1 }],
+      }), /INSUFFICIENT_STOCK/);
+      const id = await create();
+      assert.equal(await create(), id);
+      await denied(() => create({ ...request, name: "Khách khác" }), /IDEMPOTENCY_PAYLOAD_CHANGED/);
+      const sale = await detail({ id });
+      assert.equal(sale.is_guest, true);
+      assert.equal(sale.status, "delivered");
+      assert.ok(sale.delivered_at);
+      assert.equal(sale.payment_status, "paid");
+      assert.equal(sale.payment_method, "store");
+      assert.equal(sale.shipping_name, "Nhận hàng tại cửa hàng");
+      assert.equal(sale.shipping_fee, 0);
+      assert.equal(sale.total, 2000);
+      const { rows: [operations] } = await query("select public.admin_order_p1($1) data", [id]);
+      assert.equal(operations.data.shipment.delivery_kind, "pickup");
+      return id;
+    });
+    assert.equal(await stock(), initial - 2);
+    const { rows: [receipt] } = await query(
+      "select amount::int, confirmed_by from public.order_payment_confirmations where order_id=$1",
+      [id],
+    );
+    assert.deepEqual(receipt, { amount: 2000, confirmed_by: ids.manager });
+  });
   await check(
     "anonymous, customers, inventory staff and service role cannot invoke admin reads",
     async () => {

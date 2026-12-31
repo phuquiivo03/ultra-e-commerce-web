@@ -454,7 +454,7 @@ export function CheckoutPageClient({
               />
               {field(
                 "address",
-                "Địa chỉ cụ thể",
+                "Địa chỉ cụ thể (số nhà/tên đường)",
                 true,
                 "text",
                 "street-address",
